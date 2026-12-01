@@ -28,7 +28,7 @@
 | v1.2.0 | [4v4-windows-v1.2.0.zip](../../releases/download/v1.2.0/4v4-windows-v1.2.0.zip) | 本体（100 MB），素材另下 |
 | v1.2.0 | [4v4-assets-v1.2.0.zip](../../releases/download/v1.2.0/4v4-assets-v1.2.0.zip) | 素材（1.9 GB），解压到和本体**同一个上级目录** |
 | v1.2.0 | [readme-v1.2.0.txt](../../releases/download/v1.2.0/readme-v1.2.0.txt) | v1.2.0 更新日志 |
-| **v1.1.0**（最新） | [4v4-windows-v1.1.0.zip](../../releases/download/v1.1.0/4v4-windows-v1.1.0.zip) | **问题修复版**（100 MB），解压到新文件夹后双击 `启动游戏.bat` |
+| v1.1.0 | [4v4-windows-v1.1.0.zip](../../releases/download/v1.1.0/4v4-windows-v1.1.0.zip) | **问题修复版**（100 MB），解压到新文件夹后双击 `启动游戏.bat` |
 | v1.1.0 | [readme-v1.1.0.txt](../../releases/download/v1.1.0/readme-v1.1.0.txt) | 更新说明原文 |
 | v1.0.0 | [4v4-windows-v1.0.zip](../../releases/download/v1.0.0/4v4-windows-v1.0.zip) | 首个可玩版本 |
 | 素材（选装） | [4v4-assets-v1.0.zip](../../releases/download/v1.0.0/4v4-assets-v1.0.zip) | 2.0 GB 美术与音频，解压到和本体**同一个上级目录**即可合并 |
