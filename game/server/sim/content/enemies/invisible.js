@@ -17,6 +17,8 @@ const ACBUNN_TARGETS = 3;
 /** 重弩突袭者 直击 reach along a row/column [ASSUMED]; the skill's length and its charge before the bolt (PRTS 直击 "蓄力1.4s后
  *  向目标方向发射1支弩箭…※技能持续2.5s"). */
 const CROSS_REACH = 6, CROSS_SKILL = 2.5, CROSS_CHARGE = 1.4;
+const QUICK_CROSS_RELEASE = 31 / 30, QUICK_CROSS_DURATION = 47 / 30;
+const QUICK_BOLTS = 3, QUICK_CROSS_WIDTH = 0.3;
 
 // ---------------------------------------------------------------------------------------------------------------
 // kits
@@ -43,11 +45,62 @@ function kitCrossbow(ab) {
       if (!tt) return;
       b.addProjectile({ from: e, target: tt, speed: 12, visual: 'enemy', source: e, onHit: (c) => {
         if (!c.target || !c.target.alive) return;
-        hurt(b, e, c.target, e.s.atk * (bb.atk_scale ?? 1), 'arts');
+        hurt(b, e, c.target, e.s.atk * (bb.atk_scale ?? 1), 'arts', { tags: ['v2CrossbowBolt'] });
         if (bb.stun > 0 && c.target.alive) b.applyStatus(c.target, 'stun', { duration: bb.stun, source: e });
       } });
     }, { owner: e });
   }, { sil: true, cond: (b, e) => aligned(b, e).length > 0, turn: attackSkillOf('enemy_1404_msnip', 'CrossAttack') })];   // the attack's turn (DESIGN §35.52)
+}
+
+// 直击 uses the 31f OnAttack frame of the 47f Skill clip in the local model for both crossbow forms.
+export function kitQuickCrossbow(ab) {
+  const shot = ab.sk.CrossAttack;
+  const direction = (e, unit) => {
+    const x = unit.x - e.x, y = unit.y - e.y;
+    return Math.abs(x) >= Math.abs(y) ? { dx: Math.sign(x), dy: 0 } : { dx: 0, dy: Math.sign(y) };
+  };
+  const visiblePastCover = (b, e, unit, toward) => {
+    if (unit.findBuff('ab:exposed')) return true;
+    const r = Math.round(e.y), c = Math.round(e.x);
+    const steps = Math.abs(toward.dx ? Math.round(unit.x) - c : Math.round(unit.y) - r);
+    for (let n = 1; n < steps; n++) {
+      if (b.grid.isObstacle(r + n * toward.dy, c + n * toward.dx)) return false;
+    }
+    return true;
+  };
+  const aligned = (b, e, reach, aim) => b.allies().filter(u => {
+    if (e.ownerId != null && u.ownerId !== e.ownerId) return false;
+    // Cast selection and bolt collision differ: a bolt crossing a camouflaged operator can still hit.
+    if (!canTargetAlly(e, u, !aim) || (aim && u.s.flags.stealth)) return false;
+    const toward = aim ?? direction(e, u);
+    const x = u.x - e.x, y = u.y - e.y;
+    const along = x * toward.dx + y * toward.dy;
+    const across = x * toward.dy - y * toward.dx;
+    return along > 0 && along <= reach && Math.abs(across) <= QUICK_CROSS_WIDTH + ALLY_COLLIDER_RADIUS
+      && visiblePastCover(b, e, u, toward);
+  }).sort((a, c) => hypot(a.x - e.x, a.y - e.y) - hypot(c.x - e.x, c.y - e.y) || a.deploySeq - c.deploySeq || a.id - c.id);
+  // [ASSUMED] Match the heavy crossbow's existing six-tile selector when no light-crossbow range is in the local data.
+  const reach = (b, e) => CROSS_REACH + (e.profile?.rangeBonus?.(b, e) ?? 0);
+  return [skill(shot, (b, e) => {
+    const range = reach(b, e);
+    const first = aligned(b, e, range)[0];
+    if (!first) return;
+    const aim = direction(e, first);
+    b.addBuff(e, { key: 'ab:quickCrossbowAim', duration: QUICK_CROSS_DURATION, flags: { noMove: true, disarm: true } });
+    if (b.hasHook('invasionNative')) b.emit('invasionNative', { enemy: e, kind: 'quickCrossbowCast' });
+    for (let i = 0; i < QUICK_BOLTS; i++) {
+      // [ASSUMED] The local model has one release event. Space the other two bolts before the animation ends.
+      b.after(QUICK_CROSS_RELEASE + i * (QUICK_CROSS_DURATION - QUICK_CROSS_RELEASE) / QUICK_BOLTS, () => {
+        if (!e.alive || e.hidden || e.blockedBy || e.s.flags.stun || e.s.flags.silence) return;
+        const target = aligned(b, e, range, aim)[0];
+        if (!target) return;
+        b.addProjectile({ from: e, target, speed: 12, visual: 'enemy', source: e, onHit(ctx) {
+          hurt(b, e, ctx.target, e.s.atk, 'phys', i === 0 ? { tags: ['nativeQuickCrossbowFirst'] } : undefined);
+        } });
+      }, { owner: e });
+    }
+  }, { sil: true, turn: { atk: true, own: true, clip: QUICK_CROSS_DURATION },
+    cond: (b, e) => b._invasionDesign?.native(e) && !e.blockedBy && aligned(b, e, reach(b, e)).length > 0 })];
 }
 
 /**

@@ -310,7 +310,7 @@ export function traitText(c, golden, lo) {
  * such as 休整期结束时 and what it does) right under the header, visible without scrolling; the class trait (特性) and
  * the stats next; then the skill, the elite's module, the equipped items (the player's own build) and the talents.
  */
-export const CHESS_SECTIONS = Object.freeze(['head', 'garrison', 'trait', 'stats', 'skill', 'module', 'equip', 'talents', 'actions']);
+export const CHESS_SECTIONS = Object.freeze(['head', 'garrison', 'trait', 'invasionTrait', 'stats', 'skill', 'module', 'equip', 'talents', 'actions']);
 
 /**
  * Sprite key (ui `garrisonTypeIcon/…`, small variant) of a 特质's type chip: the garrison's own official
@@ -468,8 +468,25 @@ export function ChessDetail({ chess, piece, unit, snapHp, editable, onSell, bond
   blocks.garrison = garrisons.length > 1
     ? garrisons.map(garrison => html`<${GarrisonBlock} key=${garrison.garrisonId} garrison=${garrison} m=${m} piece=${piece} />`)
     : garrisons[0] ? html`<${GarrisonBlock} key="garrison" garrison=${garrisons[0]} m=${m} piece=${piece} />` : null;
-  blocks.trait = body.trait?.desc ? html`<p key="trait" class="dtrait"><${Icon} name="info" /><${RichText} text=${traitText(body, golden, lo)} /></p>` : null;
+  blocks.trait = body.trait?.desc ? (c.invasionTraitView
+    ? html`<${Section} key="trait" title=${t('原生机制')} class="dsec--talent">
+      <${RichText} as="p" text=${traitText(body, golden, lo)} class="dtext" />
+    <//>`
+    : html`<p key="trait" class="dtrait"><${Icon} name="info" /><${RichText} text=${traitText(body, golden, lo)} /></p>`) : null;
   // (`fr` is the body the unit fights with — a stand-in's record for a 补位 chess; `chess` is only the range's fallback)
+  const invasionTrait = c.invasionTraitView;
+  const growth = invasionTrait?.growth;
+  const points = piece?.invasionGrowth ?? unit?.invasionBonds?.growthPoints ?? 0;
+  const next = growth?.thresholds.find(n => points < n);
+  const growthStage = growth?.thresholds.filter(n => points >= n).length ?? 0;
+  blocks.invasionTrait = invasionTrait && html`<${Section} key="invasionTrait" title=${t('特质')} class="dsec--talent">
+    <b>${invasionTrait.name}</b><${RichText} invasion as="p" text=${invasionTrait.desc} class="dtext" />
+    ${growth && html`<p class="dtext">${t('成长点数 {points}/{cap}', { points, cap: growth.thresholds.at(-1) })} · ${next == null
+      ? t('已达上限') : t('下一阶段 {next} 点', { next })}</p>
+      <${RichText} invasion as="p" class="dtext" text=${growth.trigger} />
+      ${growthStage > 0 && html`<${RichText} invasion as="p" class="dtext" text=${growth.upgrades[growthStage - 1]} />`}
+      ${next != null && html`<${RichText} invasion as="p" class="dtext" text=${growth.upgrades[growthStage]} />`}`}
+  <//>`;
   blocks.stats = chessStatsBlock({ rec: fr, chess: c, live });
   blocks.skill = sk ? html`<${Section} key="skill" title=${t('技能')} micro="SKILL" class="dsec--skill">
       <div class="dskill" data-skill=${sk.skillId || ''}>

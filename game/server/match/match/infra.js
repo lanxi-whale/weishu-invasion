@@ -98,6 +98,9 @@ export class MatchInfra {
 
   /** All acquisition paths share the regulation ban, including named rewards and grants outside the pool. */
   chessExcluded(rec) {
+    if (this.gd.raw?.invasionDesign && rec?.chessId?.startsWith('chess_mon_')) {
+      return !this.pool.has(this.gd.baseIdOf(rec.chessId));
+    }
     return this.gd.regulationBondDraw && this.gd.bondsExclude(rec, new Set([...this.disabledBonds, ...this.staticInactiveBonds]));
   }
 
@@ -124,7 +127,9 @@ export class MatchInfra {
    * only the operators that also belong to a lit bond (gamedata bondsExclude); bots plan as when it had none.
    */
   bondPlayable(bondId) {
-    return this.bondLive(bondId) && !(this.gd.regulationBondDraw && this.gd.bond(bondId)?.isCore && this.disabledBonds.includes(bondId));
+    const drawnOff = this.gd.raw?.invasionDesign ? this.gd.isInvasionPoolBond(bondId)
+      : this.gd.regulationBondDraw && this.gd.bond(bondId)?.isCore;
+    return this.bondLive(bondId) && !(drawnOff && this.disabledBonds.includes(bondId));
   }
   humans() { return this.order.filter((p) => !p.isBot && !p.left); }
 

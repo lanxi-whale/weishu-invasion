@@ -11,6 +11,12 @@ Part of [DESIGN.md](../DESIGN.md) (the index; section numbers are global).
 
 侵略方按席位统计已部署的不同物种。后台保存羁绊的激活门槛和效果数值后，备战阵容与出怪预览使用新配置。个人防守和后续联防使用该回合开战时的数值。
 
+侵略方有 8 组主羁绊和 23 组小羁绊。炎、海嗣、王庭、血裔、整合运动、假想敌和深池各有三档。冲阵作为主羁绊按 3、5 种成员激活，萨卡兹穿刺手和赏金猎人“骑士”也是成员。远眺计入小羁绊空中校射。9 组附加羁绊沿用特异、飞行、频次、元素、持续、隐匿、折射、致命和复苏。每席位按已部署的不同物种激活最高达成档位，普通和进阶计为同一种。
+
+每局启用 5 个主羁绊和 12 个小羁绊。规程独立模拟提供两组各含 3 个的主羁绊候选，玩家任选一组，加上 2 个共用主羁绊。联机从 8 个主羁绊里随机启用 5 个。主、小羁绊置灰后本局无法激活。所属主、小羁绊全被禁用的怪物不会进入招募卡池。只带附加羁绊的怪物正常参与招募。
+
+整合运动由 12 种怪物组成，按 3、6、9 种成员激活。集团军中坚盾卫、重装侦察兵携带「特异」，速射轻弩手携带「致命」。三者可参与招募并触发各自特质。
+
 Camp rooms start when each side has the same number of occupied seats, from one to four. Human and AI seats count
 toward the team size. Seated humans confirm readiness, with the shared host confirming by starting the match.
 The first round pairs occupied seats in seat order. Each later round rotates the opponents across those seats.
@@ -230,6 +236,8 @@ Implementation and protocol details: [META.md](../META.md#regulation-equipment-r
 ### 6.4 Prep-phase effect dispatcher (effectsMeta.js)
 
 A registry mapping **effect keys** → handler objects `{ onRoundStart, onPrepEnd, onGain(piece), onSold(piece), onRefresh, onPrice(slot), onBuy, onMerge, onLevelUp, onBattleResult }`. Sources: garrison `SERVER_*` keys (per chess on board or hand as the key requires), band effects, item meta effects, bond meta effects (助力, 远见, 奇迹, 投资人…), choice/team cards. Content owners register handlers; the dispatcher owns ordering and the 投资人 "获得时 ×2/×3" multiplier, and only while that bond is active (标准 lists `investShip` inactive; copies of one investor are one member — §32.14.8). 娜仁图亚 见者有份 draws `pool_equip_narant` with no tier cap: every shop-eligible equip, uniform [ASSUMED] (§32.14.8). `onBuy` = a shop purchase (`g.buy`) only: a free pick or a grant never counts as 购买 (休露丝, 玛恩纳, 升华, 整备; §21.21). Equipped items run from a snapshot — the owned chess and each holder's items as that step begins (every [holder, item] pair, taken before the first item runs) — each only while it is still equipped on its still-owned holder (handlers move and destroy pieces: 突变细胞, 博士投影; §21.25).
+
+规程序列Ⅰ中，普通凯瑟琳在获得时给予维式重锤，进阶凯瑟琳在获得时给予特殊维式重锤。两种形态各有 10% 概率改发特殊、终极维式重锤，五种特殊锤等权。客户端只给出「小概率」，具体权重为本项目假设。伊桑售出后，按剩余场上干员的实际盟约成员数抽取奖励，同名干员的普通和进阶形态合计一人。人数并列时随机抽取，候选干员受当前商店等级和补给池限制，并排除伊桑本人。
 
 凯瑟琳 定向投放 draws three distinct items and grants one on each 调度中心 upgrade (official
 `activity_table.json`, `act2autochess.effectBuffInfoDataDict.aceffect_band_26`: `up_shop_add_special_goods`,

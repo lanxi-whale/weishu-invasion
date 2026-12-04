@@ -13,6 +13,14 @@
 .rt-mint { color: var(--mint-400); }
 .rt-hl { color: var(--gold-2); }
 .rt-term { color: #9fd4ff; border-bottom: 1px dotted rgba(159, 212, 255, .6); }
+.rt-term.rt-term--red {
+  color: #ff7272;
+  border-bottom-color: currentColor;
+  text-shadow: 0 0 .3em rgba(255, 85, 85, .58), 0 1px 2px #1a1010;
+}
+.rt .rt-term-anchor { display: inline; }
+.rt-term[tabindex] { cursor: help; }
+.rt-term[tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* ---- unit thumbnail ---- */
 .uthumb {

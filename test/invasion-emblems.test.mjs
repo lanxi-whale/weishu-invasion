@@ -41,3 +41,24 @@ test('every other invasion bond uses a distinct, flat emblem on both clients', (
   }
   assert.equal(motifs.size, Object.keys(bonds).length - 1);
 });
+
+
+test('all revised invasion bonds have dedicated icons without the optional material manifest', async () => {
+  const revised = json('data/invasion-design-v2.json').bonds;
+  for (const camp of ['game', 'game_ops']) {
+    const { bondIconUrl } = await import('../' + camp + '/public/js/ui/assetUrls.js');
+    const seen = new Set();
+    for (const bond of Object.values(revised)) {
+      const url = bondIconUrl(null, bond.id);
+      const extension = bond.kind === 'addon' ? 'png' : 'svg';
+      assert.ok(url?.startsWith('/icons/invasion-bonds/' + bond.id + '-'), bond.id + ' resolves without the asset pack');
+      assert.ok(url.endsWith('.' + extension), bond.id);
+      const shipped = read(camp + '/public' + url);
+      assert.deepEqual(shipped, read('怪物图鉴/bond-icons/' + bond.id + '.' + extension), bond.id);
+      assert.ok(url.includes(hash(shipped).slice(0, 12)), bond.id + ' uses its content hash');
+      assert.ok(!seen.has(hash(shipped)), bond.id + ' has a unique glyph');
+      seen.add(hash(shipped));
+    }
+    assert.equal(seen.size, 40);
+  }
+});

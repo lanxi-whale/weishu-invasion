@@ -83,6 +83,7 @@ function kitDeathEye(ab, e) {
     const t = byPriority(e2, targetsNear(b, e2, r))[0];
     if (!t) return;
     const dur = s.bb.hit_duration ?? 0;
+    const attackId = b._invasionDesign?.native(e2) ? ++b._attackSeq : 0;
     // 持续施法 stands still through the channel buff (ai.js updateEnemy): its own duration, or a stun (冻结 / 沉睡 / 浮空 set the
     // same flag, units.js) / silence / the locked target's fall ends it early. Not `noMove`: that would also freeze a route
     // WAIT / a portal, the leak and a 恐惧. The cooldown restarts at the channel's end (PRTS 「同一技能的冷却时间于该技能结束时
@@ -98,12 +99,12 @@ function kitDeathEye(ab, e) {
       if (!e2.alive) { h.cancel(); return; }
       // the stun / silence or the locked target's fall interrupts the channel: no burst
       if (e2.s.flags.stun || e2.s.flags.silence || !t.alive) { stop(); b.fx('beam', { x: e2.x, y: e2.y, from: e2.id, to: t.id, kind: 'deathEyeEnd' }); return; }
-      hurt(b, e2, t, e2.s.atk * (s.bb.atk_scale ?? 0), 'arts');
+      hurt(b, e2, t, e2.s.atk * (s.bb.atk_scale ?? 0), 'arts', attackId ? { tags: ['deathEye'], attackId } : undefined);
       if (++n >= dur) {
         stop();   // the burst ends the channel: the buff is removed and `a.left` restarts (the natural end too)
         b.fx('explode', { x: t.x, y: t.y, r: 1, kind: 'apoptosis' });
         // "对目标及其周围4格的我方单位": the locked target (a 隐匿 it gained mid-channel does not save it) + an area around it
-        for (const u of targetAndArea(t, areaAllies(b, e2, t.x, t.y, 1))) elem(b, e2, u, 'apoptosis', e2.s.atk * (s.bb.ep_damage_ratio ?? 0));
+        for (const u of targetAndArea(t, areaAllies(b, e2, t.x, t.y, 1))) elem(b, e2, u, 'apoptosis', e2.s.atk * (s.bb.ep_damage_ratio ?? 0), { attackId });
       }
     }, { owner: e2 });
   }, { sil: true, cond: (b, e2) => targetsNear(b, e2, r).length > 0, turn: attackSkillOf('enemy_1275_dwlock_2', 'DeathEye') })];   // the attack's turn (DESIGN §35.52)
@@ -150,6 +151,7 @@ function kitParasite(ab) {
         key: 'ab:parasite', visible: true, interval: 1, data: { src: e, spread: PARASITE_SPREAD, epMul: elMul },
         onTick: ({ battle, unit }) => { if (e.alive) battle.dealDamage(e, unit, { amount: e.s.atk * scale, type: 'arts', canDodge: false, ignoreSelect: true, tags: ['enemyAbility', 'parasite'] }); },
       });
+      if (b._invasionDesign?.native(e)) b.emit('invasionNative', { enemy: e, kind: 'parasiteAttached', target: host });
     },
     death(c, b, e, a) { if (a.host) b.removeBuff(a.host, 'ab:parasite'); b.removeBuff(e, 'ab:parasiteAttached'); },
   }];
@@ -172,15 +174,19 @@ function kitFlameVine(ab) {
     },
     dealt(c, b, e, a) {
       const t = c.target;
+      const attackId = c.dmg.attackId;
       if (a.first) {
         // 首次攻击 (PRTS 灼藤): every other ally of the target's 3×3 (range x-4, "格子判定，不受迷彩制约") takes 100 % ATK
         // arts splash and everyone there 25 % ATK burn — an area selection (no unblocking 隐匿 ally); then the ATK ramp
         // ends and later attacks add 20 %
         a.first = false;
         b.fx('explode', { x: t.x, y: t.y, r: 1.5, kind: 'flameVine' });
-        for (const u of targetAndArea(t, areaAlliesInTiles(b, e, t.tileR, t.tileC, 'box', 1))) { if (u !== t) hurt(b, e, u, e.s.atk, 'arts'); elem(b, e, u, 'burn', e.s.atk * first); }
+        for (const u of targetAndArea(t, areaAlliesInTiles(b, e, t.tileR, t.tileC, 'box', 1))) {
+          if (u !== t) hurt(b, e, u, e.s.atk, 'arts', { attackId });
+          elem(b, e, u, 'burn', e.s.atk * first, { attackId });
+        }
         b.removeBuff(e, 'ab:pow');
-      } else elem(b, e, t, 'burn', e.s.atk * normal);
+      } else elem(b, e, t, 'burn', e.s.atk * normal, { attackId });
     },
     attack(c, b, e) {
       // ignites nearby 卷心籽

@@ -291,10 +291,226 @@ EMBLEMS = {
 }
 
 
-def emblem_svg(key):
-    path = EMBLEMS[key]
+# Revised main and minor covenants each have their own silhouette. These keyed masters
+# are separate from legacy names such as 萨卡兹, which still resolve their original art.
+REVISED_EMBLEMS = {
+    # 炎 · a horned dragon curving back into its flame tail.
+    'yan': (
+        'M45 6 47 14 56 18 59 26 51 31 42 26 34 31 38 23 45 20 40 17 '
+        '28 20 17 29 14 39 20 49 33 51 44 45 47 37 54 35 51 46 '
+        '44 55 31 59 17 56 8 47 6 34 13 23 27 15 35 13 31 6 40 11Z '
+        'M47 20 51 23 54 20Z M29 32 37 35 43 32 40 41 33 44 30 39 23 39Z'
+    ),
+    # 海嗣 · a spined nautilus crest.
+    'seaborn': (
+        'M10 42 8 32 12 21 20 14 21 7 29 12 37 11 44 6 46 16 53 21 '
+        '60 23 54 30 54 37 59 42 49 48 43 48 36 56 23 57 13 52Z '
+        'M36 19 C23 17 15 26 15 36S24 50 33 47C43 44 48 29 39 24'
+        'C32 20 23 24 23 31S29 39 34 35L30 33 29 28 35 28'
+        'C40 30 36 39 31 41C22 44 18 38 18 32C18 24 28 19 36 19Z '
+        'M43 28 49 25 46 33Z M42 40 52 38 46 44 40 45Z'
+    ),
+    # 王庭 · a three-spired crown over the entrance to a fortress.
+    'court': (
+        'M8 10 20 19 24 13 27 23 32 5 37 23 40 13 44 19 56 10 51 33 13 33Z '
+        'M22 25 19 20 20 29 26 29Z M32 17 28 29 36 29Z M42 25 38 29 44 29 45 20Z '
+        'M13 37H51V44H47V54L39 59H35V47L32 44 29 47V59H25L17 54V44H13Z'
+    ),
+    # 血裔 · a split drop held between two fangs.
+    'bloodline': (
+        'M32 6 40 19 46 30Q52 43 42 51 32 61 21 50 12 42 19 29Z '
+        'M32 22 25 35Q21 43 30 47L30 37 36 34Z '
+        'M9 13 17 20 12 29 8 43 5 30Z M55 13 59 30 56 43 52 28 47 20Z'
+    ),
+    # 整合运动 · a torn standard on a rising pole, held above a barricade.
+    'shieldline': (
+        'M10 48 40 8 45 11 42 16 59 24 51 29 56 36 33 30 17 51Z '
+        'M40 20 36 25 48 28 49 26Z M7 51 26 51 30 56 26 60H7Z '
+        'M33 44 38 38 54 42 59 49 55 56H32L36 51Z M42 47 38 52H51L54 49Z'
+    ),
+    # 假想敌 · mirrored armor plates around an artificial core.
+    'simulant': (
+        'M5 23 18 9 26 17 14 29V35L26 47 18 55 5 41Z '
+        'M59 23 46 9 38 17 50 29V35L38 47 46 55 59 41Z '
+        'M32 17 43 24V40L32 47 21 40V24Z M32 23 26 27V37L32 41 38 37V27Z '
+        'M32 27 36 30V34L32 37 28 34V30Z'
+    ),
+    # 深池 · a lantern flame with narrow flame-shaped openings.
+    'dublinn': (
+        'M20 13 25 6H39L44 13H38L36 10H28L26 13Z '
+        'M15 16H49L54 22 48 27 46 49 51 54 46 59H18L13 54 18 49 16 27 10 22Z '
+        'M21 23 24 48 21 53H43L40 48 43 23Z '
+        'M32 26 37 35 35 39 38 41 34 48H29L25 43 27 37 29 40Z '
+        'M31 42 30 45H34Z'
+    ),
+    # 冲阵 · multiple echelons behind a single forward lance.
+    'rush': (
+        'M19 14 39 19 60 32 39 45 19 50 29 39 45 32 29 25Z '
+        'M5 20 15 22 30 32 15 42 5 44 16 32Z '
+        'M25 9 36 9 45 16 37 14Z M25 55 37 50 45 48 36 55Z'
+    ),
+    # 虫群 · armored insect with four hooked legs and open mandibles.
+    'slug': (
+        'M26 9 30 19H34L38 9 43 12 39 23 44 27 53 19 58 22 49 33 '
+        '58 40 54 45 46 38 42 48 48 55 43 58 36 51H28L21 58 16 55 '
+        '22 48 18 38 10 45 6 40 15 33 6 22 11 19 20 27 25 23 21 12Z '
+        'M25 30 32 26 39 30 36 36H28Z M28 39H36L32 47Z'
+    ),
+    # 枯朽 · a dead forked tree with a crack through its roots.
+    'decay': (
+        'M8 57 12 50 25 43 28 33 18 30 11 18 7 14 14 14 20 22 25 16 '
+        '20 8 24 6 30 16 24 26 30 27 34 19 34 7 40 5 40 20 44 22 '
+        '49 17 49 11 55 8 55 21 43 30 37 29 38 42 47 47 55 47 59 55 '
+        '47 54 39 49 38 59 32 55 33 47 28 50 23 58 18 56 20 52Z'
+    ),
+    # 魂灵 · an angular spirit with a flowing broken tail.
+    'souls': (
+        'M33 5 48 15 54 28 50 39 39 44 41 36 47 29 43 22 32 19 21 24 '
+        '20 32 27 37 33 36 36 28 40 29 38 40 30 47 16 47 6 41 14 37 '
+        '11 30 13 20 21 12Z M28 26 23 28 27 31 30 29Z '
+        'M37 50 46 44 54 45 49 53 41 56 25 56 16 61 22 53Z'
+    ),
+    # 空中校射 · a quadrotor and a detached downward alignment mark.
+    'airstrike': (
+        'M7 14H20L22 20 19 25 26 28 29 23H35L38 28 45 25 42 20 44 14H57L60 20 '
+        '57 27H51L39 36H25L13 27H7L4 20Z M12 18 9 21 16 22 17 19Z '
+        'M47 19 48 22 55 21 52 18Z M30 28 32 33 34 28Z '
+        'M24 42 32 48 40 42V48L32 56 24 48Z'
+    ),
+    # 合奏 · resonating organ pipes arranged on a common rail.
+    'ensemble': (
+        'M7 50H57V57H7Z M10 30 18 26V46H10Z M22 18 30 14V46H22Z '
+        'M34 10 42 15V46H34Z M46 24 54 28V46H46Z '
+        'M25 7 30 5 28 11Z M46 16 54 16 57 23Z'
+    ),
+    # 裂殖群 · two distinct daughter cells still touching at a fracture.
+    'budding': (
+        'M19 8 34 14 38 27 30 33 31 42 18 48 9 43 5 30 8 17Z '
+        'M18 17 12 23 13 34 19 39 26 34 26 23Z '
+        'M43 20 55 25 61 38 56 52 42 59 31 51 33 47 38 39 33 33Z '
+        'M44 29 39 35 40 46 45 51 52 45 52 35Z'
+    ),
+    # 猎犬 · a running hound in profile.
+    'hounds': (
+        'M11 26 22 19 20 7 32 20 40 15 45 25 58 31 55 39 43 41 '
+        '36 51 23 57 26 46 14 49 4 44 15 38 7 34Z '
+        'M38 29 42 33 47 30 42 27Z M37 38 43 40 36 44 29 43Z'
+    ),
+    # 押运 · a wheeled hauler carrying a braced cargo box.
+    'convoy': (
+        'M11 13H44V22H50L59 34V46H52L46 54H38L33 47H25L20 54H12L7 47H4V32H11Z '
+        'M16 19V34H38V19Z M18 21H24L36 32H30Z M43 27V35H52L47 27Z '
+        'M16 43 13 46 16 50 20 46Z M42 43 38 46 42 50 46 46Z'
+    ),
+    # 节日狂欢 · a two-horn festival mask.
+    'carnival': (
+        'M4 12 13 11 26 24 32 17 38 24 51 11 60 12 53 27 53 40 43 51 '
+        '32 57 21 51 11 40 11 27Z M16 28 21 37 29 34 23 29Z '
+        'M48 28 41 29 35 34 43 37Z M22 43 32 50 42 43 32 45Z M32 35 29 40H35Z'
+    ),
+    # 萨科塔 · a suspended halo and stepped wings.
+    'sankta': (
+        'M18 8H46L54 15 46 23H18L10 15Z M21 12 16 15 21 19H43L48 15 43 12Z '
+        'M5 26 18 28 30 38 28 50 24 53 23 44 17 43 15 37 9 35Z '
+        'M59 26 55 35 49 37 47 43 41 44 40 53 36 50 34 38 46 28Z '
+        'M32 45 35 52 32 59 29 52Z'
+    ),
+    # 猩红剧场 · open stage curtains and a focused spotlight.
+    'theater': (
+        'M6 9H58V16H6Z M8 20H25L22 32 17 39 24 51H8L13 38 8 33Z '
+        'M56 20V33L51 38 56 51H40L47 39 42 32 39 20Z '
+        'M28 23H36V29L35 34 41 46H23L29 34 28 29Z M31 36 27 43H37L33 36Z '
+        'M5 54H59V59H5Z'
+    ),
+    # 越狱 · open shackles kicked apart diagonally.
+    'jailbreak': (
+        'M7 20 20 7 28 7 35 14 29 20 25 15H21L13 23V27L19 33 15 38 6 29Z '
+        'M57 44 44 57H36L29 50 35 44 39 49H43L51 41V37L45 31 49 26 58 35Z '
+        'M24 25 32 25 30 33 39 31 33 41 26 39 29 35 21 35Z '
+        'M38 9 47 5 45 15Z M19 48 17 57 8 59Z'
+    ),
+    # 换防 · staggered overlapping shields with an exchange notch.
+    'relief': (
+        'M6 20 23 10 38 15 34 22 23 17 12 24V36L18 45 14 49 6 39Z '
+        'M40 19 58 29V41Q56 53 40 59 24 53 22 41V29Z '
+        'M40 26 28 32V40Q30 48 40 53 50 48 52 40V32Z '
+        'M34 37 44 33 44 38H48L42 45H36V41H32Z'
+    ),
+    # 访问团 · paired pennants on travel standards.
+    'delegation': (
+        'M10 10H16V15H38L34 23 39 31H16V56H10Z M17 20V25H30L29 23 30 20Z '
+        'M46 23H52V27H59V40H52V56H46V45H27L30 38 26 33H46Z '
+        'M32 37 34 40H46V37Z M14 54H54V59H14Z'
+    ),
+    # 莱茵生命 · a battery flask whose internal opening is a lightning bolt.
+    'rhine': (
+        'M21 7H43V14H38V23L51 41V53L46 58H18L13 53V41L26 23V14H21Z '
+        'M31 14V25L19 42V50L22 52H42L45 50V42L33 25V14Z '
+        'M34 28 25 41H31L28 49 39 36H33Z M6 29H13L13 33H6Z M51 29H58V33H51Z'
+    ),
+    # 引航 · a buoy with an open window above two waves.
+    'navigation': (
+        'M27 8H37V16H41L45 33 51 39 44 44H20L13 39 19 33 23 16H27Z '
+        'M28 22 25 33H39L36 22Z M12 32 7 26 15 23 17 27Z M52 32 47 27 49 23 57 26Z '
+        'M5 50 16 47 25 50 35 47 45 51 59 48V54L45 57 35 54 25 56 16 53 5 56Z'
+    ),
+    # 寻路者 · a direction marker and an irregular trail.
+    'pathfinder': (
+        'M55 7 59 33 48 28 40 47 31 39 43 19 32 15Z M50 15 43 17 47 21 53 24Z '
+        'M19 21 27 26 28 32 21 35 14 29Z M8 36 16 38 18 44 13 49 5 45Z '
+        'M19 50 28 48 34 53 30 59H21Z'
+    ),
+    # 余火 · a bed of coals with separate rising sparks.
+    'embers': (
+        'M8 48 18 43 27 48 38 43 56 48 59 54 47 59H17L5 54Z '
+        'M15 52 18 55H30L26 51Z M35 51 40 55 51 54 47 51Z '
+        'M18 36 14 30 18 23 22 29 21 36Z M29 39 25 33 30 25 34 13 36 24 41 29 37 39Z '
+        'M45 36 43 30 48 22 53 29 50 36Z M24 10 29 5 28 14Z M46 14 50 8 51 17Z'
+    ),
+    # 猎隙 · a diagonal pursuing arrow passing through an opening.
+    'pursuit': (
+        'M7 17 21 8 30 8V14L23 15 14 21 12 30H6Z M18 53 8 42 14 37 23 46 30 49V56Z '
+        'M50 35H57L55 46 46 55 37 57V50L43 48 49 42Z '
+        'M17 37 39 19 22 16 58 6 50 40 45 24 24 46 17 46Z'
+    ),
+    # 护运 · an open tower shield borne by two flanking braces.
+    'escort': (
+        'M32 7 49 16V34Q46 47 32 56 18 47 15 34V16Z '
+        'M32 14 21 20V32Q24 42 32 48 40 42 43 32V20Z '
+        'M31 20H33V26H38V31H33V40H31V31H26V26H31Z '
+        'M6 22H11V38L17 50 14 53 6 46 4 37Z M58 22 60 37 58 46 50 53 47 50 53 38V22Z'
+    ),
+    # 冻原 · a strong geometric snowflake with six prongs.
+    'tundra': (
+        'M29 5H35V17L41 12 44 17 35 24V27L39 29 48 25 45 16 50 14 54 22 59 20 '
+        '61 26 51 31 58 35 55 40 45 35 41 37 41 41 49 45 54 40 58 44 54 49 '
+        '60 53 57 58 47 52 40 53 38 48 35 46V59H29V46L26 48 24 53 17 52 7 58 '
+        '4 53 10 49 6 44 10 40 15 45 23 41V37L19 35 9 40 6 35 13 31 '
+        '3 26 5 20 10 22 14 14 19 16 16 25 25 29 29 27V24L20 17 23 12 29 17Z '
+        'M32 30 28 34 32 39 36 34Z'
+    ),
+    # 再生 · two leaves on a stem rising through broken layers.
+    'rebirth': (
+        'M29 47V34Q15 34 9 24L6 15 7 9Q23 7 29 17L32 25Q38 12 56 12Q55 27 36 34V47Z M12 15 16 24 25 27 20 21Z M51 18 42 21 38 28 46 24Z '
+        'M5 44 15 40 26 44 24 50 16 47 8 51Z M59 44 56 51 48 47 40 50 38 44 49 40Z '
+        'M12 53 22 55 32 53 42 55 52 53V59H12Z'
+    ),
+    # 攻坚测距 · a surveyor's range brackets over a measured center.
+    'ranging': (
+        'M8 12H27V18H14V27H8Z M37 12H56V27H50V18H37Z M8 37H14V46H27V52H8Z '
+        'M56 37V52H37V46H50V37Z M24 25 32 20 40 25V39L32 44 24 39Z '
+        'M32 27 29 29V35L32 37 35 35V29Z M4 30H20V34H4Z M44 30H60V34H44Z'
+    ),
+}
+
+
+def path_svg(path):
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">\n'
         f'  <path fill="#fff0ed" fill-rule="evenodd" d="{path}"/>\n'
         '</svg>'
     )
+
+
+def emblem_svg(key):
+    return path_svg(EMBLEMS[key])

@@ -84,6 +84,7 @@ export class MatchViews {
   publicView() {
     const balance = balanceForMatch(this);
     const unitBalance = unitBalanceForMatch(this, balance);
+    const disabledBonds = [...new Set([...this.disabledBonds, ...this.staticInactiveBonds])].sort();
     const v = {
       t: 'm.public',
       ...(this.phase === PHASE.PREP || unitBalance || this.gd.invasionBondView ? { balanceRevision: balance.revision } : {}),
@@ -103,6 +104,7 @@ export class MatchViews {
       // default, whose frames stay byte-identical
       ...(this.version ? { version: this.version } : {}),
       setupRevision: this.setupRevision,
+      ...(this.gd.raw?.invasionDesign && { invasionVersion: this.gd.raw.invasionDesign.version }),
       rerollVote: this.setupVote ? {
         id: this.setupVote.id,
         proposerId: this.setupVote.proposerId,
@@ -110,9 +112,14 @@ export class MatchViews {
         agreed: [...this.setupVote.agreed],
       } : null,
       factions: this.factions.slice(),
-      disabledBonds: [...new Set([...this.disabledBonds, ...this.staticInactiveBonds])].sort(),
+      disabledBonds,
       drawnDisabledBonds: this.disabledBonds.slice(),
-      ...(this.gd.config.monsterOnly === true ? { inactiveBonds: [...this.gd.battleInactiveBonds] } : {}),
+      ...(this.gd.config.monsterOnly === true ? {
+        inactiveBonds: [...new Set([
+          ...this.gd.battleInactiveBonds,
+          ...(this.gd.raw?.invasionDesign ? disabledBonds.filter(id => this.gd.isInvasionPoolBond(id)) : []),
+        ])],
+      } : {}),
       ...(this.gd.config.monsterOnly && this.phase === PHASE.PREP
         ? { invasionRoundScalingRevision: this._invasionRoundScaling().revision } : {}),
       bannedChess: this.bannedChess.slice(),

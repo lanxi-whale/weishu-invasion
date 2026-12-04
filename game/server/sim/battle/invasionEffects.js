@@ -1,3 +1,5 @@
+import { placeTileFx } from './tileFx.js';
+
 const COCOON_LIMIT = 6;
 const COCOON_DURATION = 12;
 const VINE_KEY = 'invasion:vineRelay';
@@ -15,12 +17,14 @@ function stateOf(battle) {
 }
 
 /** A tile field extends in the four cardinal directions, measured in grid steps. */
-export function drawInvasionZone(battle, row, col, radius, markerSize, duration, kind) {
+export function drawInvasionZone(battle, row, col, radius, markerSize, duration, kind, key = null) {
+  placeTileFx(battle, key == null ? null : kind + ':' + key, kind, col, row, radius, duration);
   for (let dy = -radius; dy <= radius; dy++) {
     const span = radius - Math.abs(dy);
     for (let dx = -span; dx <= span; dx++) {
       const y = row + dy, x = col + dx;
-      if (battle.grid.inRect(y, x)) battle.fx('zone', { x, y, r: markerSize, dur: duration, kind });
+      const marker = key == null ? {} : { key: kind + ':' + key + ':' + dy + ':' + dx };
+      if (battle.grid.inRect(y, x)) battle.fx('zone', { x, y, r: markerSize, dur: duration, kind, tileFx: true, ...marker });
     }
   }
 }
@@ -167,7 +171,9 @@ export function applyInvasionBlockedDeath(battle, enemy) {
   const tile = vineTile(enemy);
   const zone = { x: Math.round(enemy.x), y: Math.round(enemy.y) };
   entry.zones.set(tile, zone);
-  battle.fx('zone', { ...zone, r: 0.5, dur: VINE_DURATION, kind: 'vineRelay', key: `vine:${enemy.sourcePlayerId}:${tile}` });
+  const key = `vine:${enemy.sourcePlayerId}:${tile}`;
+  placeTileFx(battle, key, 'vineRelay', zone.x, zone.y, 0, VINE_DURATION);
+  battle.fx('zone', { ...zone, r: 0.5, dur: VINE_DURATION, kind: 'vineRelay', tileFx: true, key });
   updateVineAllies(battle, state.vines);
   battle.after(VINE_DURATION, () => {
     if (entry.zones.get(tile) !== zone) return;

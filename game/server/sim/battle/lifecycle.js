@@ -140,6 +140,7 @@ export class BattleLifecycle {
     this.reason = reason === 'timeout' ? 'timeout' : 'forced';
     this._endReq = null;
     try { this._result = this._buildResult(); } catch { this._result = { time: this.time, reason: this.reason, perPlayer: {}, killed: this.killed, total: this.total, resolved: this.resolved, errors: this.errorCount }; }
+    this._sched.length = 0;
     this.projectiles.clear();
   }
 
@@ -226,6 +227,7 @@ export class BattleLifecycle {
       const pp = res.perPlayer[pid];
       pp.perfect = !pp.leaked.some((l) => l.counted !== false);
     }
+    this._sched.length = 0;
     this.projectiles.clear();
   }
 

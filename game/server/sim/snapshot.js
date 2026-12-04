@@ -25,6 +25,11 @@ import { enemyStealthed } from './targeting.js';
 const r2 = (v) => Math.round(v * 100) / 100;
 const r1 = (v) => Math.round(v * 10) / 10;
 
+export function shieldView(u) {
+  const shield = u.alive ? u.s.shield : 0;
+  return Number.isFinite(shield) && shield > 0 ? shield : 0;
+}
+
 /** Static per-unit info sent on spawn / in m.field. */
 export function unitInfo(u) {
   const d = u.def || {};

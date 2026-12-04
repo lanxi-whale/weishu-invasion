@@ -134,11 +134,13 @@ export class GameData {
     // 4v4 怪物阵营副本：只保留注入的怪物棋子（data/chess.json 里 chess_mon_ 前缀）
     if (this.config && this.config.monsterOnly === true) {
       this.visibleChess = this.visibleChess.filter((id) => id.startsWith('chess_mon_'));
-      // 不属于任何羁绊的怪不进池（它们不参与任何盟约，只会稀释商店）
-      this.visibleChess = this.visibleChess.filter((id) => {
-        const b = this.chess(id)?.bonds;
-        return Array.isArray(b) && b.length > 0;
-      });
+      // Revised data defines its own recruitable roster, including cards with no covenant.
+      if (!this.raw.invasionDesign) {
+        this.visibleChess = this.visibleChess.filter(id => {
+          const bonds = this.chess(id)?.bonds;
+          return Array.isArray(bonds) && bonds.length > 0;
+        });
+      }
     }
     /**
      * Shop item ids by tier (sim/simdata.js isShopItem: normal EQUIP, not hidden, not effect-only — the special
@@ -240,7 +242,7 @@ export class GameData {
       if (!record || record === adjusted) continue;
       this._adjustedInvasionBonds.set(id, adjusted);
       (this.invasionBondView ??= {})[id] = { activeCount: adjusted.activeCount, thresholds: adjusted.thresholds,
-        desc: adjusted.desc, descRaw: adjusted.descRaw };
+        desc: adjusted.desc, descRaw: adjusted.descRaw, ...(adjusted.stages && { stages: adjusted.stages }) };
     }
     return true;
   }
@@ -620,6 +622,11 @@ export class GameData {
     return Number.isFinite(t) && t > 0 ? t : 30;
   }
 
+  isInvasionPoolBond(id) {
+    const kind = this.bond(id)?.kind;
+    return kind === 'main' || kind === 'minor';
+  }
+
   /**
    * Whether an operator stays out of this match: every bond of it — core and add-on — is off. Covenant always worked so;
    * regulation since §37.200: the owner's official play — a lit core bond never loses a member
@@ -629,7 +636,8 @@ export class GameData {
    */
   bondsExclude(rec, off) {
     const bonds = Array.isArray(rec?.bonds) ? rec.bonds : [];
-    return bonds.length > 0 && bonds.every(b => off.has(b));
+    const poolBonds = this.raw?.invasionDesign ? bonds.filter(id => this.isInvasionPoolBond(id)) : bonds;
+    return poolBonds.length > 0 && poolBonds.every(b => off.has(b));
   }
 
   bans(difficulty) {

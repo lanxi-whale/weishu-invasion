@@ -49,10 +49,13 @@ export function drawDisabledBonds(gd, rng) {
   if (gd.config.monsterOnly === true) {
     const shuffled = sample(core, core.length, rng);
     const keep = Math.min(5, core.length);
-    const groupSize = Math.min(keep, Math.floor(core.length / 2));
-    const choice = gd.regulationBondDraw && gd.isSolo && groupSize === 5
-      ? { groups: [shuffled.slice(0, 5), shuffled.slice(5, 10)], picked: null } : null;
-    const coreOff = choice ? shuffled.slice(10) : shuffled.slice(keep);
+    const revised = !!gd.raw?.invasionDesign;
+    const groupSize = revised ? Math.min(keep, core.length - keep) : Math.min(keep, Math.floor(core.length / 2));
+    const choosing = gd.regulationBondDraw && gd.isSolo && groupSize > 0 && (revised || groupSize === 5);
+    if (revised) reserveMonsterOpener(gd, shuffled, choosing ? groupSize : keep, choosing ? 2 : 1, choosing ? keep - groupSize : 0);
+    const choice = choosing
+      ? { groups: [shuffled.slice(0, groupSize), shuffled.slice(groupSize, 2 * groupSize)], picked: null } : null;
+    const coreOff = shuffled.slice(choice ? keep + groupSize : keep);
     const drawn = [...coreOff, ...minorOff, ...sample(addon, nAddon, rng)].sort();
     return { drawn, staticOff, banned: bannedChessForBonds(gd, drawn, staticOff, rng), ...(choice ? { choice } : {}) };
   }
@@ -71,19 +74,38 @@ export function drawDisabledBonds(gd, rng) {
   return { drawn, staticOff, banned: bannedChessForBonds(gd, drawn, staticOff) };
 }
 
+/** Keep the seeded order except for replacing the last bond of a group that could not open its shop. */
+function reserveMonsterOpener(gd, shuffled, groupSize, groupCount, sharedCount) {
+  const openers = new Set(gd.visibleChess.filter(id => gd.shopCanRollChess(id, 1, 1))
+    .flatMap(id => gd.chess(id).bonds));
+  const sharedStart = groupSize * groupCount;
+  const drawEnd = sharedStart + sharedCount;
+  for (let start = 0; start < sharedStart; start += groupSize) {
+    const selected = shuffled.slice(start, start + groupSize).concat(shuffled.slice(sharedStart, drawEnd));
+    if (selected.some(id => openers.has(id))) continue;
+    // A shared opener can serve both choices when only the exclusive groups contain one.
+    const spare = shuffled.findIndex((id, i) => (sharedCount > 0 || i >= drawEnd) && openers.has(id));
+    if (spare < 0) continue;
+    const replace = sharedCount > 0 ? sharedStart : start + groupSize - 1;
+    [shuffled[replace], shuffled[spare]] = [shuffled[spare], shuffled[replace]];
+  }
+}
+
 /** Shared by the initial draw and a solo group's choice. */
 export function bannedChessForBonds(gd, drawn, staticOff, rng = null) {
   const off = new Set([...drawn, ...staticOff]);
-  // 4v4 怪物阵营：只看主盟约 —— 只要还有一条主盟约没被禁，这只怪就留在池子里；
-  // 全部主盟约都被禁才不进池（没有主盟约记录的怪退化为看它的全部羁绊）
+  // A revised monster can enter through any available main or small bond. The main groups have a roster cap.
   if (gd.config && gd.config.monsterOnly === true) {
+    const revised = !!gd.raw?.invasionDesign;
     const members = new Map();
     for (const id of gd.visibleChess) {
       const rec = gd.chess(id);
       const bonds = Array.isArray(rec?.bonds) ? rec.bonds : [];
-      const mains = bonds.filter((b) => b.startsWith('mon_main_'));
-      const rel = mains.length ? mains : bonds;
-      if (rel.length && rel.every((b) => off.has(b))) continue;
+      const mains = revised ? bonds.filter(b => gd.bond(b)?.isCore) : bonds.filter(b => b.startsWith('mon_main_'));
+      const legacyPoolBonds = mains.length ? mains : bonds;
+      const excluded = revised ? gd.bondsExclude(rec, off)
+        : legacyPoolBonds.length > 0 && legacyPoolBonds.every(id => off.has(id));
+      if (excluded) continue;
       members.set(id, mains.filter((b) => !off.has(b)));
     }
     const candidates = [...members.keys()];

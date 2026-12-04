@@ -80,14 +80,14 @@ export class BattleDeploy {
     return true;
   }
 
-  /** Mark `unit` dead (hp reached 0). Fires `kill` then `death`. */
-  kill(unit, killer = null) {
+  /** Mark a unit dead. A forced knock-down still emits kill and death but cannot be prevented by a kill handler. */
+  kill(unit, killer = null, { force = false } = {}) {
     if (!unit || !unit.alive) return;
     unit.hp = 0;
     if (this._hooks.kill) this.emit('kill', { killer, victim: unit });
     // a nested kill/retreat inside the handlers already removed it: a later handler's hp write must not stick
     if (!unit.alive) { if (!unit.bossPool) unit.hp = 0; return; }
-    if (unit.hp > 0 && !unit.bossPool) { // revived by a kill handler (clamped: a handler may write any number)
+    if (!force && unit.hp > 0 && !unit.bossPool) { // revived by a kill handler (clamped: a handler may write any number)
       unit.hp = Math.min(unit.hp, unit.s.maxHp);
       return;
     }

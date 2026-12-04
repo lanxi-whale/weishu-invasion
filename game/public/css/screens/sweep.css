@@ -190,6 +190,20 @@ button.sw-eth:hover { border-color: #fff; }
 .sw-body[data-tab="invasion"] .sw-hero__box { background: linear-gradient(145deg, #58312d, #201919); }
 .sw-body[data-tab="invasion"] .sw-disc { background: radial-gradient(circle, #ad6055, #653833 72%, #4a2a27); color: #fff3ec; }
 .sw-body[data-tab="invasion"] .sw-disc img { filter: none; opacity: 1; }
+.sw-body[data-tab="invasion"] [data-invasion-bond-kind="minor"] .sw-disc {
+  background: radial-gradient(circle, #7a5a4c, #48362f 70%, #302620);
+  box-shadow: 0 0 .13rem rgba(225, 176, 141, .27), inset 0 0 .06rem rgba(0, 0, 0, .32);
+}
+.sw-body[data-tab="invasion"] [data-invasion-bond-kind="sub"] .sw-hero__box {
+  background: linear-gradient(145deg, #303c3d, #1b2323);
+}
+.sw-body[data-tab="invasion"] [data-invasion-bond-kind="sub"] :is(.sw-disc, .sw-hero__img) {
+  background: radial-gradient(circle, rgba(167, 210, 226, .34), rgba(138, 181, 199, .14) 49%, transparent 74%);
+  box-shadow: none;
+}
+.sw-body[data-tab="invasion"] [data-invasion-bond-kind="sub"] .sw-disc img {
+  width: 85%; height: 85%; filter: drop-shadow(0 0 .08rem rgba(167, 215, 233, .42));
+}
 .sw-body[data-tab="invasion"] .sw-pill:not(.sw-pill--ghost) b { color: #ffc0ac; }
 .sw-body[data-tab="invasion"] .sw-box { max-height: 46%; }
 .sw-body[data-tab="invasion"] .sw-ops { min-height: 0; overflow-y: auto; scrollbar-width: thin; }

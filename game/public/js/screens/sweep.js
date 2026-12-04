@@ -167,8 +167,8 @@ function Tile({ on, onClick, title, kind, children, badge = null, label = null }
 }
 
 /** A section of the right grid: a glyph above `[ name ]`, then its tiles. `tier` is the 装备报告's tier chip. */
-function Section({ name, glyph, children, count = null, tier = null }) {
-  return html`<section class=${cx('sw-sec', tier != null && 'sw-sec--tier', tier != null && `sw-sec--t${tier}`)}>
+function Section({ name, glyph, children, count = null, tier = null, bondKind = null }) {
+  return html`<section class=${cx('sw-sec', tier != null && 'sw-sec--tier', tier != null && `sw-sec--t${tier}`)} data-invasion-bond-kind=${bondKind}>
     <header class="sw-sec__head">
       <span class="sw-sec__glyph">${glyph}</span>
       <span class="sw-sec__name"><i>[</i>${name}${count != null ? html`<small class="num">${count}</small>` : null}<i>]</i></span>
@@ -198,7 +198,7 @@ function BondPanel({ bond, m, notOwned, invasion = false }) {
   const steps = Array.isArray(bond.thresholds) ? bond.thresholds.filter((n) => Number.isFinite(n)) : [];
   const section = invasion ? INVASION_SECTIONS.find(s => s.id === bond.kind)?.name
     : (bond.isCore ? N_('核心盟约') : N_('附加盟约'));
-  return html`<div class="sw-detail">
+  return html`<div class="sw-detail" data-invasion-bond-kind=${invasion ? bond.kind : null}>
     <${Hero} src=${bondIconUrl(m, bond.bondId)} glyph=${true} name=${bond.name}
       fallback=${html`<span class="sw-hero__txt">${[...(bond.name || '?')][0]}</span>`} />
     <div class="sw-facts">
@@ -206,7 +206,7 @@ function BondPanel({ bond, m, notOwned, invasion = false }) {
       ${steps.length > 1 ? html`<span class="sw-pill sw-pill--ghost" title=${invasion ? undefined : t('达到这些人数时效果增强')}>${t('档位')}<b class="num">${steps.join(' / ')}</b></span>` : null}
       ${section ? html`<span class="sw-kind">${t(section)}</span>` : null}
     </div>
-    <div class="sw-text"><${RichText} as="p" text=${bond.descRaw || bond.desc || ''} /></div>
+    <div class="sw-text"><${RichText} invasion=${invasion} as="p" text=${bond.descRaw || bond.desc || ''} /></div>
     ${members.length ? html`<div class="sw-box">
       <div class="sw-box__head">
         <span class="sw-box__k">${invasion ? html`<${GIcon} name="skull" />` : html`<${Icon} name="user" />`}
@@ -230,7 +230,8 @@ function BondsTab({ m, sel, onSel, bonds, invasion = false }) {
     { id: 'core', name: t('核心盟约'), glyph: html`<${GIcon} name="flag" />`, items: bonds.filter((b) => b.isCore) },
     { id: 'extra', name: t('附加盟约'), glyph: html`<${Icon} name="link" />`, items: bonds.filter((b) => !b.isCore) },
   ];
-  return sections.map((s) => s.items.length ? html`<${Section} key=${s.id} name=${s.name} glyph=${s.glyph} count=${s.items.length}>
+  return sections.map((s) => s.items.length ? html`<${Section} key=${s.id} name=${s.name} glyph=${s.glyph}
+    count=${s.items.length} bondKind=${invasion ? s.id : null}>
     ${s.items.map((b) => html`<${Tile} key=${b.bondId} kind="bond" on=${sel === b.bondId} onClick=${() => onSel(b.bondId)} title=${b.name}>
       <span class="sw-disc"><${Img} src=${bondIconUrl(m, b.bondId)} fallback=${html`<span class="sw-disc__txt">${[...(b.name || '?')][0]}</span>`} /></span>
       <span class="sw-tile__cap">${b.name}</span>

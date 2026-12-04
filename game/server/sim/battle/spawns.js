@@ -194,7 +194,9 @@ export class BattleSpawns {
     this._armInvasionCarrion(e);
     this._ev(['spawn', unitInfo(e)]);
     if (this._hooks.deploy) this.emit('deploy', { unit: e, initial: false });
-    if (this._hooks.enemySpawn) this.emit('enemySpawn', { enemy: e, parent: opts.parent, offspringKind: opts.offspringKind });
+    if (this._hooks.enemySpawn) this.emit('enemySpawn', {
+      enemy: e, parent: opts.parent, offspringKind: opts.offspringKind, triggerUnit: opts.triggerUnit,
+    });
     applyInvasionSpawn(this, e);
     this._observeEnemyStealth(e, true);
     return e;

@@ -333,7 +333,7 @@ export function TitleScreen() {
       <span class="title-foot__meta">
         <${ReleaseNotesButton} />
         <a class="title-repo" href="https://github.com/sganggs/Stronghold-Protocol" target="_blank" rel="noopener noreferrer">${t('项目仓库')}</a>
-        <${MicroLabel}>v${APP_VERSION} · WEB SIMULATION<//>
+        <${MicroLabel}>v${globalThis.window?.__SP_CAMP__?.releaseVersion ?? APP_VERSION} · WEB SIMULATION<//>
         ${DEV_BUILD ? html`<span class="title-dev" role="note">${t('开发版 · 不稳定，请勿用于公开服务器')}</span>` : null}
       </span>
     </footer>

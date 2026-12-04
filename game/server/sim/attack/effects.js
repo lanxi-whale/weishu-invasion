@@ -57,6 +57,7 @@ export function injuryEffects(battle, target, amount, type, { dodgeMode = 'ignor
       if (reductions.has(buff)) rest = Math.max(0, rest - buff.damageReduction[type]);
       const absorbs = !buff.shieldType || (Array.isArray(buff.shieldType) ? buff.shieldType.includes(type) : buff.shieldType === type);
       const beforeShield = rest;
+      const previousShield = buff.shield;
       if (rest > 0 && absorbs && buff.shieldHits > 0) {
         buff.shieldHits--;
         rest = 0;
@@ -67,6 +68,14 @@ export function injuryEffects(battle, target, amount, type, { dodgeMode = 'ignor
         rest -= take;
         if (buff.shield <= 1e-9) buff.shield = 0;
         changed = consumed = true;
+      }
+      if (consumed && (target.invasionBonds?.version === 'invasion-v2'
+        || (target.kind === 'op' && (context?.source ?? context?.dmg?.attackOwner)?.invasionBonds?.version === 'invasion-v2'))
+        && battle.hasHook('invasionShieldAbsorbed')) {
+        const shieldEvent = { ...context, target, buff, amount: beforeShield - rest,
+          broken: !(buff.shield > 0) && !(buff.shieldHits > 0), previousShield };
+        // The just-spent shield must not retroactively affect the hit that consumed it.
+        after.push(() => battle.emit('invasionShieldAbsorbed', shieldEvent));
       }
       if (consumed && !(rest > 0)) {
         // A full shield tries to cancel; a partial barrier merely reduces the amount. Only the former

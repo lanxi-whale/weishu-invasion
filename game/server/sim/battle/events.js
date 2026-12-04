@@ -5,8 +5,10 @@
 import { bondTimerView } from '../content/bonds/timers.js';
 import { EVENT_BUFFER_CAP } from '../constants.js';
 import { elementView } from '../attack.js';
+import { snapshotTileFx } from './tileFx.js';
 import { snapshotUnitStats } from '../../../shared/protocol.js';
-import { unitInfo, snapshotUnits, ammoView, wolfView, negView, moteView, coinView, mysticView, layerView, chargeView } from '../snapshot.js';
+import { unitInfo, snapshotUnits, ammoView, wolfView, negView, moteView, coinView, mysticView, layerView, chargeView, shieldView } from '../snapshot.js';
+import { weaknessStacks } from './invasionWeakness.js';
 
 export class BattleEvents {
   fx(kind, params = {}) {
@@ -84,6 +86,8 @@ export class BattleEvents {
    *         effect it shows;
    *   charges: [[id, stored, maximum]] — the charges an ally's charge skill stores (snapshot.js chargeView: 卡涅利安's): the
    *         official sand armour of her charges;
+   *   shield: [[id, amount]] — remaining numeric damage absorption;
+   *   weaknessStacks: [[id, layers]] — independently timed invasion weakness on living operators;
    *   bondTimers: [[id, [{ id: effectId, count, remaining }]]] — selected-unit timed bond readouts (#746);
    *         count + next expiry in simulation seconds; omitted when no declared effect is active.
    *   motes: [[id, count, wide]] — the orbiting 「微尘」 of a unit (snapshot.js moteView; 魔王's T1 过往尘埃): how many
@@ -157,6 +161,10 @@ export class BattleEvents {
       if (en) (energy || (energy = [])).push([u.id, en[0], en[1]]);
       const ly = layerView(u);
       if (ly) (snap.layers || (snap.layers = [])).push([u.id, ly]);
+      const shield = shieldView(u);
+      if (shield) (snap.shield || (snap.shield = [])).push([u.id, shield]);
+      const weakness = this._invasionDesign ? weaknessStacks(u, this.time) : 0;
+      if (weakness) (snap.weaknessStacks || (snap.weaknessStacks = [])).push([u.id, weakness]);
       const ch = chargeView(u);
     if (motes) snap.motes = motes;
       if (ch) (snap.charges || (snap.charges = [])).push([u.id, ch[0], ch[1]]);
@@ -169,6 +177,8 @@ export class BattleEvents {
     if (stand) snap.stand = stand;
     if (standCut) snap.standCut = standCut;
     if (face) snap.face = face;
+    const tileFx = snapshotTileFx(this);
+    if (tileFx.length) snap.tileFx = tileFx;
     return snap;
   }
 
@@ -179,6 +189,7 @@ export class BattleEvents {
   fieldMeta() {
     return {
       fieldId: this.fieldId, kind: this.kind, rect: { ...this.rect }, stageId: this.stageId,
+      ...(this.flags.invasionRound ? { invasionRound: this.flags.invasionRound } : {}),
       units: this.units.filter((u) => (u.alive && u.deployed && !u.hidden) || this.isDown(u)).map(unitInfo),
     };
   }

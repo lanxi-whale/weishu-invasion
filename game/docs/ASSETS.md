@@ -1044,3 +1044,7 @@ the current cache contents, not permanent availability: browsers can evict files
 侵略羁绊徽记由 `python ../build-invasion-emblems.py` 生成并安装到两端。`invasion_emblems.py` 保存 31 枚浅色镂空徽记的矢量源稿，包含「萨卡兹·枯朽」。普通「萨卡兹」沿用原图及资源路径。文件名中的内容哈希随图稿更新，激活状态通过红色底盘和亮度区分。
 
 王庭背景由 `python ../build-kazdel-wireframe.py <王庭原始参考图>` 生成：保留参考透视、破损塔冠、支架和尖刺城墙，以去噪轮廓和原图明暗制作黑红透明虚影，不使用规则圆塔替代。脚本依赖 Pillow、NumPy、OpenCV；首次保存参考图到忽略的 public/assets/local/ui/camps/kazdel-reference.png，后续可省略参数。内容哈希文件名及尺寸由脚本写入两端本地清单。重新运行旧建筑参考图脚本后需再运行该脚本。
+
+### 侵略羁绊图标
+
+新版侵略的 8 个主羁绊和 23 个小羁绊使用 `invasion_emblems.py` 中各自的图稿。9 个附加羁绊使用从参考图提取的透明 PNG，源文件在 `怪物图鉴/bond-icons/`。在 4v4 目录运行 `python build-invasion-emblems.py --revised`，即可生成两端的图标映射和带内容哈希的文件。它们随本体分发，怪物图鉴直接使用自身的图标文件。

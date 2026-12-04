@@ -1,6 +1,7 @@
 import { Battle } from '../game_ops/server/sim/Battle.js';
 import { GEO } from '../game_ops/shared/constants.js';
-import { animOf, flagsOf } from '../game_ops/server/sim/snapshot.js';
+import { animOf, flagsOf, shieldView } from '../game_ops/server/sim/snapshot.js';
+import { WEAKNESS_KEY, weaknessStacks } from '../game_ops/server/sim/battle/invasionWeakness.js';
 import { runtimePortrait } from './balance-lab-data.js';
 
 export const statLabels = Object.freeze({
@@ -199,7 +200,15 @@ export function inspectUnit(unit, meta, data, battle) {
   observe({ key: 'form', label: '当前形态', source: unit.name }, numericStats(unit, body, [], null));
   observe({ key: 'cultivation', label: '练度加成', source: unit.name }, numericStats(unit, body, [], unit.cultMul));
   const active = [];
+  const weakness = weaknessStacks(unit, battle.time);
   for (const buff of unit.buffs) {
+    if (buff.key === WEAKNESS_KEY) {
+      const remaining = buff.data.expiresAt - battle.time;
+      if (weakness && remaining > 1e-8) {
+        observe({ key: WEAKNESS_KEY, label: '破绽', source: buff.source?.name, remaining }, last, true);
+      }
+      continue;
+    }
     active.push(buff);
     const info = effectInfo(unit, buff, data);
     observe(info, numericStats(unit, body, active, unit.cultMul), !!(buff.visible || buff.status || info.flags.length || buff.shieldHits));
@@ -225,12 +234,18 @@ export function inspectUnit(unit, meta, data, battle) {
     id: unit.id, side: unit.side === 'enemy' ? 'monster' : 'operator', kind: unit.kind, name, chessId: meta?.record?.id ?? unit.defId,
     defId: unit.defId, advanced: meta?.advanced ?? !!unit.def?.golden, inputIndex: meta?.inputIndex ?? null,
     spawnRow: meta?.row ?? unit.homeR, spawnCol: meta?.col ?? unit.homeC, dir: unit.dir,
+    ...(unit.side === 'enemy' && { nativeAbility: unit.def.raw?.desc ?? '' }),
+    ...(unit.invasionBonds?.version && { invasion: {
+      uid: unit.invasionBonds.sourceUid, species: unit.invasionBonds.species, gate: unit.invasionBonds.gate,
+      tiers: unit.invasionBonds.tiers, growthPoints: unit.invasionBonds.growthPoints, trait: unit.invasionBonds.trait,
+    } }),
     ...(unit.kind === 'op' && { items: [...(unit.items || [])] }),
     attackRange: attackRange(unit, battle),
     portraitUrl: (meta?.advanced ? meta.record.advancedPortraitUrl : meta?.record?.portraitUrl) ?? runtimePortrait(unit, data.manifest),
     row: unit.y, col: unit.x, hp, maxHp: last.maxHp, alive: unit.alive, deployed: unit.deployed, status,
     model: { spine: unit.def.spine ?? unit.def.charId ?? unit.defId, avatar: unit.def.avatar,
-      anim: animOf(sample, battle.time), flags: flagsOf(sample), attackAt: Number.isFinite(unit.lastAttackAt) ? unit.lastAttackAt : null,
+      anim: animOf(sample, battle.time), flags: flagsOf(sample), shield: shieldView(sample), weaknessStacks: weakness,
+      attackAt: Number.isFinite(unit.lastAttackAt) ? unit.lastAttackAt : null,
       form: unit.form ?? null, target: target && { x: target.x, y: target.y },
       face: unit.mem.publishFacing ? unit.facing : null, skillIndex: unit.def.skill?.index,
       motion: unit.motion, sp: unit.skill?.sp ?? 0, spMax: unit.skill?.spCost ?? 0 },

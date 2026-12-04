@@ -53,6 +53,7 @@
  * @property {number} amount
  * @property {string} element
  * @property {number} [mul]
+ * @property {number} [attackId] shared with other hits of the attack that applied this gauge damage
  * @property {string[]} [tags]
  * @property {boolean} [ignoreSleep]
  * @property {boolean} [ignoreSelect]

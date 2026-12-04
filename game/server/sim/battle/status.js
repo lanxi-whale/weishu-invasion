@@ -11,6 +11,8 @@ import { stampFear } from '../fear.js';
 
 const affectsStealth = (flags) => flags?.stealth || flags?.stealthOff || flags?.reveal;
 
+const invasionControls = new Set(['stun', 'freeze', 'bind']);
+
 export class BattleStatus {
   addBuff(unit, b, observeStealth = true) {
     if (!unit || (!unit.alive && !b.allowDead)) return null;
@@ -58,7 +60,7 @@ export class BattleStatus {
       if (same.length >= buff.maxStacks) {
         const oldest = same.reduce((a, c) => (a.seq < c.seq ? a : c));
         checkStealth ||= observedEnemy && affectsStealth(oldest.flags);
-        this._removeBuffAt(unit, list.indexOf(oldest), true, false);
+        this._removeBuffAt(unit, list.indexOf(oldest), true, false, oldest.status !== buff.status);
       }
     }
     list.push(buff);
@@ -84,7 +86,7 @@ export class BattleStatus {
     return n;
   }
 
-  _removeBuffAt(unit, i, callRemove = true, observeStealth = true) {
+  _removeBuffAt(unit, i, callRemove = true, observeStealth = true, observeControl = true) {
     const b = unit.buffs[i];
     if (!b) return;
     unit.buffs.splice(i, 1);
@@ -95,6 +97,11 @@ export class BattleStatus {
     }
     if (observeStealth && unit._lastStealth !== undefined && affectsStealth(b.flags)) this._observeEnemyStealth(unit);
     if (callRemove && b.onRemove) this._safe(() => b.onRemove({ battle: this, unit, buff: b }), 'buff.onRemove', unit);
+    if (observeControl && this._hooks.invasionControlEnded && invasionControls.has(b.status)
+      && unit.side === 'enemy' && unit.alive && unit.deployed && unit.hp > 0
+      && !unit.buffs.some(other => other.status === b.status)) {
+      this.emit('invasionControlEnded', { target: unit, status: b.status });
+    }
   }
 
   _tickBuffs(dt) {
@@ -243,6 +250,10 @@ export class BattleStatus {
     const source = opts.source ?? null;
     let entered = true;
     if (opts.reenter !== true) for (const b of target.buffs) if ((b.status ?? b.key) === key) { entered = false; break; }
+    if (this._hooks.invasionControlApplying && target.side === 'enemy' && invasionControls.has(key)) {
+      const event = this.emit('invasionControlApplying', { target, source, status: key, duration });
+      duration = event.duration;
+    }
     if (tpl.palsy) {
       this.addBuff(target, { ...palsyBuff(value ?? 1), duration, source });
     } else if (tpl.valued != null && typeof tpl.mods === 'function' && opts.refresh == null) {

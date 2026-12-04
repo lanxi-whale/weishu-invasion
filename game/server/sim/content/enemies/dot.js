@@ -34,7 +34,7 @@ const NEST_PULSE_TAG = 'nestPulse';
  * hit, a 隐匿 one is not) of radius `rangeRadius` around its centre, like 鼎沸's. [ASSUMED] the pulse can be dodged (闪避:
  * PRTS names no attack type, which the site reads as 普通伤害 — the 烹泉 splash rule) and a dodged one adds no 神经.
  */
-function kitDsubrl(ab, e) {
+function kitDsubrl(ab) {
   const ratio = T(ab, 'EpDamage.ep_damage_ratio') ?? 0;
   return [resist(['sluggish']), {
     spawn(b, e2) {
@@ -49,7 +49,9 @@ function kitDsubrl(ab, e) {
       const l = areaAllies(b, e2, e2.x, e2.y, r);
       if (!l.length) return;
       b.fx('pulse', { x: e2.x, y: e2.y, r, id: e2.id, element: 'neural' });
-      for (const u of l) hurt(b, e2, u, e2.s.atk, 'arts', { canDodge: true, tags: [NEST_PULSE_TAG], mul: invasionDotMultiplier(e2) });
+      const periodicOwner = e2.invasionBonds?.version === 'invasion-v2' ? e2 : undefined;
+      for (const u of l) hurt(b, e2, u, e2.s.atk, 'arts', { canDodge: true, tags: [NEST_PULSE_TAG],
+        mul: invasionDotMultiplier(e2), periodicOwner });
     },
   }];
 }
@@ -124,7 +126,9 @@ export const DOT_KITS = Object.freeze({
   // 集团军重型火炮 · PRTS 天赋: "不会攻击飞行单位"; the shell hits every unit within 1.0 of its target for 100 % ATK ("此弹道会强制
   // 击中主目标，碰撞无视迷彩，不可对空"; no splash until 0.1.3) and each hit on the main target leaves a 3 s 【燃烧区域】 of radius
   // projectile_range × UACANN_ZONE_SCALE
-  enemy_10122_uacann_2: (ab) => [noAirTargets(), splashAttack({ unblocked: false, radius: SHELL_SPLASH_RADIUS, noAir: true, fxKind: 'shell' }), {
+  enemy_10122_uacann_2: (ab) => [noAirTargets(), splashAttack({
+    unblocked: false, radius: SHELL_SPLASH_RADIUS, noAir: true, fxKind: 'shell', report: 'artilleryImpact',
+  }), {
     dealt(c, b, e) {
       // 【燃烧区域】 "不可对空": a flying ally (the 炎佑 dragon) standing in it takes nothing (until 0.1.3 it burned)
       dmgZone(b, e, c.target.x, c.target.y, (T(ab, 'ProjectileBoomRange.attack@projectile_range') ?? 1) * UACANN_ZONE_SCALE, T(ab, 'ProjectileBoomRange.attack@projectile_life_time') ?? 0, 1, T(ab, 'ProjectileBoomRange.attack@value') ?? 0, 'arts', 'burning', null, 0, { noAir: true });

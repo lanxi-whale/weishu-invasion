@@ -2,6 +2,10 @@
 
 Part of [DESIGN.md](../DESIGN.md) (the index; section numbers are global).
 
+侵略方附加羁绊与原生机制、怪物特质共同结算。特异读取控制结束，飞行沿用校准格，频次记录首个原生器物或余烬的有效受伤，复苏读取完成的原生重生、分裂和死亡召唤。折射在原生折射期间根据干员的直接法术命中提供法术护盾。
+
+元素按席位和受击干员统计每次独立攻击。持续只修改周期伤害。隐匿在状态切换时伤害周围八格。致命按同路不同棋子的命中施加破绽，每层独立计时。个人战与后续联防沿用该回合锁定的羁绊参数及按棋子、红门、干员记录的次数和冷却。
+
 During 4v4 单独作战, selected invasion strategies can affect the creatures actually spawned on the receiving field.
 护茧 gives the first six creatures produced by summons or splits per invasion player in that battle a shield equal
 to 50% of each child's maximum HP and +50% movement speed for 12 seconds. Death summons and later generations share
@@ -126,6 +130,10 @@ Base stats (from data): `maxHp, atk, def, res` (0–100), `aspd` (100 base), `ba
 - **Status catalogue** (`buffs.js`, keys used by content): `stun`, `freeze` (stun + res −15), `cold` (aspd −30; a second cold while cold ⇒ freeze for the longer of the two unless immune — on an enemy the pair becomes the freeze, no cold left; SIM.md), `sleep` (stun; ends on damage? no: in AK sleep = untargetable & unable to act; keep AK: untargetable & inactive), `slow` (moveMul), `bind` (moveMul 0), `fragile` (dmgTakenMul), `artsFragile` (artsTakenMul), `silence`, `fear` (the 恐惧 walk, `fear.js`), `burnGauge`/`necrosis`/`neural` element gauges (see damage), `stealth`, `camou` (迷彩, its own keys: 忍冬 S3 `vulpis:camou` until her next cast, 寒芒克洛丝 S1), `reveal`.
 - Immunities from enemy data (`stunImmune`, `silenceImmune`, `sleepImmune`, `frozenImmune`, `levitateImmune`) are honoured by `applyStatus`; a unit both `invulnerable` and `untargetable` (a 重生, a 永久无敌 leader part) takes no status from the other side at all (PRTS 无敌 "无法被不同阵营选中", §21.19). Flag `selfBound` = 自缚 (守墓石像's 转换模式, the 自缚 leaders) beside its `noMove`: 余 S2 never teleports such a unit (束缚 sets `noMove` only).
 - Same-named debuffs on an enemy (奥术's arts damage taken, 灵知 坚冰, the 莱恩哈特 / 缄默德克萨斯 RES cuts): one instance per target whoever applies it, the strongest wins (`Battle.applyStrongest`; PRTS 作战机制 "同名buff…只能表现出一个" — strongest rather than latest [ASSUMED], §20.10). PRTS 盟约记录's current 奥术 note fits this under the default overlap; an equal re-hit refreshes the instance (an earlier PRTS wording forbade re-applying while one's own lasts) [ASSUMED, slightly stronger] (§21.7).
+
+### Invasion weakness
+
+Revised invasion effects can apply weakness to an active operator. Each application contributes its own layer for four simulation seconds. A layer's timer keeps running independently of later applications. Trait and bond follow-ups still read the layers from their own seat and route. The eighth active layer immediately knocks the operator down through shields and effects that prevent a lethal hit. The defeat uses normal field removal and redeploy timing.
 
 ### 5.4 Hook bus (the only way content plugs in)
 

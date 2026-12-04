@@ -97,12 +97,12 @@ export function gameplayDataFiles(dataDir) {
 
 /**
  * The vanilla content of this server: every served code file's and data file's hash, and `cs` (see the header).
- * @param {{ simDir: string, sharedDir: string, dataDir: string, shim: string, app?: string,
+ * @param {{ simDir: string, sharedDir: string, dataDir: string, shim: string, dataOverrides?: Map<string, Buffer>, app?: string,
  *   hash?: (bytes: Buffer) => string, log?: { warn: Function } }} opts
  *   shim: the /data.js stand-in's text; hash: SHA-256 of bytes as hex (default node:crypto)
  * @returns {VanillaContent}
  */
-export function computeVanillaContent({ simDir, sharedDir, dataDir, shim, app = APP_VERSION, hash = nodeSha256, log = noopLog }) {
+export function computeVanillaContent({ simDir, sharedDir, dataDir, shim, dataOverrides = new Map(), app = APP_VERSION, hash = nodeSha256, log = noopLog }) {
   if (typeof shim !== 'string') throw new TypeError('computeVanillaContent: shim (the /data.js text) required');
   /** @type {Record<string, string>} */
   const simFiles = {};
@@ -117,6 +117,9 @@ export function computeVanillaContent({ simDir, sharedDir, dataDir, shim, app = 
       const buf = fs.readFileSync(f.abs);
       data[f.name] = { file: f.file, sha256: hash(buf), bytes: buf.length };
     } catch (e) { log.warn(`[content] cannot read data/${f.file}: ${e?.code || e?.message || e}`); }
+  }
+  for (const [name, body] of dataOverrides) {
+    data[name] = { file: name + '.json', sha256: hash(body), bytes: body.length };
   }
   const sorted = Object.fromEntries(Object.entries(simFiles).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)));
   const sim = simHashOf(sorted);
@@ -154,11 +157,11 @@ export function contentIndexOf(content, { dataUrl = '/data/', version = null, bo
  * browser runs the same sim) with the version's own data files (gameplayDataFiles of its directory: the 16 gameplay
  * tables, no art manifest) and `cs = contentHashOf({ app, sim, data })`. Keeps the hashed bytes for the version to serve:
  * server/versions.js writes it (contentIndexOf with the version's URL and bounds). Null when the directory has no data file.
- * @param {{ vanilla: VanillaContent, dataDir: string, dataUrl: string, version: string, hash?: (bytes: Buffer) => string,
+ * @param {{ vanilla: VanillaContent, dataDir: string, dataUrl: string, version: string, transformData?: (data: Readonly<Record<string, any>>) => Readonly<Record<string, any>>, hash?: (bytes: Buffer) => string,
  *   log?: { warn: Function } }} opts dataDir: the version's directory; dataUrl: its URL prefix ('/data/versions/<slug>/')
  * @returns {(Omit<VanillaContent, 'index'> & { version: string, dataUrl: string, dataBytes: Readonly<Record<string, Buffer>> }) | null}
  */
-export function versionContentOf({ vanilla, dataDir, dataUrl, version, hash = nodeSha256, log = noopLog }) {
+export function versionContentOf({ vanilla, dataDir, dataUrl, version, transformData, hash = nodeSha256, log = noopLog }) {
   /** @type {VanillaContent['data']} */
   const data = {};
   /** @type {Record<string, Buffer>} */
@@ -171,6 +174,16 @@ export function versionContentOf({ vanilla, dataDir, dataUrl, version, hash = no
     } catch (e) { log.warn(`[versions] cannot read ${version} ${f.file}: ${e?.code || e?.message || e}`); }
   }
   if (!Object.keys(data).length) return null;
+  if (transformData && dataBytes.config && dataBytes.chess && dataBytes.bonds) {
+    const input = Object.fromEntries(['config', 'chess', 'bonds', 'enemies'].filter(name => dataBytes[name]).map(name => [name, JSON.parse(dataBytes[name].toString('utf8'))]));
+    const output = transformData(input);
+    for (const [name, value] of Object.entries(output)) {
+      if (value === input[name]) continue;
+      const body = Buffer.from(JSON.stringify(value));
+      dataBytes[name] = body;
+      data[name] = { file: name + '.json', sha256: hash(body), bytes: body.length };
+    }
+  }
   const cs = contentHashOf({ app: vanilla.app, sim: vanilla.sim, data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.sha256])) });
   return { cs, app: vanilla.app, vanilla: true, sim: vanilla.sim, simFiles: { ...vanilla.simFiles }, data, dataBytes: Object.freeze(dataBytes), version, dataUrl };
 }

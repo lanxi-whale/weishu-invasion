@@ -1,10 +1,11 @@
 // Shared in-match building blocks (Preact + htm): data hook, images with fallbacks, rich text,
 // unit thumbnails, LP tower, coin badge, official UI sprites. Styles: css/screens/game*.css.
 
-import { useState, useMemo } from '../../vendor/hooks.module.js';
+import { useState, useMemo, useId } from '../../vendor/hooks.module.js';
 import { html, Icon, TierChip, Tooltip } from './components.js';
 import { data, useData, localAsset } from '../data.js';
 import { parseRichText, rtClassName } from './richText.js';
+import { descriptionSegments } from './descriptionTerms.js';
 import { fillShowTags } from './showTags.js';
 import { t as tr } from '../../../shared/i18n.js';
 import { useStore, store } from '../store.js';
@@ -118,13 +119,20 @@ export function LocalSprite({ group = 'ui/battle', name, class: cls, fallback = 
 /**
  * Rich text (official markup) → spans. Newlines become <br>. A {showtag_value_N} the caller did not fill (ui/showTags.js
  * itemText / garrisonText give the live or starting value) reads 0 rather than the raw placeholder (§37.201).
- * @param {{ text: any, class?: string, as?: string }} props
+ * @param {{ text: any, class?: string, as?: string, invasion?: boolean }} props
  */
-export function RichText({ text, class: cls, as = 'span' }) {
-  const segs = useMemo(() => parseRichText(typeof text === 'string' ? fillShowTags(text, null) : text), [text]);
+export function RichText({ text, class: cls, as = 'span', invasion = false }) {
+  const id = useId();
+  const segs = useMemo(() => descriptionSegments(parseRichText(
+    typeof text === 'string' ? fillShowTags(text, null) : text), invasion), [text, invasion]);
   const Tag = as;
   return html`<${Tag} class=${cx('rt', cls)}>${segs.map((s, i) => (s.br
     ? html`<br key=${i} />`
+    : s.definition ? html`<${Tooltip} key=${i} id=${id + '-' + i} text=${tr(s.definition)} tap
+        class="rt-term-anchor" tipClass="rt-term-tip">
+        <span class=${cx(s.cls.map(c => rtClassName(c)), 'rt-term',
+          invasion && (s.text === '破绽' || s.text === '余火') && 'rt-term--red')} role="term" tabIndex="0" aria-describedby=${id + '-' + i}>${s.text}</span>
+      <//>`
     : s.cls.length || s.term
       ? html`<span key=${i} class=${cx(s.cls.map((c) => rtClassName(c)), s.term && 'rt-term')}>${s.text}</span>`
       : s.text))}<//>`;

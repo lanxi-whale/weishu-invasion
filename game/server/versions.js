@@ -63,11 +63,12 @@ function modeInfoOf(config) {
  * The version service of one server (see the header).
  * @param {{ enabled: string[], defaultId?: string, dataDir?: string,
  *   vanilla: { cs: string, app: string, sim: string, simFiles: Record<string, string> },
- *   defaultData?: Readonly<Record<string, any>> | null, log?: { info?: Function, warn: Function, error?: Function } }} opts
+ *   defaultData?: Readonly<Record<string, any>> | null,
+ *   transformData?: (data: Readonly<Record<string, any>>) => Readonly<Record<string, any>>, log?: { info?: Function, warn: Function, error?: Function } }} opts
  *   enabled / defaultId: versionsFrom's; dataDir: the server's data directory (versions/<slug>/ under it); vanilla: the
  *   server's vanilla content (server/plugins/identity.js); defaultData: the server's data (the default version's)
  */
-export function createVersionSets({ enabled, defaultId = DEFAULT_VERSION, dataDir = DATA_DIR, vanilla, defaultData = null, log = noopLog }) {
+export function createVersionSets({ enabled, defaultId = DEFAULT_VERSION, dataDir = DATA_DIR, vanilla, defaultData = null, transformData, log = noopLog }) {
   /** @type {Map<string, { entry: import('../shared/versions.js').OfficialVersion, dir: string, slug: string,
    *   content: NonNullable<ReturnType<typeof versionContentOf>>, modes: Set<string>, modeInfo: ModeInfo[], data?: any, bounds?: any,
    *   boundsBody?: Buffer, index?: Buffer }>} */
@@ -79,7 +80,7 @@ export function createVersionSets({ enabled, defaultId = DEFAULT_VERSION, dataDi
     const dir = versionDataDir(id, dataDir);
     if (!entry || !dir) continue;
     const slug = versionSlug(entry);
-    const content = versionContentOf({ vanilla, dataDir: dir, dataUrl: `/data/versions/${slug}/`, version: id, log });
+    const content = versionContentOf({ vanilla, dataDir: dir, dataUrl: `/data/versions/${slug}/`, version: id, transformData, log });
     const missing = VERSION_DATA_FILES.filter((f) => !content?.data[f]);
     if (!content || missing.length) {
       log.warn(`[versions] ${id} disabled: ${content ? `${missing.map((f) => `${f}.json`).join(', ')} missing` : 'no data file'} in ${dir}`);

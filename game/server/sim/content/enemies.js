@@ -181,7 +181,7 @@ export function registerMeta() {}
 function onSpawn(b, e) {
   // Supplemental kit maps cover enemies absent from the default enemies.json.
   const key = e.def.raw?.effectRef ?? e.defId;
-  const kit = KITS[key] || REGULATION_KITS[key] || INVASION_RUSH_KITS[key] || INVASION_SUMMON_KITS[key];
+  const kit = KITS[key] || NATIVE_INVASION_KITS[key];
   if (typeof kit !== 'function') return;
   const ab = abOf(b, e);
   const list = safe(b, e, () => kit(ab, e, b)) || [];
@@ -356,6 +356,12 @@ function onTick(b, dt) {
 // KITS: enemyKey → (ab, e, battle) => ability list. One line per key (name · what), in the family files
 // (enemies/*.js); spread here in the original order — the same keys in the same order as before the split.
 
+export const NATIVE_INVASION_KITS = Object.freeze({
+  ...INVASION_SUMMON_KITS,
+  ...INVASION_RUSH_KITS,
+  ...REGULATION_KITS,
+});
+
 export const KITS = Object.freeze({
   ...INVISIBLE_KITS,
   ...TIMES_KITS,
@@ -378,7 +384,7 @@ export const STATS_ONLY = Object.freeze({
   enemy_1251_lysyta: 'R-series armour interaction absent', enemy_1251_lysyta_2: 'same',
   enemy_1252_lysytb_2: 'same', enemy_1254_lypa_2: 'no listed ability', enemy_1325_cbgpro: 'plain', enemy_1325_cbgpro_2: 'plain',
   enemy_1381_winman: 'plain', enemy_1381_winman_2: 'plain', enemy_1387_winshd: '封冻/供暖器 zones absent', enemy_1415_mmkabi_2: 'chains absent',
-  enemy_1433_dsbasi: 'plain', enemy_1433_dsbasi_2: 'plain', enemy_1438_dspred: '赘生甲壳 absent',
+  enemy_1433_dsbasi: 'plain', enemy_1433_dsbasi_2: 'plain',
   enemy_2002_bearmi: 'plain', enemy_2002_bearmi_2: 'plain',
   enemy_9012_acloon: '炎佑 is a bond summon (bonds.js)', enemy_10040_cnvbln: '狂欢时刻 absent', enemy_10043_sailor: 'bridges/cannons absent',
   enemy_10073_mpcar: 'plain', enemy_10124_uashld_2: 'taunt is data; 矿工游击队 absent',
@@ -402,7 +408,10 @@ function chaliceShare(b, c) {
     const part = c.dmg.amount - kept;
     c.dmg.amount = kept;
     // a 无来源 burst's share stays 无来源, credited like the burst (attack/element.js)
-    b.dealDamage(c.dmg.sourceless ? c.credit : c.source, o, { amount: part, type: 'true', canDodge: false, sourceless: c.dmg.sourceless, tags: [...(c.dmg.tags || []), 'chalice'] });
+    const tags = [...(c.dmg.tags || []), 'chalice'];
+    const design = b._invasionDesign;
+    if (design?.meta(o) && !design.sameLane(o, t)) tags.push('invasionOutOfLaneChalice');
+    b.dealDamage(c.dmg.sourceless ? c.credit : c.source, o, { amount: part, type: 'true', canDodge: false, sourceless: c.dmg.sourceless, tags });
     break;
   }
 }

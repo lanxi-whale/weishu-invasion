@@ -42,7 +42,7 @@
 import { dispatchOperatorTraits, operatorTraitHandler } from './operatorTraits.js';
 import { itemKey } from './gamedata.js';
 import { boardOrder, parseKey, tileKey } from './board.js';
-import { pieceBonds as bondsOfPiece } from './bondsMeta.js';
+import { deployedBondCounts, pieceBonds as bondsOfPiece } from './bondsMeta.js';
 import { charge } from '../sim/content/dsl/budget.js';
 import { registerExtensionMeta, extensionMetaOwner } from '../sim/content/extensions.js';
 import { registerAllMeta } from '../sim/content/index.js';
@@ -543,6 +543,7 @@ export function makeCtx(m, ps, source, hook, ev = null, preview = null) {
     bonds: () => Object.fromEntries(Object.entries(ps.bonds).map(([k, v]) => [k, { ...v }])),
     bondActive: (id) => !!(ps.bonds[id] && ps.bonds[id].active),
     bondCount: (id) => (ps.bonds[id] ? ps.bonds[id].count : 0),
+    deployedBondCounts: () => deployedBondCounts(gd, ps),
     layers: (id) => ps.layers[id] || 0,
     board: () => boardOrder(ps.board).map(({ r, c, piece }) => ps.pieceView(piece, [r, c])),
     hand: () => ps.hand.map(view),

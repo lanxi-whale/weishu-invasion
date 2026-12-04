@@ -326,6 +326,7 @@ export const BOND_GROUP_HINT = N_('请选择一组在本次模拟中激活的盟
 // our wording of the rule (server/match/gamedata.js bondsExclude, §37.200): the owner's lit core (2026-11-13) and lit
 // add-on (2026-11-14) — an operator is out only when all of its bonds are grey
 export const INVASION_BOND_LEGEND = N_('置灰的羁绊凑齐成员后仍可激活。');
+export const REVISED_INVASION_BOND_LEGEND = N_('置灰的羁绊本局禁用。');
 export const REGULATION_BOND_LEGEND = N_('灰色：本局置灰的盟约；干员只有在所属的盟约（核心与附加）全部置灰时才无法出现');
 // the chip on a 规程 briefing header (2026-11 recordings). The longer sentence stays the chip's title.
 export const REGULATION_LEGEND_CHIP = N_('部分盟约所含干员阵容不完整');

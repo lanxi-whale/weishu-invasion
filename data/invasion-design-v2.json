@@ -1,0 +1,3933 @@
+{
+  "version": "invasion-v2",
+  "revision": "6521ac7fcd1ea730de0170151a495bf8e9baefdde2c0520238bb4a3828641177",
+  "summonOnly": [
+    "enemy_9025_aclts",
+    "enemy_9026_acltm"
+  ],
+  "bonds": {
+    "mon_v2_yan": {
+      "id": "mon_v2_yan",
+      "name": "炎",
+      "kind": "main",
+      "thresholds": [
+        3,
+        5,
+        7
+      ],
+      "members": [
+        "enemy_1195_sfyin",
+        "enemy_1197_sfshu",
+        "enemy_1199_sfjin",
+        "enemy_1203_sfhu",
+        "enemy_1299_ymkilr",
+        "enemy_10054_cjhot",
+        "enemy_1209_sfden",
+        "enemy_1207_sfji"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "一枚成员首次阵亡时，距离阵亡处2格内最近的另一名原生怪物获得12%最大生命护盾，持续5秒。阵亡者本次产生的原生器物前4秒移速提高20%。"
+        },
+        {
+          "threshold": 5,
+          "name": "护盾接力",
+          "desc": "一枚成员首次阵亡时，距离阵亡处2格内最近的另一名原生怪物获得16%最大生命护盾，持续5秒。阵亡者本次产生的原生器物前4秒移速提高20%。若受盾者是另一名炎成员，该盾受击耗尽时，它获得鼓舞。每枚阵亡棋子每波限一次。"
+        },
+        {
+          "threshold": 7,
+          "name": "后队跟进",
+          "desc": "一枚成员首次阵亡时，距离阵亡处2格内最近的另一名原生怪物获得16%最大生命护盾，持续5秒。阵亡者本次产生的原生器物前4秒移速提高20%。受盾的炎成员盾破时获得鼓舞。器物首次向前走过1格时，受盾者若仍存活，再回复其最大生命6%。每枚阵亡棋子每波各限一次。"
+        }
+      ],
+      "example": "身观倒下留下青铜镜，清明掩护器物前进。山海众头目在掩护消失后出刀。"
+    },
+    "mon_v2_seaborn": {
+      "id": "mon_v2_seaborn",
+      "name": "海嗣",
+      "kind": "main",
+      "thresholds": [
+        3,
+        5,
+        8
+      ],
+      "members": [
+        "enemy_1148_dssbr",
+        "enemy_1433_dsbasi",
+        "enemy_2021_syfish",
+        "enemy_1435_dsflys",
+        "enemy_1436_dsdivi",
+        "enemy_1234_dsubrl",
+        "enemy_1437_dsfull",
+        "enemy_1438_dspred",
+        "enemy_1439_dslntf",
+        "enemy_2025_syufo"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "成员对干员造成原生元素损伤后，该格被潮水覆盖4秒，每枚出兵棋子冷却6秒。其他成员首次在潮格或相邻格攻击时回复自身最大生命6%，每枚棋子冷却6秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "潮水续航",
+          "desc": "成员对干员造成原生元素损伤后，该格被潮水覆盖6秒，每枚出兵棋子冷却6秒。其他成员首次在潮格或相邻格攻击时回复自身最大生命6%，每枚棋子冷却6秒。在潮格或相邻格靠本羁绊实际回复生命的成员，获得10%移速3秒。"
+        },
+        {
+          "threshold": 8,
+          "name": "相邻潮区",
+          "desc": "成员对干员造成原生元素损伤后，该格被潮水覆盖6秒，每枚出兵棋子冷却6秒。其他成员首次在潮格或相邻格攻击时回复自身最大生命6%，每枚棋子冷却6秒。造潮时把同路最近的另一名干员所在格也覆盖4秒（限2格）。攻击者靠本羁绊实际回复生命后获得10%移速3秒。两处潮格共用原有冷却。"
+        }
+      ],
+      "example": "纤核漂游者先在高台留下潮格，掠海漂移体沿外缘攻击，利用潮水恢复。"
+    },
+    "mon_v2_slug": {
+      "id": "mon_v2_slug",
+      "name": "虫群",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_1007_slime",
+        "enemy_1021_bslime",
+        "enemy_1305_mhslim",
+        "enemy_1067_snslime",
+        "enemy_10001_trslim",
+        "enemy_1424_lrboom"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "一枚成员首次降到半血或阵亡时，在原格留下4秒气囊。同路另一枚原生怪物进入时引爆，对1格内干员造成留下者攻击力40%的法术伤害。每席冷却5秒，每个气囊只引爆一次。"
+        },
+        {
+          "threshold": 5,
+          "name": "连环爆破",
+          "desc": "一枚成员首次降到半血或阵亡时，在原格留下4秒气囊。同路另一枚原生怪物进入时引爆，对1格内干员造成留下者攻击力55%的法术伤害。每席冷却5秒，每个气囊只引爆一次。引爆气囊的原生怪物获得自身最大生命8%的护盾，持续4秒。每个气囊只授盾一次。"
+        }
+      ],
+      "example": "简饲源石虫压低血线后逃跑留下气囊，后队的冰爆源石虫踩破，倒下后再打出寒冷。"
+    },
+    "mon_v2_court": {
+      "id": "mon_v2_court",
+      "name": "王庭",
+      "kind": "main",
+      "thresholds": [
+        3,
+        5,
+        7
+      ],
+      "members": [
+        "enemy_1071_dftman",
+        "enemy_1072_dlancer",
+        "enemy_1229_darmy",
+        "enemy_1413_mmstck",
+        "enemy_1010_demon",
+        "enemy_1275_dwlock_2",
+        "enemy_1363_spnshd_2",
+        "enemy_1320_wdrrl_2"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "一名成员给干员施加破绽时，附近2格内另一名成员的下一次普攻对该目标追加自身攻击力30%的物理伤害，4秒内有效。优先授予距目标最近的成员，每席冷却4秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "穿甲接应",
+          "desc": "一名成员给干员施加破绽时，附近2格内另一名成员的下一次普攻对该目标追加自身攻击力42%的物理伤害，4秒内有效。优先授予距目标最近的成员，每席冷却4秒。本次追击在结算附加物理伤害时忽略目标15%防御。"
+        },
+        {
+          "threshold": 7,
+          "name": "传令进击",
+          "desc": "一名成员给干员施加破绽时，附近2格内另一名成员的下一次普攻对该目标追加自身攻击力48%的物理伤害，4秒内有效。优先授予距目标最近的成员，每席冷却4秒。本次追击忽略目标15%防御。命中后给原施加破绽的成员鼓舞。每次追击只回赠一次。"
+        }
+      ],
+      "example": "刀兵先标出阻挡者，大剑手以重击兑现。后排术师也能接续标记。"
+    },
+    "mon_v2_bloodline": {
+      "id": "mon_v2_bloodline",
+      "name": "血裔",
+      "kind": "main",
+      "thresholds": [
+        3,
+        5,
+        7
+      ],
+      "members": [
+        "enemy_1222_dpvt",
+        "enemy_1223_dmech",
+        "enemy_1224_dsuply",
+        "enemy_1361_dthrow",
+        "enemy_1225_dkmage",
+        "enemy_1226_dklord",
+        "enemy_1362_dfat",
+        "enemy_9030_acpara"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "一位成员首次原生重生或召唤重生造物时，距其2格最近的另一位原生怪物和新生造物各获得自身最大生命10%的护盾，持续5秒。每席冷却5秒，造物自身不触发。"
+        },
+        {
+          "threshold": 5,
+          "name": "血盾接续",
+          "desc": "一位成员首次原生重生或召唤重生造物时，距其2格最近的另一位原生怪物和新生造物各获得自身最大生命14%的护盾，持续5秒。每席冷却5秒，造物自身不触发。原生队友的这面盾因受击耗尽时，为仍在场的原触发者回复其最大生命6%。每次授盾只结算一次。"
+        },
+        {
+          "threshold": 7,
+          "name": "复生护阵",
+          "desc": "一位成员首次原生重生或召唤重生造物时，距其2格最近的另一位原生怪物和新生造物各获得自身最大生命16%的护盾，持续5秒。每席冷却5秒，造物自身不触发。队友与新生造物的这面盾受击耗尽时，给距盾主最近的受伤原生血裔回复其最大生命8%（2格内，可含自己）。同一次触发派出的盾共用一次治疗机会。"
+        }
+      ],
+      "example": "子裔战士先重生给后方链术师护盾，补给车守住这些新生造物的输出时间。"
+    },
+    "mon_v2_decay": {
+      "id": "mon_v2_decay",
+      "name": "枯朽",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_1267_nhpbr",
+        "enemy_1422_lrsldr",
+        "enemy_1272_nhtank",
+        "enemy_1321_wdarft",
+        "enemy_1425_lrcmra",
+        "enemy_1427_lrnazg"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "成员首次受阻时，在脚下生成持续5秒的源石污染区。其他成员进入该区时获得自身最大生命8%的护盾4秒，每枚棋子冷却6秒。区域重合只刷新持续时间。"
+        },
+        {
+          "threshold": 5,
+          "name": "腐土接力",
+          "desc": "成员首次受阻时，在脚下生成持续5秒的源石污染区。其他成员进入该区时获得自身最大生命12%的护盾5秒，每枚棋子冷却6秒。区域重合只刷新持续时间。沿原路线在前方相邻的可行地格再生成一格同期限污染区。两格共用入区授盾冷却。"
+        }
+      ],
+      "example": "枯朽战士在阻挡线铺污染区，前锋踏入获得护盾并转为法术攻击，奇美拉把污染带向下一格。"
+    },
+    "mon_v2_souls": {
+      "id": "mon_v2_souls",
+      "name": "魂灵",
+      "kind": "minor",
+      "thresholds": [
+        2
+      ],
+      "members": [
+        "enemy_1428_lrsoul",
+        "enemy_1429_lrwzrd",
+        "enemy_1431_lrmzrd",
+        "enemy_1430_lrrook"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "当另一名成员在本席拾取魂灵涡流或首次承受分摊伤害时，2格内生命比例最低的原生怪物获得其最大生命10%护盾，持续4秒。每席冷却6秒。"
+        }
+      ],
+      "example": "涡流接近残迹供其拾取，残迹得盾后蓄力射击。圣杯在一旁可用分摊触发下次保护。"
+    },
+    "mon_v2_shieldline": {
+      "id": "mon_v2_shieldline",
+      "name": "整合运动",
+      "kind": "main",
+      "thresholds": [
+        3,
+        6,
+        9
+      ],
+      "members": [
+        "enemy_1009_lurker",
+        "enemy_1019_jshoot",
+        "enemy_1043_zomsbr",
+        "enemy_1064_snsbr",
+        "enemy_1023_jmage",
+        "enemy_1025_reveng",
+        "enemy_1006_shield",
+        "enemy_1061_zomshd",
+        "enemy_1045_hammer",
+        "enemy_1081_sotisd",
+        "enemy_1062_rager_2",
+        "enemy_1069_icebrk_2"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "一名成员首次被阻挡时，阻挡者获得破绽。每席每6秒，另一枚成员首次命中有破绽的干员时，为最近一名被阻挡的成员回复其最大生命8%。"
+        },
+        {
+          "threshold": 6,
+          "name": "补位",
+          "desc": "一名成员首次被阻挡时，阻挡者获得破绽。每席每6秒，另一枚成员首次命中有破绽的干员时，为最近一名被阻挡的成员回复其最大生命11%。治疗同时给该怪物授予其最大生命6%的护盾4秒。"
+        },
+        {
+          "threshold": 9,
+          "name": "前锋交替",
+          "desc": "一名成员首次被阻挡时，阻挡者获得破绽。每席每6秒，另一枚成员首次命中有破绽的干员时，为最近一名被阻挡的成员回复其最大生命12%。治疗目标及2格内另一名被阻挡且生命比例最低的本组成员，各获自身最大生命8%的护盾4秒。治疗与授盾共用每席6秒冷却。"
+        }
+      ],
+      "example": "重装防御者牵住前排并留下破绽，隐形弩手随后射击该干员，为顶在前方的重装防御者回复生命。"
+    },
+    "mon_v2_airstrike": {
+      "id": "mon_v2_airstrike",
+      "name": "空中校射",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_1005_yokai",
+        "enemy_1041_lazerd",
+        "enemy_1042_frostd",
+        "enemy_1017_defdrn",
+        "enemy_1040_bombd",
+        "enemy_1112_emppnt",
+        "enemy_1407_hummbd"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "飞行成员进场时校准同路最靠近防守点的一名干员脚下地块5秒。另一枚成员原生普攻命中校准格上的干员时追加攻击者攻击力25%的物理伤害，每席每3秒一次。"
+        },
+        {
+          "threshold": 5,
+          "name": "编队报点",
+          "desc": "飞行成员进场时校准同路最靠近防守点的一名干员脚下地块5秒。另一枚成员原生普攻命中校准格上的干员时追加攻击者攻击力35%的物理伤害，每席每3秒一次。若本次原生普攻来自另一架飞行成员，额外使被校准目标攻击间隔延长15%，持续3秒。每次附伤限一次。"
+        }
+      ],
+      "example": "妖怪飞过敌阵延长校准，法术大师A1在远处命中校准格，引发空中火力支援。"
+    },
+    "mon_v2_ensemble": {
+      "id": "mon_v2_ensemble",
+      "name": "合奏",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_1373_ltnhor",
+        "enemy_1373_ltnhor_2",
+        "enemy_1376_ltndru",
+        "enemy_1375_ltnclr",
+        "enemy_1375_ltnclr_2",
+        "enemy_1376_ltndru_2"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "同路有成员首次普攻或首次被阻挡时，距它最近的另一枚成员获得鼓舞。每席冷却4秒。受鼓舞成员完成原生普攻时，为距其最近的另一枚成员回复该队友最大生命5%，每席冷却4秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "齐奏返拍",
+          "desc": "同路有成员首次普攻或首次被阻挡时，距它最近的另一枚成员获得鼓舞。每席冷却4秒。受鼓舞成员完成原生普攻时，为距其最近的另一枚成员回复该队友最大生命8%，每席冷却4秒。受鼓舞者的这次普攻若实际治疗另一枚成员，该受治者获得鼓舞。返拍授予的鼓舞只加攻击，不能触发本羁绊的治疗或返拍。"
+        }
+      ],
+      "example": "残党乐团鼓手先入场提供鼓舞，巫王乐团管乐家在鼓舞期间打出重击、并为邻近队友回血。"
+    },
+    "mon_v2_simulant": {
+      "id": "mon_v2_simulant",
+      "name": "假想敌",
+      "kind": "main",
+      "thresholds": [
+        3,
+        5,
+        8
+      ],
+      "members": [
+        "enemy_9006_actoxi",
+        "enemy_9008_acbunn",
+        "enemy_9010_acpupp",
+        "enemy_9011_acrefr",
+        "enemy_9031_acrefd",
+        "enemy_9040_accrit",
+        "enemy_9009_acfort",
+        "enemy_9034_acblk",
+        "enemy_9039_acrefm",
+        "enemy_9007_acelem",
+        "enemy_9022_acdumm"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "成员首次受到干员直接伤害时，在攻击它的干员脚下留下校准格5秒。同路另一枚成员首次命中该干员时获得自身最大生命10%的护盾，持续4秒。每个校准格只触发一次。"
+        },
+        {
+          "threshold": 5,
+          "name": "样本护盾",
+          "desc": "成员首次受到干员直接伤害时，在攻击它的干员脚下留下校准格5秒。同路另一枚成员首次命中该干员时获得自身最大生命14%的护盾，持续4秒。每个校准格只触发一次。这面盾因受击耗尽时，持盾者获得鼓舞。"
+        },
+        {
+          "threshold": 8,
+          "name": "共享样本",
+          "desc": "成员首次受到干员直接伤害时，在攻击它的干员脚下留下校准格5秒。同路另一枚成员首次命中该干员时获得自身最大生命16%的护盾，持续4秒。每个校准格只触发一次。这面盾因受击耗尽时，持盾者及2格内最近的另一名本组原生怪物获得鼓舞。每面盾限一次。"
+        }
+      ],
+      "example": "假想敌：镜膜受法术攻击时记录术师位置。假想敌：弦随后射击，把试验结果转化成护盾。"
+    },
+    "mon_v2_budding": {
+      "id": "mon_v2_budding",
+      "name": "裂殖群",
+      "kind": "minor",
+      "thresholds": [
+        2
+      ],
+      "members": [
+        "enemy_1131_sbeast",
+        "enemy_1132_sarchn",
+        "enemy_1133_harchn",
+        "enemy_10127_rkmbst_2"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "本席成员的原生分裂体或死亡召唤物出现时，离它最近的一名同路原生怪物获得其最大生命8%的护盾，持续4秒。每席冷却4秒。"
+        }
+      ],
+      "example": "变异岩蛛被击倒后产出的赘生物为异质裂兽·α提供护盾。裂兽能牵住火力，让同伴的下一轮分裂有时间发生。"
+    },
+    "mon_v2_dublinn": {
+      "id": "mon_v2_dublinn",
+      "name": "深池",
+      "kind": "main",
+      "thresholds": [
+        3,
+        5,
+        8
+      ],
+      "members": [
+        "enemy_1165_duhond",
+        "enemy_1166_dusbr",
+        "enemy_1288_duskls",
+        "enemy_1168_dumage",
+        "enemy_1169_duphlx",
+        "enemy_1170_dushld",
+        "enemy_1292_duskld",
+        "enemy_1174_duholy",
+        "enemy_1175_dushdo_2"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "成员首次受到法术伤害或首次失去隐匿时，使最近一名干员获得破绽。另一枚成员原生普攻命中带破绽的干员，在其脚下生成余火，每席冷却5秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "火线接应",
+          "desc": "成员首次受到法术伤害或首次失去隐匿时，使最近一名干员获得破绽。另一枚成员原生普攻命中带破绽的干员，在其脚下生成余火，每席冷却4秒。由本羁绊造出的余火持续5秒。"
+        },
+        {
+          "threshold": 8,
+          "name": "交叉火区",
+          "desc": "成员首次受到法术伤害或首次失去隐匿时，使最近一名干员获得破绽。另一枚成员原生普攻命中带破绽的干员，在其脚下生成余火，每席冷却4秒。该处余火持续5秒。若相邻四格另有干员，选当前生命比例最低者，在其脚下另铺3秒余火。副火区不能再造火，两格共用同一次触发。"
+        }
+      ],
+      "example": "深池伙友卫队挡下法术暴露施术者，深池伙友影刃精英利用破绽造火，逐火战士进场接应。"
+    },
+    "mon_v2_hounds": {
+      "id": "mon_v2_hounds",
+      "name": "猎犬",
+      "kind": "minor",
+      "thresholds": [
+        2
+      ],
+      "members": [
+        "enemy_1000_gopro_2",
+        "enemy_1325_cbgpro"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "成员未受阻挡向前行进2格时，同路最近的另一枚成员移速提高20%，持续3秒。每枚棋子冷却5秒。"
+        }
+      ],
+      "example": "猎狗pro在前方探路，给军用猎狗提速。后者赶上后也能让前方的同伴提速。"
+    },
+    "mon_v2_convoy": {
+      "id": "mon_v2_convoy",
+      "name": "押运",
+      "kind": "minor",
+      "thresholds": [
+        2
+      ],
+      "members": [
+        "enemy_2034_sythef",
+        "enemy_2001_duckmi",
+        "enemy_2002_bearmi",
+        "enemy_2085_skzjxd"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "一名成员累计沿路线前进2格时，为同路、距离它最近的另一名成员加上相当于受益者最大生命8%的护盾，持续4秒。每枚出发棋子每6秒可发一次。"
+        }
+      ],
+      "example": "鸭爵受击后快跑，跨过2格即可替高普尼克上盾。高普尼克被阻挡时再保护后方的押运队员。"
+    },
+    "mon_v2_carnival": {
+      "id": "mon_v2_carnival",
+      "name": "节日狂欢",
+      "kind": "minor",
+      "thresholds": [
+        2
+      ],
+      "members": [
+        "enemy_10040_cnvbln",
+        "enemy_10031_cnvsld",
+        "enemy_10034_cnvsax"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "任一成员首次失去隐匿或被击倒时，距它2格内的成员获得鼓舞。每枚触发棋子每波最多引起一次。"
+        }
+      ],
+      "example": "节日气球在前排吸引火力，破裂时鼓舞附近成员。节日爵士乐手可借鼓舞引发一次音爆。"
+    },
+    "mon_v2_sankta": {
+      "id": "mon_v2_sankta",
+      "name": "萨科塔",
+      "kind": "minor",
+      "thresholds": [
+        2
+      ],
+      "members": [
+        "enemy_10083_hlbird",
+        "enemy_10084_hlegle",
+        "enemy_10087_hlchgr",
+        "enemy_10085_hllevi_2"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "一名成员被干员击中且该次攻击结束后仍存活时，若生命低于50%，在自身周围2格发出祷声，同席范围内的成员各回复自身最大生命6%。每枚受击棋子每8秒一次。"
+        }
+      ],
+      "example": "“萨科塔之翼”跌破半血时既能鸣祷又能给附近怪物加盾，让低血的“萨科塔之眼”有机会继续还击。"
+    },
+    "mon_v2_theater": {
+      "id": "mon_v2_theater",
+      "name": "猩红剧场",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_10094_crstf",
+        "enemy_2009_csaudc",
+        "enemy_10097_crshd",
+        "enemy_10098_crhro",
+        "enemy_10099_crvln"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "成员给干员施加破绽时，摄影区域移到该干员所在格及其相邻四格，持续5秒。本席每条路线最多有一处本羁绊摄影区域，换位后旧区消失。区域同时供怪物原生摄影机制使用。"
+        },
+        {
+          "threshold": 5,
+          "name": "补光",
+          "desc": "成员给干员施加破绽时，摄影区域移到该干员所在格及其相邻四格，持续6秒。本席每条路线最多有一处本羁绊摄影区域，换位后旧区消失。区域同时供怪物原生摄影机制使用。成员在摄影区内首次普攻命中有破绽的干员后，给区域内生命比例最低的另一名本组怪物鼓舞。每席冷却6秒。"
+        }
+      ],
+      "example": "心虚设计师碰到阻挡者就给它挂破绽，相机移到交战点。反派阵营角色在区内打出原生二连击。"
+    },
+    "mon_v2_jailbreak": {
+      "id": "mon_v2_jailbreak",
+      "name": "越狱",
+      "kind": "minor",
+      "thresholds": [
+        2
+      ],
+      "members": [
+        "enemy_1116_liprr",
+        "enemy_1118_lidbox_2",
+        "enemy_1119_vofsd",
+        "enemy_1121_lifbos"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "成员首次被阻挡时自身进入解放状态，持续6秒。期间启用其原生解放能力，原已解放者沿用原状态。每枚棋子每波一次。 若原生能力也引发解放，同一实体的首次解放事件只结算一次。"
+        }
+      ],
+      "example": "普通囚犯前排接敌时解放，其掩护特质把护盾给后入场的拳师囚犯，拳师继而借盾破甲。"
+    },
+    "mon_v2_relief": {
+      "id": "mon_v2_relief",
+      "name": "换防",
+      "kind": "minor",
+      "thresholds": [
+        2,
+        4
+      ],
+      "members": [
+        "enemy_1328_cbjedi",
+        "enemy_1329_cbshld",
+        "enemy_1104_lfkght",
+        "enemy_1103_wdkght_2",
+        "enemy_1104_lfkght_3"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "成员的护盾因受击耗尽时，使距它2格内生命比例最低的另一名同席怪物获得鼓舞，并回复其最大生命5%。同一受盾棋子每6秒触发一次。"
+        },
+        {
+          "threshold": 4,
+          "name": "轮换护卫",
+          "desc": "成员的护盾因受击耗尽时，使距它2格内生命比例最低的另一名同席怪物获得鼓舞，并回复其最大生命8%。同一受盾棋子每6秒触发一次。受益者获得鼓舞时，同时替原先破盾的成员架起其最大生命8%的护盾3秒。该回授盾耗尽不会触发换防。"
+        }
+      ],
+      "example": "弧光镜卫承伤时给自己护盾。护盾耗尽后让附近的沸血骑士团精锐获得鼓舞，并触发一次近身反击。 泰特斯重生完成后自获护盾，盾被击破也能启动换防。"
+    },
+    "mon_v2_delegation": {
+      "id": "mon_v2_delegation",
+      "name": "访问团",
+      "kind": "minor",
+      "thresholds": [
+        2
+      ],
+      "members": [
+        "enemy_1381_winman",
+        "enemy_1389_winbab_2",
+        "enemy_1385_winbom",
+        "enemy_1387_winshd"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "被成员施加寒冷的干员脚下形成霜地，持续4秒。成员站在霜地或四邻格时所受物理伤害降低15%。每条路线最多2处，第三处替换最早一处。"
+        }
+      ],
+      "example": "访问团新兵近身挂寒冷，在阻挡点铺出霜地。访问团持盾者在前排吃到减伤，延长攻击窗口。"
+    },
+    "mon_v2_rhine": {
+      "id": "mon_v2_rhine",
+      "name": "莱茵生命",
+      "kind": "minor",
+      "thresholds": [
+        2
+      ],
+      "members": [
+        "enemy_1251_lysyta",
+        "enemy_1249_lysdb_2",
+        "enemy_1252_lysytb_2",
+        "enemy_1254_lypa_2"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "成员的护盾受击耗尽时，在它脚下留下电场，持续4秒，半径1格。区内干员每秒受到相当于该成员攻击力18%的法术伤害。每条路线只保留最新电场。"
+        }
+      ],
+      "example": "Dor-β号复制体把护盾交给测试用动力装甲。装甲承伤破盾后，交战格产生电场，装甲也能发动过载。"
+    },
+    "mon_v2_navigation": {
+      "id": "mon_v2_navigation",
+      "name": "引航",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_1158_divman",
+        "enemy_1161_tidmag",
+        "enemy_10043_sailor",
+        "enemy_1160_hvyslr",
+        "enemy_10042_prtrop",
+        "enemy_10044_wintun",
+        "enemy_1162_magmot"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "成员在未受阻挡时每累计前进3格，在脚下留下持续5秒的浮标。每条路线最多2个，第三个替换最早一个。同席怪物首次经过某浮标时移动速度提高20%并持续3秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "补给浮标",
+          "desc": "成员在未受阻挡时每累计前进3格，在脚下留下持续6秒的浮标。每条路线最多2个，第三个替换最早一个。同席怪物首次经过某浮标时移动速度提高20%并持续3秒。每个浮标额外为首个经过且已受伤的本组原生怪物回复其最大生命8%。每标一次。"
+        }
+      ],
+      "example": "架桥船工预先铺设浮标，寻险水手跟进时获得移速与护盾。水手又可在前方留下浮标供码头水手接力。"
+    },
+    "mon_v2_pathfinder": {
+      "id": "mon_v2_pathfinder",
+      "name": "寻路者",
+      "kind": "minor",
+      "thresholds": [
+        2
+      ],
+      "members": [
+        "enemy_1213_mtrsnp",
+        "enemy_1216_cansld",
+        "enemy_1219_mtrbty",
+        "enemy_1406_chghmr"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "基础效果",
+          "desc": "成员首次被阻挡或打出最后一发弹药时，给对应干员施加破绽。另一名成员普攻命中该干员时返还自身1发弹药，最多至原上限。每枚受益棋子每8秒一次。"
+        }
+      ],
+      "example": "战线推进者被阻挡时点名目标，寻路者狙击手朝该目标打出首发并回弹，能再使用一次带弹攻击。"
+    },
+    "mon_v2_rush": {
+      "id": "mon_v2_rush",
+      "name": "冲阵",
+      "kind": "main",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_10146_nscola",
+        "enemy_10045_parrot",
+        "enemy_10112_ymgds",
+        "enemy_1309_mhboar_2",
+        "enemy_10163_mnctur_2",
+        "enemy_1409_bdguad_2",
+        "enemy_1302_ymtro_2",
+        "enemy_1072_dlancer",
+        "enemy_1413_mmstck"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "本组怪物连续前进2格后的首次接敌，使最近的1名干员获得破绽。另一名本席怪物普攻命中该目标时，为先接敌者回复8%最大生命，每枚先接敌棋子冷却8秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "前后呼应",
+          "desc": "本组怪物连续前进2格后的首次接敌，使最近的1名干员获得破绽。另一名本席怪物普攻命中该目标时，为先接敌者回复12%最大生命，每枚先接敌棋子冷却8秒。若跟击者与先接敌者来自不同棋子，跟击者获得鼓舞。每次接应限一次。"
+        }
+      ],
+      "example": "狂暴凶豕兽加速撞线标出阻挡者，马特奥的近卫用爆破弹接应。凶豕兽获得治疗，让身后第二批怪物能跟上。"
+    },
+    "mon_v2_embers": {
+      "id": "mon_v2_embers",
+      "name": "余火",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_10065_ftzlc",
+        "enemy_10067_ftsjc",
+        "enemy_1270_nhstlk",
+        "enemy_10122_uacann_2",
+        "enemy_1405_boomer_2"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "本组怪物在干员脚下制造余火时，2格内最近的一名其他本组怪物获得鼓舞。余火覆盖一格，持续4秒，格中干员每秒受造火者攻击力12%的法术伤害。同席同格只保留一处。每枚棋子发出鼓舞冷却6秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "火场接棒",
+          "desc": "本组怪物在干员脚下制造余火时，2格内最近的两名其他本组怪物获得鼓舞。余火覆盖一格，持续4秒，格中干员每秒受造火者攻击力12%的法术伤害。同席同格只保留一处。每枚棋子发出鼓舞冷却6秒。本次受鼓舞者在该火格的首次原生普攻额外造成自身攻击力20%的法术伤害。每名受益者每次鼓舞限一次。"
+        }
+      ],
+      "example": "灼藤先铺火并鼓舞集团军重型火炮。火炮可把炮击落点点燃，逐腐兽则从火中目标身上取得回复。"
+    },
+    "mon_v2_pursuit": {
+      "id": "mon_v2_pursuit",
+      "name": "猎隙",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_1407_hummbd",
+        "enemy_1026_aghost",
+        "enemy_1404_msnip",
+        "enemy_1183_mlasrt",
+        "enemy_2135_shkrbt",
+        "enemy_10116_ymgtop",
+        "enemy_1283_sgkill"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "本组怪物对干员施加破绽后，最近的另一名本组怪物下一次普攻若在4秒内命中该目标，附加35%自身攻击力的物理伤害，并额外施加一层破绽。每枚追击棋子冷却6秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "轮猎",
+          "desc": "本组怪物对干员施加破绽后，最近的另一名本组怪物下一次普攻若在4秒内命中该目标，附加48%自身攻击力的物理伤害，并额外施加一层破绽。每枚追击棋子冷却6秒。追击的攻击者命中时，原先施加破绽的成员若仍在场，获得鼓舞。"
+        }
+      ],
+      "example": "远眺从空中点出破绽，重弩突袭者命中同一行的目标后续上破绽，让家族灭迹人接下一箭。"
+    },
+    "mon_v2_escort": {
+      "id": "mon_v2_escort",
+      "name": "护运",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_1046_agent",
+        "enemy_10073_mpcar",
+        "enemy_10147_nsbomb",
+        "enemy_10077_mpbarr",
+        "enemy_10159_mntrjn",
+        "enemy_10229_agactr_2",
+        "enemy_10196_ubba"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "本组怪物获得护盾时，把该护盾量的40%同时给予2格内生命比例最低的一名其他本席怪物，持续4秒。转授的盾不再转授，每枚供盾棋子冷却6秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "双车护送",
+          "desc": "本组怪物获得护盾时，把该护盾量的55%同时给予2格内生命比例最低的一名其他本席怪物，持续4秒。转授的盾不再转授，每枚供盾棋子冷却6秒。受转授的盾因受击耗尽时，原始获盾者回复自身最大生命5%。每次转授限一次。"
+        }
+      ],
+      "example": "伊利昂的木驮兽沿路给队友送盾。遮天面包机在盾内轰炸，步兵再给身边血量最低的同伴补盾。"
+    },
+    "mon_v2_tundra": {
+      "id": "mon_v2_tundra",
+      "name": "冻原",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_10141_xdpeng_2",
+        "enemy_1191_krgrg",
+        "enemy_10138_xdsnow",
+        "enemy_1388_wingnt",
+        "enemy_9024_acsgnt"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "本组怪物给干员施加寒冷时，另一名本组怪物首次普攻该寒冷目标，使其攻击间隔延长20%、持续3秒，并为攻击者回复6%最大生命。每名干员冷却8秒。寒冷沿用游戏判定。"
+        },
+        {
+          "threshold": 5,
+          "name": "碎冰援护",
+          "desc": "本组怪物给干员施加寒冷时，另一名本组怪物首次普攻该寒冷目标，使其攻击间隔延长28%、持续3秒，并为攻击者回复6%最大生命。每名干员冷却8秒。寒冷沿用游戏判定。触发时给首次施加本次寒冷的本组成员8%自身最大生命的护盾4秒。目标的8秒冷却同时限制该护盾。"
+        }
+      ],
+      "example": "冰原卫法者和雪孩子分头施加寒冷。“投石机”赶在寒冷结束前砸中目标，让前锋少挨一次攻击。"
+    },
+    "mon_v2_rebirth": {
+      "id": "mon_v2_rebirth",
+      "name": "再生",
+      "kind": "minor",
+      "thresholds": [
+        3
+      ],
+      "members": [
+        "enemy_10156_mncrer",
+        "enemy_1360_dfello",
+        "enemy_1172_dugago",
+        "enemy_1104_lfkght_3"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "本组原生怪物倒下时，2格内生命比例最低的另一名本席怪物获得8%自身最大生命的护盾，持续5秒。该盾因受击耗尽时，持盾者获得鼓舞。每枚阵亡棋子每回合一次。"
+        }
+      ],
+      "example": "新生血裔先倒下，给附近残血的守墓石像回血并加盾。盾被打破时石像获得鼓舞，起飞后仍可受益。"
+    },
+    "mon_v2_ranging": {
+      "id": "mon_v2_ranging",
+      "name": "攻坚测距",
+      "kind": "minor",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_10018_sgrobh",
+        "enemy_9028_acfncb",
+        "enemy_10081_mpplai",
+        "enemy_1273_stmgun_2",
+        "enemy_10162_mnctpt",
+        "enemy_10123_uareap"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "基础效果",
+          "desc": "本组怪物首次普攻命中一名正在阻挡本席怪物的干员时，为该格校准4秒。另一名本组怪物普攻该格时，额外对目标及其相邻格干员造成30%自身攻击力的物理伤害。每个校准格冷却6秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "前观回报",
+          "desc": "本组怪物首次普攻命中一名正在阻挡本席怪物的干员时，为该格校准4秒。另一名本组怪物普攻该格时，额外对目标及其相邻格干员造成40%自身攻击力的物理伤害。每个校准格冷却6秒。若溅射实际命中至少一名相邻格干员，为距落点最近的一名被阻挡的本席原生怪物授予其最大生命10%的护盾4秒。每次校射限一次。"
+        }
+      ],
+      "example": "量变之械近身试甲为前排校准落点，自制投石机借校准打到相邻格，高准度伦蒂尼姆城防自行炮再打血量最高的目标。"
+    },
+    "mon_v2_addon_special": {
+      "id": "mon_v2_addon_special",
+      "name": "特异",
+      "kind": "addon",
+      "thresholds": [
+        3,
+        5,
+        7
+      ],
+      "members": [
+        "enemy_1071_dftman",
+        "enemy_1072_dlancer",
+        "enemy_1010_demon",
+        "enemy_1320_wdrrl_2",
+        "enemy_1043_zomsbr",
+        "enemy_1061_zomshd",
+        "enemy_1045_hammer",
+        "enemy_1402_tgshd_2",
+        "enemy_10124_uashld_2",
+        "enemy_1000_gopro_2",
+        "enemy_1325_cbgpro",
+        "enemy_1116_liprr",
+        "enemy_1118_lidbox_2",
+        "enemy_1119_vofsd",
+        "enemy_1121_lifbos",
+        "enemy_1328_cbjedi",
+        "enemy_1329_cbshld",
+        "enemy_1381_winman",
+        "enemy_1387_winshd",
+        "enemy_1251_lysyta",
+        "enemy_1249_lysdb_2",
+        "enemy_1252_lysytb_2",
+        "enemy_1254_lypa_2",
+        "enemy_1046_agent"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "一档",
+          "desc": "每枚特异棋子每回合首次解除眩晕、冻结或束缚时，为同路2格内生命比例最低的另一名怪物提供其最大生命8%的护盾，持续4秒。没有其他目标时给自己。"
+        },
+        {
+          "threshold": 5,
+          "name": "二档",
+          "desc": "每枚特异棋子每回合首次解除眩晕、冻结或束缚时，为同路2格内生命比例最低的另一名怪物提供其最大生命12%的护盾，持续4秒。没有其他目标时给自己。"
+        },
+        {
+          "threshold": 7,
+          "name": "三档",
+          "desc": "每枚特异棋子每回合首次解除眩晕、冻结或束缚时，为同路2格内生命比例最低的另一名怪物提供其最大生命12%的护盾，持续4秒。没有其他目标时给自己。持盾期间，下一次受到的眩晕、冻结或束缚持续时间缩短30%。"
+        }
+      ],
+      "parameters": {
+        "radius": [
+          2
+        ],
+        "shieldPct": [
+          8,
+          12,
+          12
+        ],
+        "shieldSeconds": [
+          4
+        ],
+        "controlReductionPct": [
+          0,
+          0,
+          30
+        ]
+      },
+      "stageTemplates": [
+        "每枚特异棋子每回合首次解除眩晕、冻结或束缚时，为同路{radius}格内生命比例最低的另一名怪物提供其最大生命{shieldPct}%的护盾，持续{shieldSeconds}秒。没有其他目标时给自己。",
+        "每枚特异棋子每回合首次解除眩晕、冻结或束缚时，为同路{radius}格内生命比例最低的另一名怪物提供其最大生命{shieldPct}%的护盾，持续{shieldSeconds}秒。没有其他目标时给自己。",
+        "每枚特异棋子每回合首次解除眩晕、冻结或束缚时，为同路{radius}格内生命比例最低的另一名怪物提供其最大生命{shieldPct}%的护盾，持续{shieldSeconds}秒。没有其他目标时给自己。持盾期间，下一次受到的眩晕、冻结或束缚持续时间缩短{controlReductionPct}%。"
+      ]
+    },
+    "mon_v2_addon_fly": {
+      "id": "mon_v2_addon_fly",
+      "name": "飞行",
+      "kind": "addon",
+      "thresholds": [
+        3,
+        4,
+        6
+      ],
+      "members": [
+        "enemy_1435_dsflys",
+        "enemy_1321_wdarft",
+        "enemy_1430_lrrook",
+        "enemy_1005_yokai",
+        "enemy_1041_lazerd",
+        "enemy_1042_frostd",
+        "enemy_1017_defdrn",
+        "enemy_1040_bombd",
+        "enemy_1112_emppnt",
+        "enemy_9009_acfort",
+        "enemy_10040_cnvbln",
+        "enemy_10083_hlbird",
+        "enemy_10084_hlegle",
+        "enemy_10085_hllevi_2",
+        "enemy_10146_nscola",
+        "enemy_1407_hummbd",
+        "enemy_10147_nsbomb"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "一档",
+          "desc": "每席每个红门每回合首次有飞行成员接近到一名干员1格内时，校准该干员脚下地块4秒。"
+        },
+        {
+          "threshold": 4,
+          "name": "二档",
+          "desc": "每席每个红门每回合首次有飞行成员接近到一名干员1格内时，校准该干员脚下地块6秒。同路2格内最近的一名地面友军移速提高20%，持续3秒。"
+        },
+        {
+          "threshold": 6,
+          "name": "三档",
+          "desc": "每席每个红门每回合首次有飞行成员接近到一名干员1格内时，校准该干员脚下地块6秒。同路2格内最近的一名地面友军移速提高20%，持续3秒。同路任意怪物首次命中该校准格上的干员时，使其攻击速度降低15点，持续3秒。"
+        }
+      ],
+      "parameters": {
+        "approachRadius": [
+          1
+        ],
+        "radius": [
+          2
+        ],
+        "duration": [
+          4,
+          6,
+          6
+        ],
+        "speedPct": [
+          0,
+          20,
+          20
+        ],
+        "speedSeconds": [
+          3
+        ],
+        "attackSpeedReduction": [
+          0,
+          0,
+          15
+        ],
+        "slowSeconds": [
+          3
+        ]
+      },
+      "stageTemplates": [
+        "每席每个红门每回合首次有飞行成员接近到一名干员{approachRadius}格内时，校准该干员脚下地块{duration}秒。",
+        "每席每个红门每回合首次有飞行成员接近到一名干员{approachRadius}格内时，校准该干员脚下地块{duration}秒。同路{radius}格内最近的一名地面友军移速提高{speedPct}%，持续{speedSeconds}秒。",
+        "每席每个红门每回合首次有飞行成员接近到一名干员{approachRadius}格内时，校准该干员脚下地块{duration}秒。同路{radius}格内最近的一名地面友军移速提高{speedPct}%，持续{speedSeconds}秒。同路任意怪物首次命中该校准格上的干员时，使其攻击速度降低{attackSpeedReduction}点，持续{slowSeconds}秒。"
+      ]
+    },
+    "mon_v2_addon_times": {
+      "id": "mon_v2_addon_times",
+      "name": "频次",
+      "kind": "addon",
+      "thresholds": [
+        2,
+        4
+      ],
+      "members": [
+        "enemy_1195_sfyin",
+        "enemy_1197_sfshu",
+        "enemy_1199_sfjin",
+        "enemy_1207_sfji",
+        "enemy_9010_acpupp",
+        "enemy_1288_duskls",
+        "enemy_1292_duskld"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "一档",
+          "desc": "每枚频次棋子每回合产生的首个按受击次数结算的原生器物、余烬或傀儡，第2次有效受伤时，为同路2格内生命比例最低的友军回复其最大生命的6%。"
+        },
+        {
+          "threshold": 4,
+          "name": "二档",
+          "desc": "每枚频次棋子每回合产生的首个按受击次数结算的原生器物、余烬或傀儡，第2次有效受伤时，为同路2格内生命比例最低的友军回复其最大生命的10%。受治者另获鼓舞4秒。"
+        }
+      ],
+      "parameters": {
+        "hitCount": [
+          2
+        ],
+        "radius": [
+          2
+        ],
+        "healPct": [
+          6,
+          10
+        ],
+        "encourageSeconds": [
+          0,
+          4
+        ]
+      },
+      "stageTemplates": [
+        "每枚频次棋子每回合产生的首个按受击次数结算的原生器物、余烬或傀儡，第{hitCount}次有效受伤时，为同路{radius}格内生命比例最低的友军回复其最大生命的{healPct}%。",
+        "每枚频次棋子每回合产生的首个按受击次数结算的原生器物、余烬或傀儡，第{hitCount}次有效受伤时，为同路{radius}格内生命比例最低的友军回复其最大生命的{healPct}%。受治者另获鼓舞{encourageSeconds}秒。"
+      ]
+    },
+    "mon_v2_addon_element": {
+      "id": "mon_v2_addon_element",
+      "name": "元素",
+      "kind": "addon",
+      "thresholds": [
+        3,
+        5
+      ],
+      "members": [
+        "enemy_1148_dssbr",
+        "enemy_2021_syfish",
+        "enemy_1439_dslntf",
+        "enemy_2025_syufo",
+        "enemy_1305_mhslim",
+        "enemy_1229_darmy",
+        "enemy_1275_dwlock_2",
+        "enemy_9007_acelem",
+        "enemy_1158_divman",
+        "enemy_1161_tidmag",
+        "enemy_1160_hvyslr",
+        "enemy_10065_ftzlc",
+        "enemy_10067_ftsjc"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "一档",
+          "desc": "每回合分别统计每名干员受到本席元素成员攻击的次数，同一棋子可重复计数。从第2次起，该次攻击造成的元素损伤提高20%。"
+        },
+        {
+          "threshold": 5,
+          "name": "二档",
+          "desc": "每回合分别统计每名干员受到本席元素成员攻击的次数，同一棋子可重复计数。从第2次起，该次攻击造成的元素损伤提高35%。该次攻击引发元素损伤爆发时，攻击者获得鼓舞4秒。"
+        }
+      ],
+      "parameters": {
+        "attackCount": [
+          2
+        ],
+        "elementPct": [
+          20,
+          35
+        ],
+        "encourageSeconds": [
+          0,
+          4
+        ]
+      },
+      "stageTemplates": [
+        "每回合分别统计每名干员受到本席元素成员攻击的次数，同一棋子可重复计数。从第{attackCount}次起，该次攻击造成的元素损伤提高{elementPct}%。",
+        "每回合分别统计每名干员受到本席元素成员攻击的次数，同一棋子可重复计数。从第{attackCount}次起，该次攻击造成的元素损伤提高{elementPct}%。该次攻击引发元素损伤爆发时，攻击者获得鼓舞{encourageSeconds}秒。"
+      ]
+    },
+    "mon_v2_addon_dot": {
+      "id": "mon_v2_addon_dot",
+      "name": "持续",
+      "kind": "addon",
+      "thresholds": [
+        2,
+        3
+      ],
+      "members": [
+        "enemy_1433_dsbasi",
+        "enemy_1234_dsubrl",
+        "enemy_1267_nhpbr",
+        "enemy_1272_nhtank",
+        "enemy_9006_actoxi",
+        "enemy_1270_nhstlk",
+        "enemy_10122_uacann_2"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "一档",
+          "desc": "持续成员造成的持续伤害提高25%。"
+        },
+        {
+          "threshold": 3,
+          "name": "二档",
+          "desc": "持续成员造成的持续伤害提高40%。"
+        }
+      ],
+      "parameters": {
+        "damagePct": [
+          25,
+          40
+        ]
+      },
+      "stageTemplates": [
+        "持续成员造成的持续伤害提高{damagePct}%。",
+        "持续成员造成的持续伤害提高{damagePct}%。"
+      ]
+    },
+    "mon_v2_addon_invisible": {
+      "id": "mon_v2_addon_invisible",
+      "name": "隐匿",
+      "kind": "addon",
+      "thresholds": [
+        2,
+        4
+      ],
+      "members": [
+        "enemy_1299_ymkilr",
+        "enemy_1009_lurker",
+        "enemy_1019_jshoot",
+        "enemy_1023_jmage",
+        "enemy_9008_acbunn",
+        "enemy_9034_acblk",
+        "enemy_10031_cnvsld",
+        "enemy_10034_cnvsax",
+        "enemy_1389_winbab_2",
+        "enemy_1404_msnip",
+        "enemy_1283_sgkill"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "一档",
+          "desc": "隐匿成员每次进入或失去隐匿时，对自身周围八格内的干员造成自身攻击力50%的真实伤害。入场自带隐匿也会触发。"
+        },
+        {
+          "threshold": 4,
+          "name": "二档",
+          "desc": "隐匿成员每次进入或失去隐匿时，对自身周围八格内的干员造成自身攻击力80%的真实伤害。入场自带隐匿也会触发。"
+        }
+      ],
+      "parameters": {
+        "damagePct": [
+          50,
+          80
+        ]
+      },
+      "stageTemplates": [
+        "隐匿成员每次进入或失去隐匿时，对自身周围八格内的干员造成自身攻击力{damagePct}%的真实伤害。入场自带隐匿也会触发。",
+        "隐匿成员每次进入或失去隐匿时，对自身周围八格内的干员造成自身攻击力{damagePct}%的真实伤害。入场自带隐匿也会触发。"
+      ]
+    },
+    "mon_v2_addon_reflection": {
+      "id": "mon_v2_addon_reflection",
+      "name": "折射",
+      "kind": "addon",
+      "thresholds": [
+        2,
+        4
+      ],
+      "members": [
+        "enemy_9011_acrefr",
+        "enemy_9031_acrefd",
+        "enemy_9039_acrefm",
+        "enemy_1165_duhond",
+        "enemy_1166_dusbr",
+        "enemy_1168_dumage",
+        "enemy_1169_duphlx",
+        "enemy_1170_dushld",
+        "enemy_1174_duholy",
+        "enemy_1175_dushdo_2",
+        "enemy_1172_dugago"
+      ],
+      "stages": [
+        {
+          "threshold": 2,
+          "name": "一档",
+          "desc": "原生折射生效期间，受到干员直接法术攻击命中时，为同路2格内最近的另一名折射成员提供其最大生命6%的法术护盾，持续4秒。没有其他目标时给自己。每枚棋子冷却8秒。"
+        },
+        {
+          "threshold": 4,
+          "name": "二档",
+          "desc": "原生折射生效期间，受到干员直接法术攻击命中时，为同路2格内最近的另一名折射成员提供其最大生命10%的法术护盾，持续4秒。没有其他目标时给自己。每枚棋子冷却8秒。干员击破该盾时，其法术抗性降低8点，持续3秒。"
+        }
+      ],
+      "parameters": {
+        "radius": [
+          2
+        ],
+        "shieldPct": [
+          6,
+          10
+        ],
+        "shieldSeconds": [
+          4
+        ],
+        "cooldown": [
+          8
+        ],
+        "resReduction": [
+          0,
+          8
+        ],
+        "resSeconds": [
+          3
+        ]
+      },
+      "stageTemplates": [
+        "原生折射生效期间，受到干员直接法术攻击命中时，为同路{radius}格内最近的另一名折射成员提供其最大生命{shieldPct}%的法术护盾，持续{shieldSeconds}秒。没有其他目标时给自己。每枚棋子冷却{cooldown}秒。",
+        "原生折射生效期间，受到干员直接法术攻击命中时，为同路{radius}格内最近的另一名折射成员提供其最大生命{shieldPct}%的法术护盾，持续{shieldSeconds}秒。没有其他目标时给自己。每枚棋子冷却{cooldown}秒。干员击破该盾时，其法术抗性降低{resReduction}点，持续{resSeconds}秒。"
+      ]
+    },
+    "mon_v2_addon_critic": {
+      "id": "mon_v2_addon_critic",
+      "name": "致命",
+      "kind": "addon",
+      "thresholds": [
+        3,
+        5,
+        7
+      ],
+      "members": [
+        "enemy_1428_lrsoul",
+        "enemy_1429_lrwzrd",
+        "enemy_1431_lrmzrd",
+        "enemy_1064_snsbr",
+        "enemy_1403_gunsho",
+        "enemy_1373_ltnhor",
+        "enemy_1373_ltnhor_2",
+        "enemy_1376_ltndru",
+        "enemy_1375_ltnclr",
+        "enemy_1375_ltnclr_2",
+        "enemy_1376_ltndru_2",
+        "enemy_9040_accrit",
+        "enemy_1381_winman",
+        "enemy_1385_winbom",
+        "enemy_1213_mtrsnp",
+        "enemy_1216_cansld",
+        "enemy_1219_mtrbty",
+        "enemy_1406_chghmr",
+        "enemy_1309_mhboar_2",
+        "enemy_10163_mnctur_2",
+        "enemy_1409_bdguad_2",
+        "enemy_1405_boomer_2",
+        "enemy_1404_msnip",
+        "enemy_1191_krgrg",
+        "enemy_1388_wingnt"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "一档",
+          "desc": "同路两枚不同致命棋子在4秒内先后直接命中同一干员时，后一次命中施加1层破绽。每席对同一干员冷却6秒。"
+        },
+        {
+          "threshold": 5,
+          "name": "二档",
+          "desc": "同路两枚不同致命棋子在4秒内先后直接命中同一干员时，后一次命中施加2层破绽。每席对同一干员冷却6秒。"
+        },
+        {
+          "threshold": 7,
+          "name": "三档",
+          "desc": "同路两枚不同致命棋子在4秒内先后直接命中同一干员时，后一次命中施加3层破绽。每席对同一干员冷却6秒。"
+        }
+      ],
+      "parameters": {
+        "windowSeconds": [
+          4
+        ],
+        "cooldown": [
+          6
+        ],
+        "weaknessLayers": [
+          1,
+          2,
+          3
+        ]
+      },
+      "stageTemplates": [
+        "同路两枚不同致命棋子在{windowSeconds}秒内先后直接命中同一干员时，后一次命中施加{weaknessLayers}层破绽。每席对同一干员冷却{cooldown}秒。",
+        "同路两枚不同致命棋子在{windowSeconds}秒内先后直接命中同一干员时，后一次命中施加{weaknessLayers}层破绽。每席对同一干员冷却{cooldown}秒。",
+        "同路两枚不同致命棋子在{windowSeconds}秒内先后直接命中同一干员时，后一次命中施加{weaknessLayers}层破绽。每席对同一干员冷却{cooldown}秒。"
+      ]
+    },
+    "mon_v2_addon_reborn": {
+      "id": "mon_v2_addon_reborn",
+      "name": "复苏",
+      "kind": "addon",
+      "thresholds": [
+        3,
+        4,
+        6
+      ],
+      "members": [
+        "enemy_1433_dsbasi",
+        "enemy_1436_dsdivi",
+        "enemy_1437_dsfull",
+        "enemy_1363_spnshd_2",
+        "enemy_1222_dpvt",
+        "enemy_1223_dmech",
+        "enemy_1224_dsuply",
+        "enemy_1361_dthrow",
+        "enemy_1225_dkmage",
+        "enemy_1226_dklord",
+        "enemy_1362_dfat",
+        "enemy_9030_acpara",
+        "enemy_1131_sbeast",
+        "enemy_1132_sarchn",
+        "enemy_1133_harchn",
+        "enemy_1104_lfkght",
+        "enemy_1103_wdkght_2",
+        "enemy_1360_dfello",
+        "enemy_1104_lfkght_3"
+      ],
+      "stages": [
+        {
+          "threshold": 3,
+          "name": "一档",
+          "desc": "每枚复苏棋子每回合首次完成原生重生、分裂或死亡召唤时，为同路2格内生命比例最低的另一名怪物回复其最大生命的6%。"
+        },
+        {
+          "threshold": 4,
+          "name": "二档",
+          "desc": "每枚复苏棋子每回合首次完成原生重生、分裂或死亡召唤时，为同路2格内生命比例最低的另一名怪物回复其最大生命的10%。"
+        },
+        {
+          "threshold": 6,
+          "name": "三档",
+          "desc": "每枚复苏棋子每回合首次完成原生重生、分裂或死亡召唤时，为同路2格内生命比例最低的另一名怪物回复其最大生命的10%。重生者或首只子体另获自身最大生命8%的护盾，持续4秒。"
+        }
+      ],
+      "parameters": {
+        "radius": [
+          2
+        ],
+        "healPct": [
+          6,
+          10,
+          10
+        ],
+        "shieldPct": [
+          0,
+          0,
+          8
+        ],
+        "shieldSeconds": [
+          4
+        ]
+      },
+      "stageTemplates": [
+        "每枚复苏棋子每回合首次完成原生重生、分裂或死亡召唤时，为同路{radius}格内生命比例最低的另一名怪物回复其最大生命的{healPct}%。",
+        "每枚复苏棋子每回合首次完成原生重生、分裂或死亡召唤时，为同路{radius}格内生命比例最低的另一名怪物回复其最大生命的{healPct}%。",
+        "每枚复苏棋子每回合首次完成原生重生、分裂或死亡召唤时，为同路{radius}格内生命比例最低的另一名怪物回复其最大生命的{healPct}%。重生者或首只子体另获自身最大生命{shieldPct}%的护盾，持续{shieldSeconds}秒。"
+      ]
+    }
+  },
+  "traits": {
+    "enemy_1195_sfyin": {
+      "id": "mon_trait_1195_sfyin",
+      "unitName": "磨砻",
+      "tier": 1,
+      "name": "双印递信",
+      "desc": "本体阵亡产生的两枚木制瑞印中，先前进1格者让同路最近的另一名原生怪物回复8%最大生命，每枚出兵棋子一次。",
+      "partner": "enemy_1199_sfjin",
+      "link": "身观吸引火力时能吃到瑞印送来的治疗，晚些倒下再接力发盾。",
+      "bonds": [
+        "mon_v2_yan",
+        "mon_v2_addon_times"
+      ],
+      "growth": {
+        "thresholds": [
+          2,
+          5
+        ],
+        "trigger": "本棋子产生的第一枚木制瑞印完成递信，实际为同路另一只原生怪物恢复生命。满血溢疗不计。",
+        "upgrades": [
+          "递信的治疗量由受益者最大生命的8%提高至11%。",
+          "治疗量保持11%。同批第二枚瑞印也前进1格时，若首封信的受益者仍在场，给它6%自身最大生命的护盾4秒，每枚棋子每波限一次。"
+        ]
+      }
+    },
+    "enemy_1197_sfshu": {
+      "id": "mon_trait_1197_sfshu",
+      "unitName": "俗心",
+      "tier": 2,
+      "name": "书页作引",
+      "desc": "本体阵亡后，第一枚小说卷轴在途经的首名干员脚下留下4秒破绽，每波一次。",
+      "partner": "enemy_1299_ymkilr",
+      "link": "卷轴标出守门干员，头目脱隐的一刀能选中有破绽的目标。",
+      "bonds": [
+        "mon_v2_yan",
+        "mon_v2_addon_times"
+      ]
+    },
+    "enemy_1199_sfjin": {
+      "id": "mon_trait_1199_sfjin",
+      "unitName": "身观",
+      "tier": 3,
+      "name": "镜中庇护",
+      "desc": "首次受到物理普攻后，为1格内生命比例最低的另一名怪物提供其最大生命10%的护盾，持续5秒。",
+      "partner": "enemy_1203_sfhu",
+      "link": "让烹泉顶住接近守军前的消耗，把死亡爆发留在阻挡者身边。",
+      "bonds": [
+        "mon_v2_yan",
+        "mon_v2_addon_times"
+      ]
+    },
+    "enemy_1203_sfhu": {
+      "id": "mon_trait_1203_sfhu",
+      "unitName": "烹泉",
+      "tier": 3,
+      "name": "碎瓷沸汤",
+      "desc": "阵亡后在原地生成余火。首个进入该格的己方器物把余火复制到沿路前一格，复制物不能再扩散。",
+      "partner": "enemy_1195_sfyin",
+      "link": "两枚瑞印提高踩中余火的机会，使火场逼近后排。",
+      "bonds": [
+        "mon_v2_yan"
+      ]
+    },
+    "enemy_1299_ymkilr": {
+      "id": "mon_trait_1299_ymkilr",
+      "unitName": "山海众头目",
+      "tier": 4,
+      "name": "趁隙拔刀",
+      "desc": "首次脱隐后4秒内的下一次普攻若命中有破绽干员，追加自身攻击力45%的物理伤害。没有破绽则施加破绽。",
+      "partner": "enemy_1207_sfji",
+      "link": "沉沙先用断刃标记，头目可直接触发追加伤害。",
+      "bonds": [
+        "mon_v2_yan",
+        "mon_v2_addon_invisible"
+      ]
+    },
+    "enemy_10054_cjhot": {
+      "id": "mon_trait_10054_cjhot",
+      "unitName": "鼎沸",
+      "tier": 4,
+      "name": "大火收汁",
+      "desc": "每6秒，周围1格存在余火或友方器物时，对最近一名干员造成自身攻击力35%的法术伤害。首次受阻时自行生成余火。",
+      "partner": "enemy_1203_sfhu",
+      "link": "烹泉遗下的余火或茶器都能让鼎沸点名打击。",
+      "bonds": [
+        "mon_v2_yan"
+      ]
+    },
+    "enemy_1209_sfden": {
+      "id": "mon_trait_1209_sfden",
+      "unitName": "清明",
+      "tier": 5,
+      "name": "遮灯护送",
+      "desc": "掩护范围内首个失去隐匿的友方原生怪物获得自身最大生命10%的护盾，持续4秒。每枚棋子每波一次。",
+      "partner": "enemy_1299_ymkilr",
+      "link": "让刚脱隐的头目有机会打完强化攻击。",
+      "bonds": [
+        "mon_v2_yan"
+      ]
+    },
+    "enemy_1207_sfji": {
+      "id": "mon_trait_1207_sfji",
+      "unitName": "沉沙",
+      "tier": 6,
+      "name": "刃落成阵",
+      "desc": "本体首次消耗断刃时，使攻击目标获得破绽。若本体在消耗前阵亡，改为使2格内最近干员获得破绽。每枚棋子一次。",
+      "partner": "enemy_1299_ymkilr",
+      "link": "先留破绽，再由头目在接近时兑现。",
+      "bonds": [
+        "mon_v2_yan",
+        "mon_v2_addon_times"
+      ]
+    },
+    "enemy_1148_dssbr": {
+      "id": "mon_trait_1148_dssbr",
+      "unitName": "底海滑动者",
+      "tier": 2,
+      "name": "腕足留痕",
+      "desc": "首次近战命中时在目标格留下4秒潮水，并使目标4秒内受到的下一次神经损伤提高20%。",
+      "partner": "enemy_1234_dsubrl",
+      "link": "腕足铺潮并削弱目标，巢涌者用范围神经损伤接上。",
+      "bonds": [
+        "mon_v2_seaborn",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_1433_dsbasi": {
+      "id": "mon_trait_1433_dsbasi",
+      "unitName": "单核掠食者",
+      "tier": 2,
+      "name": "潮间觅食",
+      "desc": "每波首次进入潮格时，回复自身和1格内生命比例最低的另一名怪物各8%最大生命。走完3格仍未入潮则在脚下造潮4秒。",
+      "partner": "enemy_1439_dslntf",
+      "link": "觅食治疗能填补撞碎甲壳损失的生命。",
+      "bonds": [
+        "mon_v2_seaborn",
+        "mon_v2_addon_dot",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_2021_syfish": {
+      "id": "mon_trait_2021_syfish",
+      "unitName": "骨海漂流体",
+      "tier": 2,
+      "name": "蚀骨回声",
+      "desc": "对潮格上的干员首次造成侵蚀损伤时，向其1格内另一名干员追加相当于本次侵蚀量35%的侵蚀损伤。每枚棋子冷却8秒。",
+      "partner": "enemy_1435_dsflys",
+      "link": "漂游者先铺潮，骨海便可把单点侵蚀传给邻位。",
+      "bonds": [
+        "mon_v2_seaborn",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_1435_dsflys": {
+      "id": "mon_trait_1435_dsflys",
+      "unitName": "纤核漂游者",
+      "tier": 3,
+      "name": "高台播潮",
+      "desc": "首次攻击高台干员时使其脚下及相邻最近一名地面干员脚下出现潮水4秒。无高台时首次攻击改为只覆盖目标格。",
+      "partner": "enemy_2025_syufo",
+      "link": "同时覆盖高、低两线，漂移体可利用地面潮格紧跟进攻。",
+      "bonds": [
+        "mon_v2_seaborn",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_1436_dsdivi": {
+      "id": "mon_trait_1436_dsdivi",
+      "unitName": "诡核集养者",
+      "tier": 3,
+      "name": "分体护膜",
+      "desc": "首次低于半血时自身及本次原生分裂出的第一只子体获得各自最大生命12%的护盾，持续4秒。脚下造潮4秒。",
+      "partner": "enemy_1437_dsfull",
+      "link": "集养者用分裂延长守线时间，饲育者的援军有潮格可用。",
+      "bonds": [
+        "mon_v2_seaborn",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1234_dsubrl": {
+      "id": "mon_trait_1234_dsubrl",
+      "unitName": "深溟巢涌者",
+      "tier": 4,
+      "name": "回浪",
+      "desc": "首次经过潮格或首次被阻挡时，在自身1格内对至多两名干员造成攻击力30%的法术伤害，在其脚下留下4秒潮水。",
+      "partner": "enemy_1433_dsbasi",
+      "link": "铺成的潮格是掠食者带给同伴治疗的起点。",
+      "bonds": [
+        "mon_v2_seaborn",
+        "mon_v2_addon_dot"
+      ]
+    },
+    "enemy_1437_dsfull": {
+      "id": "mon_trait_1437_dsfull",
+      "unitName": "蕴核饲育者",
+      "tier": 4,
+      "name": "送幼入流",
+      "desc": "本体阵亡时在脚下及沿路前一格造潮4秒，并为此次吐出的第一只海怪授予其最大生命12%的护盾，持续5秒。",
+      "partner": "enemy_1438_dspred",
+      "link": "饲育者阵亡后仍留下一段可供洋流使者恢复的潮路。",
+      "bonds": [
+        "mon_v2_seaborn",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1438_dspred": {
+      "id": "mon_trait_1438_dspred",
+      "unitName": "复核洋流使者",
+      "tier": 5,
+      "name": "摄壳分养",
+      "desc": "首次吞噬赘生甲壳或在潮格上完成一次普攻时，为2格内生命比例最低的另一只怪物回复其最大生命12%。",
+      "partner": "enemy_1439_dslntf",
+      "link": "洋流使者在附近分养，可抬起孽生者撞壳后的血线。",
+      "bonds": [
+        "mon_v2_seaborn"
+      ]
+    },
+    "enemy_1439_dslntf": {
+      "id": "mon_trait_1439_dslntf",
+      "unitName": "元核孽生者",
+      "tier": 5,
+      "name": "破壳奔潮",
+      "desc": "首次损失超过最大生命10%的单次生命值或首次低于半血时，沿路前方两格造潮4秒，并获得15%移速4秒。",
+      "partner": "enemy_1148_dssbr",
+      "link": "把潮水送到前排，滑动者贴身攻击时可获群体规则的回复。",
+      "bonds": [
+        "mon_v2_seaborn",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_2025_syufo": {
+      "id": "mon_trait_2025_syufo",
+      "unitName": "掠海漂移体",
+      "tier": 5,
+      "name": "低空破浪",
+      "desc": "途经潮格时获得20%移速3秒，并令下一次普攻额外造成攻击力25%的法术伤害。每枚棋子冷却8秒。",
+      "partner": "enemy_1148_dssbr",
+      "link": "跟随滑动者铺好的潮格滑过前线，接上强化普攻。",
+      "bonds": [
+        "mon_v2_seaborn",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_1007_slime": {
+      "id": "mon_trait_1007_slime",
+      "unitName": "源石虫",
+      "tier": 1,
+      "name": "探路气泡",
+      "desc": "首次被阻挡时，在阻挡者格内留下可由队友引爆的气囊，持续4秒。",
+      "partner": "enemy_1021_bslime",
+      "link": "它走在前面吐泡，后方高能源石虫接近后引爆。",
+      "bonds": [
+        "mon_v2_slug"
+      ]
+    },
+    "enemy_1021_bslime": {
+      "id": "mon_trait_1021_bslime",
+      "unitName": "高能源石虫",
+      "tier": 1,
+      "name": "爆心过压",
+      "desc": "本体首次引爆队友气囊时，为1格内干员施加破绽。原生死亡爆炸命中有破绽的目标时额外造成攻击力35%的法术伤害。",
+      "partner": "enemy_1007_slime",
+      "link": "普通虫先留气囊，高能虫可连续打出标记与死亡爆炸。",
+      "bonds": [
+        "mon_v2_slug"
+      ]
+    },
+    "enemy_1305_mhslim": {
+      "id": "mon_trait_1305_mhslim",
+      "unitName": "灼热源石虫",
+      "tier": 1,
+      "name": "沸液破囊",
+      "desc": "首次普攻击中干员时在其格内生成余火。若该格已有气囊则立即引爆。每枚棋子冷却8秒。",
+      "partner": "enemy_1424_lrboom",
+      "link": "把队友留在守军脚下的气囊提前引爆，余火继续伤害守军。",
+      "bonds": [
+        "mon_v2_slug",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_1067_snslime": {
+      "id": "mon_trait_1067_snslime",
+      "unitName": "冰爆源石虫",
+      "tier": 2,
+      "name": "凝霜腔",
+      "desc": "本体经过的第一个气囊引爆时，爆区干员移速和攻击速度各降低15%，持续3秒。没有气囊时死亡爆炸也可触发一次。",
+      "partner": "enemy_1007_slime",
+      "link": "普通虫留下气囊，冰爆虫能在阵亡前先压低阻挡者攻速。",
+      "bonds": [
+        "mon_v2_slug"
+      ]
+    },
+    "enemy_10001_trslim": {
+      "id": "mon_trait_10001_trslim",
+      "unitName": "简饲源石虫",
+      "tier": 2,
+      "name": "逃逸轨迹",
+      "desc": "首次进入半血以下时在当前位置和沿路下一格各留下气囊，持续4秒。同一干员每1秒只受一次该特质的气囊伤害。",
+      "partner": "enemy_1021_bslime",
+      "link": "撤离阻挡线时留下引爆路线，让追上的高能虫带着破绽接敌。",
+      "bonds": [
+        "mon_v2_slug"
+      ]
+    },
+    "enemy_1424_lrboom": {
+      "id": "mon_trait_1424_lrboom",
+      "unitName": "恶尘源石虫",
+      "tier": 3,
+      "name": "污囊沉积",
+      "desc": "死亡时在原地留一个气囊。本枚棋子产生的第一个气囊破裂时，使范围内干员4秒内受到的治疗降低25%。",
+      "partner": "enemy_1305_mhslim",
+      "link": "灼热虫引爆污染气囊，让守军难以在余火中回满血。",
+      "bonds": [
+        "mon_v2_slug"
+      ]
+    },
+    "enemy_1071_dftman": {
+      "id": "mon_trait_1071_dftman",
+      "unitName": "萨卡兹刀兵",
+      "tier": 1,
+      "name": "试锋",
+      "desc": "首次命中干员时施加破绽，并使距离该干员最近的另一名近战怪物获得15%移速，持续3秒。",
+      "partner": "enemy_1072_dlancer",
+      "link": "刀兵的标记与加速帮助穿刺手带着冲锋撞到同一目标。",
+      "bonds": [
+        "mon_v2_court",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1072_dlancer": {
+      "id": "mon_trait_1072_dlancer",
+      "unitName": "萨卡兹穿刺手",
+      "tier": 3,
+      "name": "贯甲开道",
+      "desc": "冲锋后首次攻击造成伤害时施加破绽。目标已有破绽时对其身后沿路线相邻一格的干员追加攻击力40%的物理伤害，每枚棋子冷却8秒。",
+      "partner": "enemy_1071_dftman",
+      "link": "刀兵先标前排便能让冲锋波及后排。",
+      "bonds": [
+        "mon_v2_court",
+        "mon_v2_rush",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1229_darmy": {
+      "id": "mon_trait_1229_darmy",
+      "unitName": "萨卡兹王庭军战士",
+      "tier": 3,
+      "name": "凋亡刀痕",
+      "desc": "首次对干员造成凋亡损伤时施加破绽，并使该干员在4秒内承受的下一次凋亡损伤提高20%。",
+      "partner": "enemy_1275_dwlock_2",
+      "link": "战士先刻刀痕，术师再锁定同一目标。",
+      "bonds": [
+        "mon_v2_court",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_1413_mmstck": {
+      "id": "mon_trait_1413_mmstck",
+      "unitName": "赏金猎人“骑士”",
+      "tier": 3,
+      "name": "赏金冲锋",
+      "desc": "冲锋后首次攻击有破绽干员时，1格内一名生命比例最低的另一只怪物回复其最大生命10%。无破绽时本次命中施加破绽。",
+      "partner": "enemy_1363_spnshd_2",
+      "link": "冲向卫士长标出的目标，一次攻击同时给前排治疗并触发其护盾。",
+      "bonds": [
+        "mon_v2_court",
+        "mon_v2_rush"
+      ]
+    },
+    "enemy_1010_demon": {
+      "id": "mon_trait_1010_demon",
+      "unitName": "萨卡兹大剑手",
+      "tier": 4,
+      "name": "压刃",
+      "desc": "攻击有破绽的干员时令其攻击速度降低20%，持续4秒。若目标无破绽，首次近战命中施加破绽。每枚棋子冷却6秒。",
+      "partner": "enemy_1071_dftman",
+      "link": "刀兵突前标记，大剑手压住其反击速度。",
+      "bonds": [
+        "mon_v2_court",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1275_dwlock_2": {
+      "id": "mon_trait_1275_dwlock_2",
+      "unitName": "萨卡兹王庭军精锐术师",
+      "tier": 4,
+      "name": "王庭宣判",
+      "desc": "首次持续施法击中有破绽干员时，对距离该目标最近的另一名干员施加破绽。每枚棋子冷却8秒。",
+      "partner": "enemy_1229_darmy",
+      "link": "沿战士留下的刀痕传递标记，让下一名成员获得追击目标。",
+      "bonds": [
+        "mon_v2_court",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_1363_spnshd_2": {
+      "id": "mon_trait_1363_spnshd_2",
+      "unitName": "萨卡兹骸骨卫士长",
+      "tier": 5,
+      "name": "引敌血契",
+      "desc": "首次受到普攻时给来源施加破绽。2格内另一名怪物命中该来源后，卫士长获得自身最大生命10%护盾，持续5秒。每波一次。",
+      "partner": "enemy_1413_mmstck",
+      "link": "卫士长引火标记，骑士从后方冲入，反向为卫士长补盾。",
+      "bonds": [
+        "mon_v2_court",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1320_wdrrl_2": {
+      "id": "mon_trait_1320_wdrrl_2",
+      "unitName": "萨卡兹悖谬暴虐兵长",
+      "tier": 6,
+      "name": "破阵缺口",
+      "desc": "首次普攻原生溅射命中时，给命中者中防御最高的一名施加破绽，并使其防御降低15%，持续4秒。",
+      "partner": "enemy_1010_demon",
+      "link": "大剑手追击被兵长破甲的阻挡者时再降低其攻速。",
+      "bonds": [
+        "mon_v2_court",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1222_dpvt": {
+      "id": "mon_trait_1222_dpvt",
+      "unitName": "萨卡兹子裔战士",
+      "tier": 2,
+      "name": "以血续阵",
+      "desc": "本体首次倒下时，为附近2格生命比例最低的另一位原生怪物回复其最大生命9%，优先选择补给车。",
+      "partner": "enemy_1224_dsuply",
+      "link": "战士倒下时给补给车续航，重生后的造物再获得补给车原生增益。",
+      "bonds": [
+        "mon_v2_bloodline",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1223_dmech": {
+      "id": "mon_trait_1223_dmech",
+      "unitName": "萨卡兹子裔工匠",
+      "tier": 3,
+      "name": "应急改装",
+      "desc": "入场满6秒，将1格内生命比例最低的另一名怪物护住，给予其最大生命12%的护盾5秒。若有己方重生造物，优先授予造物。每波一次。",
+      "partner": "enemy_1222_dpvt",
+      "link": "工匠不依赖地图存在城防炮，也能保护第一只大君之触。",
+      "bonds": [
+        "mon_v2_bloodline",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1224_dsuply": {
+      "id": "mon_trait_1224_dsuply",
+      "unitName": "萨卡兹子裔补给车",
+      "tier": 3,
+      "name": "随队输血",
+      "desc": "每6秒治疗2格内生命比例最低的一只己方重生造物，回复其最大生命10%。范围内无造物时改为治疗一名原生怪物5%。",
+      "partner": "enemy_1225_dkmage",
+      "link": "术师重生的大君之赐能持续得到治疗，延长补给车原生增益的受益时间。",
+      "bonds": [
+        "mon_v2_bloodline",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1361_dthrow": {
+      "id": "mon_trait_1361_dthrow",
+      "unitName": "萨卡兹子裔轰击者",
+      "tier": 3,
+      "name": "延爆输送",
+      "desc": "原生延时弹爆炸时，命中的首名干员获得破绽，其格内生命比例最低的一只己方重生造物获得10%最大生命护盾4秒。每枚棋子冷却6秒。",
+      "partner": "enemy_1362_dfat",
+      "link": "责罚者晕住干员便于延时弹命中，其新生造物也能分得护盾。",
+      "bonds": [
+        "mon_v2_bloodline",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1225_dkmage": {
+      "id": "mon_trait_1225_dkmage",
+      "unitName": "萨卡兹子裔链术师",
+      "tier": 4,
+      "name": "链路转接",
+      "desc": "一次原生连锁攻击命中第二名不同干员时，为该目标施加破绽，让附近1格的己方造物获得15%攻速，持续4秒。每枚棋子冷却6秒。",
+      "partner": "enemy_9030_acpara",
+      "link": "寄生者召出的造物可借连锁转接加快输出。",
+      "bonds": [
+        "mon_v2_bloodline",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1226_dklord": {
+      "id": "mon_trait_1226_dklord",
+      "unitName": "萨卡兹子裔集恨者",
+      "tier": 5,
+      "name": "残响聚恨",
+      "desc": "2格内另一枚原生怪物首次倒下时，集恨者下一次普攻附加自身攻击力35%的法术伤害。若友军原地重生，再给新生造物回复8%最大生命。每枚棋子冷却6秒。",
+      "partner": "enemy_1222_dpvt",
+      "link": "战士阵亡与重生连续满足两个条件，获得输出和治疗。",
+      "bonds": [
+        "mon_v2_bloodline",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1362_dfat": {
+      "id": "mon_trait_1362_dfat",
+      "unitName": "萨卡兹子裔责罚者",
+      "tier": 5,
+      "name": "血色震荡",
+      "desc": "本体原生晕眩命中后，使2格内最近一只己方重生造物下一次普攻造成的伤害提高25%，持续5秒。区域内无造物时自身获得相同效果。每枚棋子冷却8秒。",
+      "partner": "enemy_9030_acpara",
+      "link": "寄生者提供造物，责罚者让造物在晕眩窗口打出重击。",
+      "bonds": [
+        "mon_v2_bloodline",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_9030_acpara": {
+      "id": "mon_trait_9030_acpara",
+      "unitName": "萨卡兹子裔寄生者",
+      "tier": 5,
+      "name": "新血先遣",
+      "desc": "自己召唤的第一只大君之赐获得20%移速4秒，并为其出生点1格内最近的一只原生怪物回复其最大生命8%。",
+      "partner": "enemy_1226_dklord",
+      "link": "一只造物同时提升集恨者的原生攻击收益并补回前排血量。",
+      "bonds": [
+        "mon_v2_bloodline",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1267_nhpbr": {
+      "id": "mon_trait_1267_nhpbr",
+      "unitName": "萨卡兹枯朽战士",
+      "tier": 3,
+      "name": "留土",
+      "desc": "首次被阻挡或死亡时在当前位置生成持续5秒的源石污染区。若该格已有己方污染区，则改为在沿路线前一格生成。每枚棋子一次。",
+      "partner": "enemy_1422_lrsldr",
+      "link": "战士先铺污染，前锋进区会启用原生法术攻击。",
+      "bonds": [
+        "mon_v2_decay",
+        "mon_v2_addon_dot"
+      ],
+      "growth": {
+        "thresholds": [
+          2,
+          4
+        ],
+        "trigger": "本棋子因首次被阻挡或倒下，实际通过留土在当前格或沿线前一格生成污染区。",
+        "upgrades": [
+          "留土生成的污染区持续时间由5秒延长至6秒。",
+          "污染区持续6秒。另一枚本席原生棋子首次进入该棋子留下的污染区时，回复进入者最大生命的5%。每枚留土棋子每波限一次。"
+        ]
+      }
+    },
+    "enemy_1422_lrsldr": {
+      "id": "mon_trait_1422_lrsldr",
+      "unitName": "萨卡兹枯朽前锋",
+      "tier": 3,
+      "name": "腐土快步",
+      "desc": "首次踏入源石污染区时加速20%持续3秒，随后首次阻挡接触在阻挡者格内铺污染区4秒。入场6秒仍未入区则在脚下铺一块4秒污染区。",
+      "partner": "enemy_1272_nhtank",
+      "link": "战车先落弹，前锋借污染赶到阻挡线后再续上一块。",
+      "bonds": [
+        "mon_v2_decay"
+      ]
+    },
+    "enemy_1272_nhtank": {
+      "id": "mon_trait_1272_nhtank",
+      "unitName": "萨卡兹枯朽战车",
+      "tier": 4,
+      "name": "污染弹坑",
+      "desc": "原生攻击释放污染秽蚀时，在首个被命中地面干员脚下生成源石污染区5秒。每枚棋子冷却8秒。",
+      "partner": "enemy_1425_lrcmra",
+      "link": "越过前排后，奇美拉可从战车制造的弹坑继续引出污染。",
+      "bonds": [
+        "mon_v2_decay",
+        "mon_v2_addon_dot"
+      ]
+    },
+    "enemy_1321_wdarft": {
+      "id": "mon_trait_1321_wdarft",
+      "unitName": "枯朽萃聚使徒",
+      "tier": 5,
+      "name": "种芽护行",
+      "desc": "本体召唤的第一枚枯朽之种移动出出生格后，在原格留下持续5秒的源石污染区。使徒每6秒可触发一次。",
+      "partner": "enemy_1427_lrnazg",
+      "link": "使徒无需攻击即可制造灵幛扩大打击范围所需的污染地形。",
+      "bonds": [
+        "mon_v2_decay",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_1425_lrcmra": {
+      "id": "mon_trait_1425_lrcmra",
+      "unitName": "孽罪奇美拉",
+      "tier": 5,
+      "name": "异化迁徙",
+      "desc": "首次身处源石污染区并受伤时，为2格内另一名地面怪物在其脚下生成4秒源石污染区，优先选择前进距离最远者。每枚棋子冷却8秒。",
+      "partner": "enemy_1422_lrsldr",
+      "link": "奇美拉把污染送到前锋的新站位，让其能继续以法术输出。",
+      "bonds": [
+        "mon_v2_decay"
+      ]
+    },
+    "enemy_1427_lrnazg": {
+      "id": "mon_trait_1427_lrnazg",
+      "unitName": "“灵幛”",
+      "tier": 5,
+      "name": "以秽引刃",
+      "desc": "在源石污染区内，首次普攻命中干员时使其获得破绽。若目标也在污染区，则追加攻击力35%的物理伤害。每枚棋子冷却6秒。",
+      "partner": "enemy_1321_wdarft",
+      "link": "使徒提供脚下污染，灵幛能借原生范围攻击击中远处污染区内的目标。",
+      "bonds": [
+        "mon_v2_decay"
+      ]
+    },
+    "enemy_1428_lrsoul": {
+      "id": "mon_trait_1428_lrsoul",
+      "unitName": "魂灵涡流",
+      "tier": 2,
+      "name": "近魂引渡",
+      "desc": "入场时获得15%移速4秒。首次被己方拾取时令拾取者的下一次原生技能伤害提高20%，持续6秒。同一拾取者不重复获得。",
+      "partner": "enemy_1429_lrwzrd",
+      "link": "缩短接近距离，残迹吃到涡流后再用直线法术兑现强化。",
+      "bonds": [
+        "mon_v2_souls",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1429_lrwzrd": {
+      "id": "mon_trait_1429_lrwzrd",
+      "unitName": "聚焦魂灵残迹",
+      "tier": 3,
+      "name": "余响直线",
+      "desc": "首次消耗魂灵涡流时，在其原生直线攻击首个命中的干员脚下施加破绽。若入场8秒仍未拾取涡流，下一次普攻施加破绽。",
+      "partner": "enemy_1428_lrsoul",
+      "link": "投放涡流给残迹，可同时开启直线、强化其技能并打出破绽。",
+      "bonds": [
+        "mon_v2_souls",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1431_lrmzrd": {
+      "id": "mon_trait_1431_lrmzrd",
+      "unitName": "注能魂灵法骸",
+      "tier": 5,
+      "name": "注能折返",
+      "desc": "原生法球首次碰到有破绽的干员时，使最近一名友方原生怪物回复自身最大生命10%。无可拾取涡流时，入场8秒后的首次普攻可触发相同治疗一次。",
+      "partner": "enemy_1429_lrwzrd",
+      "link": "残迹先铺破绽，法骸随后的碰撞把一次攻击换成队友治疗。",
+      "bonds": [
+        "mon_v2_souls",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1430_lrrook": {
+      "id": "mon_trait_1430_lrrook",
+      "unitName": "愧悔魂灵圣杯",
+      "tier": 6,
+      "name": "赎伤巡礼",
+      "desc": "本体累计分摊相当于最大生命10%的伤害后，为所保护范围内生命比例最低的一名地面怪物回复其最大生命12%。每枚棋子冷却8秒。",
+      "partner": "enemy_1431_lrmzrd",
+      "link": "护送法骸等待涡流，对方有时间完成环绕法球的输出。",
+      "bonds": [
+        "mon_v2_souls",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_1009_lurker": {
+      "id": "mon_trait_1009_lurker",
+      "unitName": "潜伏者",
+      "tier": 1,
+      "name": "潜行引路",
+      "desc": "首次失去隐匿时，为同路最近的一名尚未被阻挡的友军提高25%移速3秒。每波一次。",
+      "partner": "enemy_1025_reveng",
+      "link": "寻仇者跟在潜伏者身后加快接敌，被阻挡后又为全队提供破绽。",
+      "bonds": [
+        "mon_v2_shieldline",
+        "mon_v2_addon_invisible"
+      ]
+    },
+    "enemy_1019_jshoot": {
+      "id": "mon_trait_1019_jshoot",
+      "unitName": "隐形弩手",
+      "tier": 1,
+      "name": "掩体冷箭",
+      "desc": "原生普攻命中带破绽的干员时，为距离该干员最近的友方近战怪物提供相当于受益者最大生命7%的护盾，持续4秒。每枚棋子冷却5秒。",
+      "partner": "enemy_1006_shield",
+      "link": "重装防御者亲自标记阻挡者，弩手可从后方给它补盾。",
+      "bonds": [
+        "mon_v2_shieldline",
+        "mon_v2_addon_invisible"
+      ]
+    },
+    "enemy_1043_zomsbr": {
+      "id": "mon_trait_1043_zomsbr",
+      "unitName": "宿主士兵",
+      "tier": 1,
+      "name": "血肉屏障",
+      "desc": "本体由原生自愈恢复生命后，为同路最近的一名其他已受伤原生怪物回复该怪物最大生命6%。每枚棋子冷却8秒。",
+      "partner": "enemy_1062_rager_2",
+      "link": "以宿主的原生恢复接济持续失血的狂暴宿主组长。",
+      "bonds": [
+        "mon_v2_shieldline",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1064_snsbr": {
+      "id": "mon_trait_1064_snsbr",
+      "unitName": "雪怪小队",
+      "tier": 2,
+      "name": "雪线伏击",
+      "desc": "首次被阻挡时使阻挡者寒冷3秒。若已有寒冷，改为冻结1.5秒。每波一次。",
+      "partner": "enemy_1069_icebrk_2",
+      "link": "两只雪怪接力制造冻结，破冰者随后用原生重击追击。",
+      "bonds": [
+        "mon_v2_shieldline",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1023_jmage": {
+      "id": "mon_trait_1023_jmage",
+      "unitName": "隐形术师",
+      "tier": 3,
+      "name": "暗处穿甲",
+      "desc": "首次攻击时令目标法术抗性降低8点，持续4秒。若目标已有破绽，再施加一层破绽。每个干员每波一次。",
+      "partner": "enemy_1402_tgshd_2",
+      "link": "侦察兵给攻击者施加破绽，术师再补上一层。",
+      "bonds": [
+        "mon_v2_shieldline",
+        "mon_v2_addon_invisible"
+      ]
+    },
+    "enemy_1025_reveng": {
+      "id": "mon_trait_1025_reveng",
+      "unitName": "寻仇者",
+      "tier": 3,
+      "name": "替阵迎刃",
+      "desc": "生命首次降至50%以下时，给正在阻挡自身的干员施加破绽。若此时未被阻挡，改为获得20%移速3秒。",
+      "partner": "enemy_1019_jshoot",
+      "link": "进入低血状态后标记前排，弩手命中后能给苦战的寻仇者补盾。",
+      "bonds": [
+        "mon_v2_shieldline"
+      ]
+    },
+    "enemy_1403_gunsho": {
+      "id": "mon_trait_1403_gunsho",
+      "unitName": "速射轻弩手",
+      "tier": 3,
+      "name": "交叉箭阵",
+      "desc": "直击的第一支箭命中带破绽的干员时，对最近的另一名干员造成自身攻击力40%的物理伤害。每枚棋子冷却5秒。",
+      "partner": "enemy_1045_hammer",
+      "link": "在攻坚手晕住前排后，把追射伤害送到第二名干员。",
+      "bonds": [
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1006_shield": {
+      "id": "mon_trait_1006_shield",
+      "unitName": "重装防御者",
+      "tier": 4,
+      "name": "盾沿牵制",
+      "desc": "首次被阻挡时给阻挡者施加破绽，其对自身的下一次普攻伤害降低25%。每波一次。",
+      "partner": "enemy_1019_jshoot",
+      "link": "弩手开火时可利用盾牌记录的破绽，加固前排。",
+      "bonds": [
+        "mon_v2_shieldline"
+      ]
+    },
+    "enemy_1061_zomshd": {
+      "id": "mon_trait_1061_zomshd",
+      "unitName": "宿主重装士兵",
+      "tier": 4,
+      "name": "应急输血",
+      "desc": "被阻挡且自身生命高于50%时，首次看见1格内另一名同席怪物生命低于40%，消耗自身当前生命8%，为该友军回复其最大生命14%。每波一次。",
+      "partner": "enemy_1062_rager_2",
+      "link": "接住狂暴宿主组长的持续失血，自身再通过原生恢复补足。",
+      "bonds": [
+        "mon_v2_shieldline",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1045_hammer": {
+      "id": "mon_trait_1045_hammer",
+      "unitName": "粉碎攻坚手",
+      "tier": 5,
+      "name": "落锤开道",
+      "desc": "原生攻击使干员眩晕时，给该干员施加破绽并使最近的另一名友军获得鼓舞。每枚棋子冷却6秒。",
+      "partner": "enemy_1403_gunsho",
+      "link": "攻坚手砸晕阻挡者，轻弩手可利用鼓舞和破绽追射。",
+      "bonds": [
+        "mon_v2_shieldline",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1081_sotisd": {
+      "id": "mon_trait_1081_sotisd",
+      "unitName": "游击队盾卫",
+      "tier": 5,
+      "name": "举盾吸火",
+      "desc": "首次受到远程干员普攻时，给该干员施加破绽，并使2格内生命比例最低的另一名友军获得其最大生命8%的护盾4秒。",
+      "partner": "enemy_1019_jshoot",
+      "link": "盾卫诱导远程火力，弩手顺着受标记的方向还击。",
+      "bonds": [
+        "mon_v2_shieldline"
+      ]
+    },
+    "enemy_1402_tgshd_2": {
+      "id": "mon_trait_1402_tgshd_2",
+      "unitName": "重装侦察兵",
+      "tier": 5,
+      "name": "反向侦察",
+      "desc": "被原生攻击命中后，首次使攻击者暴露时，同时给该干员施加一层破绽。若侦察兵处于数值护盾保护下，改为施加两层。每个干员每波一次。",
+      "partner": "enemy_1023_jmage",
+      "link": "侦察兵的护盾使它能更快叠加攻击者的破绽。",
+      "bonds": [
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1062_rager_2": {
+      "id": "mon_trait_1062_rager_2",
+      "unitName": "狂暴宿主组长",
+      "tier": 6,
+      "name": "濒危破阵",
+      "desc": "本体首次低于40%生命时，下次普攻额外造成自身攻击力45%的物理伤害，并给命中目标施加破绽，限5秒内发动。",
+      "partner": "enemy_1061_zomshd",
+      "link": "宿主重装士兵帮助组长渡过残血期，留下的破绽又让同席前排获得回复。",
+      "bonds": [
+        "mon_v2_shieldline"
+      ]
+    },
+    "enemy_1069_icebrk_2": {
+      "id": "mon_trait_1069_icebrk_2",
+      "unitName": "雪怪小队破冰者",
+      "tier": 6,
+      "name": "碎冰号令",
+      "desc": "首次普攻时使目标寒冷2秒。若攻击前目标已寒冷，先将其冻结1秒。普攻冻结目标后给予最近另一名成员鼓舞。每枚棋子冷却6秒。",
+      "partner": "enemy_1064_snsbr",
+      "link": "雪怪小队先制造寒冷，破冰者接冻并给队友鼓舞。",
+      "bonds": [
+        "mon_v2_shieldline"
+      ]
+    },
+    "enemy_10124_uashld_2": {
+      "id": "mon_trait_10124_uashld_2",
+      "unitName": "集团军中坚盾卫",
+      "tier": 6,
+      "name": "侧翼盾墙",
+      "desc": "首次被阻挡时，为最近的另一名同路友军提供其最大生命12%的护盾4秒。若该友军为远程单位，使其下一次普攻射程临时增加0.5格，最多保留4秒。",
+      "partner": "enemy_1403_gunsho",
+      "link": "中坚盾卫给速射轻弩手挡住反击并争取提前一轮射击。",
+      "bonds": [
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1005_yokai": {
+      "id": "mon_trait_1005_yokai",
+      "unitName": "妖怪",
+      "tier": 1,
+      "name": "无声测绘",
+      "desc": "首次从一名干员1格内飞过时校准其脚下地块6秒。同格已被校准时延长2秒，每波一次。",
+      "partner": "enemy_1041_lazerd",
+      "link": "侦察机无需攻击也能给法术大师A1选定可追击的格子。",
+      "bonds": [
+        "mon_v2_airstrike",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_1041_lazerd": {
+      "id": "mon_trait_1041_lazerd",
+      "unitName": "法术大师A1",
+      "tier": 3,
+      "name": "沿线电弧",
+      "desc": "命中校准格上的干员时，向1格内另一名干员弹射一次，造成自身攻击力35%的法术伤害。每枚棋子冷却4秒。",
+      "partner": "enemy_1005_yokai",
+      "link": "妖怪提供校准格，快速施法机可多命中一名守军。",
+      "bonds": [
+        "mon_v2_airstrike",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_1042_frostd": {
+      "id": "mon_trait_1042_frostd",
+      "unitName": "寒霜",
+      "tier": 3,
+      "name": "空降冷区",
+      "desc": "入场时标记同路最近一名干员脚下地块为校准格5秒。自己在校准格2格内时，最近一架其他友方飞行器所受干员普攻伤害降低12%。离开范围即结束。",
+      "partner": "enemy_1040_bombd",
+      "link": "寒霜提前减轻暴鸰贴近投弹时所受伤害。",
+      "bonds": [
+        "mon_v2_airstrike",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_1017_defdrn": {
+      "id": "mon_trait_1017_defdrn",
+      "unitName": "御4",
+      "tier": 4,
+      "name": "护航编队",
+      "desc": "同路另一枚飞行棋子首次进入自身2格以内时，为它提供其最大生命10%的护盾4秒。若它随后命中校准格，为自身也加同等比例护盾，每波一次。",
+      "partner": "enemy_1112_emppnt",
+      "link": "给飞行慢的炮火先兆者护盾，它炮击校准格还能反向保护御4。",
+      "bonds": [
+        "mon_v2_airstrike",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_1040_bombd": {
+      "id": "mon_trait_1040_bombd",
+      "unitName": "暴鸰",
+      "tier": 4,
+      "name": "航弹报点",
+      "desc": "原生炸弹落地时校准中心格6秒，首次受该弹命中的干员攻速降低12，持续3秒。每波一次。",
+      "partner": "enemy_1112_emppnt",
+      "link": "炮火先兆者接手弹着点执行后续覆盖。",
+      "bonds": [
+        "mon_v2_airstrike",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_1112_emppnt": {
+      "id": "mon_trait_1112_emppnt",
+      "unitName": "帝国炮火先兆者",
+      "tier": 6,
+      "name": "引导弹幕",
+      "desc": "其原生攻击首次命中校准格时，1秒后对该格及其四邻的干员造成自身攻击力35%的物理伤害。每枚棋子冷却6秒。",
+      "partner": "enemy_1040_bombd",
+      "link": "暴鸰投弹留下引导点，炮火先兆者把后续火力压在原地。",
+      "bonds": [
+        "mon_v2_airstrike",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_1373_ltnhor": {
+      "id": "mon_trait_1373_ltnhor",
+      "unitName": "残党乐团圆号手",
+      "tier": 3,
+      "name": "弱拍起奏",
+      "desc": "首次攻击时给同路最近一名其他乐手鼓舞。若目标已受鼓舞，为该乐手回复最大生命6%。每波一次。",
+      "partner": "enemy_1375_ltnclr_2",
+      "link": "巫王乐团管乐家在前方蓄势时也能提前获得鼓舞。",
+      "bonds": [
+        "mon_v2_ensemble",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1373_ltnhor_2": {
+      "id": "mon_trait_1373_ltnhor_2",
+      "unitName": "巫王乐团圆号手",
+      "tier": 3,
+      "name": "双声应答",
+      "desc": "原生攻击额外命中第二名干员时，给较近的受击者施加破绽。自己受鼓舞时，两个目标均获破绽。每枚棋子冷却5秒。",
+      "partner": "enemy_1376_ltndru",
+      "link": "鼓手的鼓舞让双目标号音同时给两名干员留下破绽。",
+      "bonds": [
+        "mon_v2_ensemble",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1376_ltndru": {
+      "id": "mon_trait_1376_ltndru",
+      "unitName": "残党乐团鼓手",
+      "tier": 3,
+      "name": "近路响鼓",
+      "desc": "首次进入另一名乐手的2格范围时，给该乐手鼓舞。若对方是远程怪，其下一次原生普攻伤害提高15%，最多保留4秒。每波一次。",
+      "partner": "enemy_1373_ltnhor_2",
+      "link": "圆号手接到鼓舞后，使双声应答同时标记两个目标。",
+      "bonds": [
+        "mon_v2_ensemble",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1375_ltnclr": {
+      "id": "mon_trait_1375_ltnclr",
+      "unitName": "残党乐团管乐家",
+      "tier": 4,
+      "name": "延音回护",
+      "desc": "未受阻挡持续3秒后的首次原生攻击，为同路最近的一名其他乐手提供该乐手最大生命8%的护盾4秒。每枚棋子冷却6秒。",
+      "partner": "enemy_1376_ltndru",
+      "link": "将行进后的蓄势换为护盾，保护持续演奏的鼓手。",
+      "bonds": [
+        "mon_v2_ensemble",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1375_ltnclr_2": {
+      "id": "mon_trait_1375_ltnclr_2",
+      "unitName": "巫王乐团管乐家",
+      "tier": 4,
+      "name": "重音休止",
+      "desc": "自身被鼓舞时，首次原生普攻使目标攻速降低20，持续3秒。若目标带破绽，另造成自身攻击力25%的法术伤害。每枚棋子冷却5秒。",
+      "partner": "enemy_1373_ltnhor_2",
+      "link": "巫王乐团圆号手命中两名干员后，可留下适合管乐家追击的目标。",
+      "bonds": [
+        "mon_v2_ensemble",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1376_ltndru_2": {
+      "id": "mon_trait_1376_ltndru_2",
+      "unitName": "巫王乐团鼓手",
+      "tier": 4,
+      "name": "余音不绝",
+      "desc": "原生范围攻击命中至少两名干员时，为2格内生命比例最低的另一名怪物回复其最大生命8%。自己被鼓舞时还使其移动速度提高20%共3秒。每枚棋子冷却6秒。",
+      "partner": "enemy_1375_ltnclr",
+      "link": "管乐家的护盾让鼓手打出范围重音，鼓手把治疗还给前排。",
+      "bonds": [
+        "mon_v2_ensemble",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_9006_actoxi": {
+      "id": "mon_trait_9006_actoxi",
+      "unitName": "假想敌：蚀裂",
+      "tier": 4,
+      "name": "裂口试剂",
+      "desc": "倒下时，在击倒自身的干员脚下留下校准格5秒。该格上的干员首次受持续伤害时，治疗效果降低30%共3秒。每波一次。",
+      "partner": "enemy_9007_acelem",
+      "link": "淤困寄生会造成持续伤害，在校准格上还能压低治疗。",
+      "bonds": [
+        "mon_v2_simulant",
+        "mon_v2_addon_dot"
+      ]
+    },
+    "enemy_9008_acbunn": {
+      "id": "mon_trait_9008_acbunn",
+      "unitName": "假想敌：骨刺",
+      "tier": 4,
+      "name": "三点穿测",
+      "desc": "未失去隐匿时，每次原生齐射若命中校准格上的干员，为最近的一名其他试验成员回复其最大生命5%。每枚棋子冷却4秒。",
+      "partner": "enemy_9011_acrefr",
+      "link": "镜膜能承受较重火力并留下校准格，骨刺可从后方稳定还击。",
+      "bonds": [
+        "mon_v2_simulant",
+        "mon_v2_addon_invisible"
+      ]
+    },
+    "enemy_9010_acpupp": {
+      "id": "mon_trait_9010_acpupp",
+      "unitName": "假想敌：再生",
+      "tier": 4,
+      "name": "再生样本",
+      "desc": "首次变为原生傀儡时，将击倒自己的干员所在格校准6秒。傀儡复活后，为最近一名尚存的其他原生怪物回复其最大生命10%。",
+      "partner": "enemy_9008_acbunn",
+      "link": "傀儡提供稳定校准点，让骨刺的齐射能够治疗队友。",
+      "bonds": [
+        "mon_v2_simulant",
+        "mon_v2_addon_times"
+      ]
+    },
+    "enemy_9011_acrefr": {
+      "id": "mon_trait_9011_acrefr",
+      "unitName": "假想敌：镜膜",
+      "tier": 4,
+      "name": "反光记录",
+      "desc": "折射期间首次受到法术直接伤害时，将攻击者所在格校准6秒，并免除自身本次所受伤害的20%。每波一次。",
+      "partner": "enemy_9022_acdumm",
+      "link": "弦可命中镜膜记录的术师以触发护盾。",
+      "bonds": [
+        "mon_v2_simulant",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_9031_acrefd": {
+      "id": "mon_trait_9031_acrefd",
+      "unitName": "假想敌：镜波",
+      "tier": 4,
+      "name": "镜面遗赠",
+      "desc": "首次倒下时，给最近的一名其他怪物提供其最大生命12%的护盾4秒，并校准击倒自己的干员所在格5秒。",
+      "partner": "enemy_9040_accrit",
+      "link": "丛生得到护盾后，可以对校准格上的干员完成一次强化打击。",
+      "bonds": [
+        "mon_v2_simulant",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_9040_accrit": {
+      "id": "mon_trait_9040_accrit",
+      "unitName": "假想敌：丛生",
+      "tier": 4,
+      "name": "剪除组织",
+      "desc": "原生攻击首次命中每名干员时，若该干员站在校准格上，使其攻速降低15并持续4秒。对该目标的原生禁疗同时照常生效。",
+      "partner": "enemy_9031_acrefd",
+      "link": "镜波死后提供护盾与校准，丛生随后限制目标输出和受疗。",
+      "bonds": [
+        "mon_v2_simulant",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_9009_acfort": {
+      "id": "mon_trait_9009_acfort",
+      "unitName": "假想敌：黑云",
+      "tier": 5,
+      "name": "空投记录",
+      "desc": "首次进场时校准同路最近一名干员所在格5秒。首次消耗原生弹药命中校准格时，为最近另一名飞行怪物提供其最大生命10%的护盾，持续4秒。",
+      "partner": "enemy_9008_acbunn",
+      "link": "黑云入场校准前排，骨刺能够立刻利用齐射为附近成员回复生命。",
+      "bonds": [
+        "mon_v2_simulant",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_9034_acblk": {
+      "id": "mon_trait_9034_acblk",
+      "unitName": "假想敌：影役",
+      "tier": 5,
+      "name": "影缝",
+      "desc": "首次失去隐匿时，将其阻挡者脚下格子校准6秒。若无阻挡者，改为校准最近干员脚下格子。每波一次。",
+      "partner": "enemy_9039_acrefm",
+      "link": "镜眼不必走到近身即可命中影役记录的格子。",
+      "bonds": [
+        "mon_v2_simulant",
+        "mon_v2_addon_invisible"
+      ]
+    },
+    "enemy_9039_acrefm": {
+      "id": "mon_trait_9039_acrefm",
+      "unitName": "假想敌：镜眼",
+      "tier": 5,
+      "name": "法术回读",
+      "desc": "受到法术直接伤害时，若伤害来源站在校准格，使其下一次普攻伤害降低20%，最多保留4秒。每名干员每波一次。",
+      "partner": "enemy_9034_acblk",
+      "link": "影役留下的校准格使镜眼可以削弱打向前排的下一击。",
+      "bonds": [
+        "mon_v2_simulant",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_9007_acelem": {
+      "id": "mon_trait_9007_acelem",
+      "unitName": "假想敌：淤困",
+      "tier": 6,
+      "name": "淤痕留样",
+      "desc": "原生寄生成功时，校准宿主脚下地块5秒。宿主首次受到其他来源的持续伤害时，另外承受自身攻击力30%的法术伤害，每个宿主每波一次。",
+      "partner": "enemy_9006_actoxi",
+      "link": "蚀裂倒下时留下毒雾，使寄生宿主额外受伤。",
+      "bonds": [
+        "mon_v2_simulant",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_9022_acdumm": {
+      "id": "mon_trait_9022_acdumm",
+      "unitName": "假想敌：弦",
+      "tier": 6,
+      "name": "读谱瞄准",
+      "desc": "每次普攻命中校准格时，对同一目标追加自身攻击力30%的法术伤害。若附近1格有另一名怪物，为它回复其最大生命4%。每枚棋子冷却5秒。",
+      "partner": "enemy_9011_acrefr",
+      "link": "镜膜暴露施术者位置后，弦命中该位置还可为它回复。",
+      "bonds": [
+        "mon_v2_simulant"
+      ]
+    },
+    "enemy_1131_sbeast": {
+      "id": "mon_trait_1131_sbeast",
+      "unitName": "变异沙地兽",
+      "tier": 1,
+      "name": "雏群护母",
+      "desc": "原生分裂体出现时，给同路最近的一名已受伤原生怪物回复该怪物最大生命7%。每枚棋子冷却6秒。",
+      "partner": "enemy_10127_rkmbst_2",
+      "link": "裂兽牵制防守火力，沙地兽的分裂能够给裂兽补血和补盾。",
+      "bonds": [
+        "mon_v2_budding",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1132_sarchn": {
+      "id": "mon_trait_1132_sarchn",
+      "unitName": "变异岩蛛",
+      "tier": 2,
+      "name": "蛛壳育床",
+      "desc": "首次倒下时，在当前位置留下持续4秒的育床。首个进入育床的其他原生怪物回复其最大生命10%。同棋子每波一次。",
+      "partner": "enemy_1133_harchn",
+      "link": "让变异巨岩蛛在前线育床中恢复生命，争取再孵出一只子体。",
+      "bonds": [
+        "mon_v2_budding",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1133_harchn": {
+      "id": "mon_trait_1133_harchn",
+      "unitName": "变异巨岩蛛",
+      "tier": 4,
+      "name": "活体巢卫",
+      "desc": "每次原生周期分裂时，为同路最近的一名其他已受伤原生怪物提供其最大生命8%的护盾3秒。若目标已有盾，则改为回复其最大生命5%。每枚棋子冷却6秒。",
+      "partner": "enemy_10127_rkmbst_2",
+      "link": "巨岩蛛持续提供两种补给，让异质裂兽能够继续吸引火力。",
+      "bonds": [
+        "mon_v2_budding",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_10127_rkmbst_2": {
+      "id": "mon_trait_10127_rkmbst_2",
+      "unitName": "异质裂兽·α",
+      "tier": 6,
+      "name": "幼体庇护",
+      "desc": "本体被干员直接命中时，为1格内生命比例最低的一只同席原生分裂体提供其最大生命20%的护盾4秒。每枚棋子冷却4秒。",
+      "partner": "enemy_1133_harchn",
+      "link": "裂兽掩护巨岩蛛生成的子体，巨岩蛛反向维持裂兽的生存。",
+      "bonds": [
+        "mon_v2_budding"
+      ]
+    },
+    "enemy_1165_duhond": {
+      "id": "mon_trait_1165_duhond",
+      "unitName": "深池侦察犬",
+      "tier": 2,
+      "name": "焦痕引线",
+      "desc": "沿路线前进2格后首次被阻挡时，在阻挡者脚下生成余火。无阻挡持续6秒则在最近干员脚下生成余火。每波一次。",
+      "partner": "enemy_1288_duskls",
+      "link": "先行探路给逐火战士提供火场，使其进场后可以立即利用余火。",
+      "bonds": [
+        "mon_v2_dublinn",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_1166_dusbr": {
+      "id": "mon_trait_1166_dusbr",
+      "unitName": "深池侦察兵",
+      "tier": 2,
+      "name": "潜伏测位",
+      "desc": "未受阻挡连续行进2格后，给同路最近一名干员施加破绽。若附近2格内存在余火，给自己提供最大生命8%的护盾4秒。每枚棋子冷却6秒。",
+      "partner": "enemy_1168_dumage",
+      "link": "先标定干员，让暗影术师的法术接出余火。",
+      "bonds": [
+        "mon_v2_dublinn",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_1288_duskls": {
+      "id": "mon_trait_1288_duskls",
+      "unitName": "深池逐火战士",
+      "tier": 2,
+      "name": "借火攻垒",
+      "desc": "原生普攻命中站在余火上的干员时，额外造成自身攻击力35%的法术伤害。首次转为余烬时在脚下生成余火。每个目标每5秒最多受到一次追加。",
+      "partner": "enemy_1165_duhond",
+      "link": "侦察犬早到一步点火，逐火战士能在普通地图上借火突击。",
+      "bonds": [
+        "mon_v2_dublinn",
+        "mon_v2_addon_times"
+      ]
+    },
+    "enemy_1168_dumage": {
+      "id": "mon_trait_1168_dumage",
+      "unitName": "深池暗影术师",
+      "tier": 3,
+      "name": "折光弹",
+      "desc": "首次原生普攻命中带破绽的干员时，使该干员所在格生成余火。若该格已有余火，令其法术抗性降低8点3秒。每枚棋子冷却6秒。",
+      "partner": "enemy_1166_dusbr",
+      "link": "侦察兵提前给术师的目标点出破绽，让远程单位能主动造火。",
+      "bonds": [
+        "mon_v2_dublinn",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_1169_duphlx": {
+      "id": "mon_trait_1169_duphlx",
+      "unitName": "深池方阵步兵",
+      "tier": 3,
+      "name": "结阵向前",
+      "desc": "首次与其他同路友军相距1格内时，为其中生命比例最低者提供其最大生命9%的护盾4秒。若自己邻接余火，护盾提高至13%。每枚棋子冷却8秒。",
+      "partner": "enemy_1170_dushld",
+      "link": "方阵步兵给重甲卫士补盾，卫士承伤后暴露干员位置。",
+      "bonds": [
+        "mon_v2_dublinn",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_1170_dushld": {
+      "id": "mon_trait_1170_dushld",
+      "unitName": "深池重甲卫士",
+      "tier": 3,
+      "name": "迎法盾击",
+      "desc": "首次受到法术伤害后，下次原生攻击对目标施加破绽。在此之前承受过护盾减免时，该次攻击额外造成自身攻击力35%的物理伤害。",
+      "partner": "enemy_1169_duphlx",
+      "link": "方阵步兵先给盾，让卫士能承接下一发法术并发起反击。",
+      "bonds": [
+        "mon_v2_dublinn",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_1292_duskld": {
+      "id": "mon_trait_1292_duskld",
+      "unitName": "深池逐火护卫",
+      "tier": 4,
+      "name": "火后重整",
+      "desc": "首次复生或首次低于40%生命时，给最近的同路友军提供其最大生命12%的护盾4秒。若自己邻接余火，同时回复自身最大生命8%。两种条件共用一次机会。",
+      "partner": "enemy_1288_duskls",
+      "link": "逐火战士留下的余火让护卫复生时给队友补盾，也给自己补血。",
+      "bonds": [
+        "mon_v2_dublinn",
+        "mon_v2_addon_times"
+      ]
+    },
+    "enemy_1174_duholy": {
+      "id": "mon_trait_1174_duholy",
+      "unitName": "深池伙友卫队",
+      "tier": 5,
+      "name": "卫队传讯",
+      "desc": "受到干员直接伤害时，若周围2格有另一名同席隐匿怪物，为最近的那一名提供其最大生命10%的护盾4秒，并给攻击者施加破绽。每枚棋子冷却5秒。",
+      "partner": "enemy_1175_dushdo_2",
+      "link": "卫队替影刃吸引火力，同时提供盾与可供刺杀的破绽。",
+      "bonds": [
+        "mon_v2_dublinn",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_1175_dushdo_2": {
+      "id": "mon_trait_1175_dushdo_2",
+      "unitName": "深池伙友影刃精英",
+      "tier": 5,
+      "name": "烟中剔刃",
+      "desc": "首次失去隐匿时，在阻挡者脚下生成余火。若附近2格内有深池伙友卫队，首击额外造成自身攻击力45%的物理伤害。无阻挡者改在自身脚下造火。",
+      "partner": "enemy_1174_duholy",
+      "link": "卫队标出目标并护盾掩进，影刃在暴露时为同伴开辟火线。",
+      "bonds": [
+        "mon_v2_dublinn",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_1000_gopro_2": {
+      "id": "mon_trait_1000_gopro_2",
+      "unitName": "猎狗pro",
+      "tier": 1,
+      "name": "探路短吠",
+      "desc": "本体最先抵达某地块且前方2格内有干员时，给该干员施加破绽，并立即给予最近的一只同路猎犬15%移速2秒。每波一次。",
+      "partner": "enemy_1325_cbgpro",
+      "link": "探路短吠给军用猎狗提供标记，并帮助它追上领跑者。",
+      "bonds": [
+        "mon_v2_hounds",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1325_cbgpro": {
+      "id": "mon_trait_1325_cbgpro",
+      "unitName": "军用猎狗",
+      "tier": 2,
+      "name": "循声压阵",
+      "desc": "自身受到队友移速提升后，首次普攻造成额外自身攻击力30%的物理伤害。若命中带破绽的目标，同时为最近一只同路猎犬回复其最大生命6%。每枚棋子冷却5秒。",
+      "partner": "enemy_1000_gopro_2",
+      "link": "探路短吠把标记与移速一次送齐，军用猎狗靠近后还可给领跑的队友补血。",
+      "bonds": [
+        "mon_v2_hounds",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_2034_sythef": {
+      "id": "mon_trait_2034_sythef",
+      "unitName": "流泪小子",
+      "tier": 3,
+      "name": "惊险脱身",
+      "desc": "普攻使干员进入眩晕时，本体和身后同路最近的一只同席怪物移速提高25%，持续3秒，每7秒一次。",
+      "partner": "enemy_2001_duckmi",
+      "link": "让鸭爵尽早走满2格，以押运护盾保护前方队友。本体也能借眩晕后的空档继续推进。",
+      "bonds": [
+        "mon_v2_convoy"
+      ]
+    },
+    "enemy_2001_duckmi": {
+      "id": "mon_trait_2001_duckmi",
+      "unitName": "鸭爵",
+      "tier": 4,
+      "name": "急件先行",
+      "desc": "本体首次受到直接伤害后，沿路线前进1格时为最近的另一只同席怪物回复其最大生命6%。无队友则自身回复。每波一次。",
+      "partner": "enemy_2002_bearmi",
+      "link": "受击后的原生快跑能尽快把治疗和押运护盾送到高普尼克身上。",
+      "bonds": [
+        "mon_v2_convoy"
+      ]
+    },
+    "enemy_2002_bearmi": {
+      "id": "mon_trait_2002_bearmi",
+      "unitName": "高普尼克",
+      "tier": 6,
+      "name": "压阵保镖",
+      "desc": "首次被阻挡时，为身后同路2格内生命比例最低的同席怪物提供其最大生命12%的护盾，持续5秒。身后无人则盾给自己。",
+      "partner": "enemy_2085_skzjxd",
+      "link": "先行接敌，把盾留给圆仔。圆仔带盾入场推进后，还能反过来给保镖发押运护盾。",
+      "bonds": [
+        "mon_v2_convoy"
+      ],
+      "growth": {
+        "thresholds": [
+          1,
+          2
+        ],
+        "trigger": "本棋子首次被阻挡后用压阵保镖授盾，该护盾在本波至少吸收一次干员伤害。身后无人时的自盾也计入。",
+        "upgrades": [
+          "首次被阻挡时，护盾量由受益者最大生命的12%提高至15%，持续5秒。",
+          "护盾保持15%。若首次受盾者是其他怪物，其盾因受击耗尽时，高普尼克自身获得最大生命7%的护盾3秒。每枚保镖棋子每波限一次，不触发再次回授。"
+        ]
+      }
+    },
+    "enemy_2085_skzjxd": {
+      "id": "mon_trait_2085_skzjxd",
+      "unitName": "圆仔",
+      "tier": 6,
+      "name": "随车保单",
+      "desc": "入场时给自己最大生命8%的护盾，持续5秒。本体护盾因受击耗尽时，令同路最近的另一名同席怪物移速提高30%，持续3秒，每8秒一次。",
+      "partner": "enemy_2034_sythef",
+      "link": "流泪小子提速后更快进入眩晕攻击距离。后续由鸭爵等队友补给圆仔护盾还能再次启动保单。",
+      "bonds": [
+        "mon_v2_convoy"
+      ]
+    },
+    "enemy_10040_cnvbln": {
+      "id": "mon_trait_10040_cnvbln",
+      "unitName": "节日气球",
+      "tier": 1,
+      "name": "压轴烟花",
+      "desc": "被击倒时，为2格内生命比例最低的一名同席怪物提供其最大生命10%的护盾，持续5秒，并给2格内最近的一名干员施加破绽。每枚每波一次。",
+      "partner": "enemy_10034_cnvsax",
+      "link": "气球破裂会通过巡演给乐手鼓舞，自身同时挂上破绽，使乐手的音爆找到烟花下的目标。",
+      "bonds": [
+        "mon_v2_carnival",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_10031_cnvsld": {
+      "id": "mon_trait_10031_cnvsld",
+      "unitName": "业余竞演者",
+      "tier": 2,
+      "name": "揭幕刺击",
+      "desc": "首次失去隐匿或首次被阻挡时，给距自己最近的干员施加破绽，并使其防御降低15%，持续4秒。每波一次。",
+      "partner": "enemy_10034_cnvsax",
+      "link": "把破绽留给节日爵士乐手，乐手获得鼓舞或失去隐匿时，音爆会优先落在该干员脚下。",
+      "bonds": [
+        "mon_v2_carnival",
+        "mon_v2_addon_invisible"
+      ]
+    },
+    "enemy_10034_cnvsax": {
+      "id": "mon_trait_10034_cnvsax",
+      "unitName": "节日爵士乐手",
+      "tier": 4,
+      "name": "返场强拍",
+      "desc": "本体获得鼓舞或首次失去隐匿时，以2格内一名干员为中心，对其及其四邻格的干员造成相当于自身攻击力55%的法术伤害。优先带破绽目标，每6秒一次。",
+      "partner": "enemy_10031_cnvsld",
+      "link": "业余竞演者揭幕时既指出交火位置，失隐也会触发巡演，为乐手提供发动音爆的机会。",
+      "bonds": [
+        "mon_v2_carnival",
+        "mon_v2_addon_invisible"
+      ]
+    },
+    "enemy_10083_hlbird": {
+      "id": "mon_trait_10083_hlbird",
+      "unitName": "“萨科塔之翼”",
+      "tier": 1,
+      "name": "护翼合拢",
+      "desc": "生命首次跌至50%以下且仍存活时，自身与2格内生命比例最低的另一名同席怪物获得各自最大生命12%的护盾，持续5秒。",
+      "partner": "enemy_10084_hlegle",
+      "link": "两者一同越过火线时，翼的盾能保住低血的眼，让它下次受击后再次发出萨科塔祷声。",
+      "bonds": [
+        "mon_v2_sankta",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_10084_hlegle": {
+      "id": "mon_trait_10084_hlegle",
+      "unitName": "“萨科塔之眼”",
+      "tier": 4,
+      "name": "俯视点名",
+      "desc": "普通攻击命中时，若自己受护盾保护或生命不足50%，给目标施加破绽，并使其攻击速度降低12%，持续4秒，每6秒一次。",
+      "partner": "enemy_10087_hlchgr",
+      "link": "借“萨科塔之翼”的盾提早点名，让圣堂剑士在地面命中破绽目标时得到补弹。",
+      "bonds": [
+        "mon_v2_sankta",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_10087_hlchgr": {
+      "id": "mon_trait_10087_hlchgr",
+      "unitName": "圣堂剑士",
+      "tier": 4,
+      "name": "应答齐射",
+      "desc": "首次被阻挡时给阻挡者施加破绽。普攻命中带破绽的目标时回复1发弹药，至多至原上限，每8秒一次。",
+      "partner": "enemy_10084_hlegle",
+      "link": "眼持续点名远处干员，剑士接敌时就能利用破绽续弹，从而多次发动原有耗弹强化。",
+      "bonds": [
+        "mon_v2_sankta"
+      ]
+    },
+    "enemy_10085_hllevi_2": {
+      "id": "mon_trait_10085_hllevi_2",
+      "unitName": "“萨科塔昂首”",
+      "tier": 5,
+      "name": "止惧祷词",
+      "desc": "本体初次进入恐惧或生命首次低于50%且存活时，为2格内所有同席怪物回复各自最大生命8%，并使其接下来2秒免疫恐惧。每波一次。",
+      "partner": "enemy_10083_hlbird",
+      "link": "翼压低血线送盾后，祷词提供治疗并短暂封住恐惧，避免刚获护盾的空中队员同时失控。",
+      "bonds": [
+        "mon_v2_sankta",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_10094_crstf": {
+      "id": "mon_trait_10094_crstf",
+      "unitName": "临时收音师",
+      "tier": 2,
+      "name": "定向拾音",
+      "desc": "普攻命中时，若自己位于摄影区域外或目标带有破绽，对目标四邻格内的一名其他干员造成自身攻击力45%的法术伤害，每4秒一次。",
+      "partner": "enemy_2009_csaudc",
+      "link": "骇笑看客把目标标上破绽后，收音师即使被镜头覆盖也能将伤害传给相邻干员。",
+      "bonds": [
+        "mon_v2_theater"
+      ]
+    },
+    "enemy_2009_csaudc": {
+      "id": "mon_trait_2009_csaudc",
+      "unitName": "骇笑看客",
+      "tier": 4,
+      "name": "倒彩声",
+      "desc": "首次被阻挡时施加破绽。普攻命中带破绽干员时，另外对其造成相当于自身攻击力20%的神经损伤，每3秒一次。",
+      "partner": "enemy_10094_crstf",
+      "link": "看客制造交战镜头，把神经损伤集中在同一名干员。临时收音师可以接上范围伤害。",
+      "bonds": [
+        "mon_v2_theater"
+      ]
+    },
+    "enemy_10097_crshd": {
+      "id": "mon_trait_10097_crshd",
+      "unitName": "心虚设计师",
+      "tier": 4,
+      "name": "临场走位",
+      "desc": "被阻挡时给该干员施加破绽，并为自身提供最大生命10%的护盾，持续4秒。换阻挡者可重新触发，每6秒一次。",
+      "partner": "enemy_10099_crvln",
+      "link": "设计师直接让摄影区域落在阻挡点。把反派阵营角色放在相邻格射击，即可启用其原有二连击。",
+      "bonds": [
+        "mon_v2_theater"
+      ]
+    },
+    "enemy_10098_crhro": {
+      "id": "mon_trait_10098_crhro",
+      "unitName": "主角阵营角色",
+      "tier": 5,
+      "name": "补拍镜头",
+      "desc": "入场或重生时，使2格内最近的干员获得破绽。随后自身攻击距离增加0.5格，持续4秒。两种触发共享6秒冷却。",
+      "partner": "enemy_10097_crshd",
+      "link": "主角通过重生重新定镜。心虚设计师接敌后又把镜头拉到新的阻挡点，方便后续远程角色跟进。",
+      "bonds": [
+        "mon_v2_theater"
+      ]
+    },
+    "enemy_10099_crvln": {
+      "id": "mon_trait_10099_crvln",
+      "unitName": "反派阵营角色",
+      "tier": 5,
+      "name": "抢镜",
+      "desc": "首次命中干员时给其施加破绽。自身普攻命中破绽目标时，使该干员下次普通攻击造成的伤害降低20%，持续至触发或4秒，每5秒一次。",
+      "partner": "enemy_10097_crshd",
+      "link": "设计师给阻挡者挂破绽并承伤，反派可以从相邻格给这名干员压低下一击伤害。",
+      "bonds": [
+        "mon_v2_theater"
+      ]
+    },
+    "enemy_1116_liprr": {
+      "id": "mon_trait_1116_liprr",
+      "unitName": "普通囚犯",
+      "tier": 3,
+      "name": "掩护出逃",
+      "desc": "本体首次受到伤害或进入解放状态时，为同路身后最近的一名同席怪物提供其最大生命10%的护盾，持续5秒。身后无人则盾给自己，两者共享7秒冷却。",
+      "partner": "enemy_1118_lidbox_2",
+      "link": "普通囚犯走在前面接敌并解放，把盾给后排拳师，提前满足拳师破甲的条件。",
+      "bonds": [
+        "mon_v2_jailbreak",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1118_lidbox_2": {
+      "id": "mon_trait_1118_lidbox_2",
+      "unitName": "拳师囚犯",
+      "tier": 4,
+      "name": "冲开铁门",
+      "desc": "本体处于解放或持有护盾时，第一次普攻命中使该干员防御降低18%，持续4秒，每7秒一次。",
+      "partner": "enemy_1121_lifbos",
+      "link": "普通囚犯的盾能提前启动拳师。破甲让紧随其后的重犯对同一阻挡者造成更多物理伤害。",
+      "bonds": [
+        "mon_v2_jailbreak",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1119_vofsd": {
+      "id": "mon_trait_1119_vofsd",
+      "unitName": "强壮囚犯",
+      "tier": 5,
+      "name": "挡下警棍",
+      "desc": "首次受击时，或生命低于50%后再次受击时，本体所受伤害降低18%，持续3秒。期间若已解放，最近的一名受阻挡同席怪物同时回复自身最大生命8%，每8秒一次。",
+      "partner": "enemy_1116_liprr",
+      "link": "普通囚犯先接敌替后排上盾，强壮囚犯随后用治疗托住仍在阻挡点的前排。",
+      "bonds": [
+        "mon_v2_jailbreak",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1121_lifbos": {
+      "id": "mon_trait_1121_lifbos",
+      "unitName": "重犯",
+      "tier": 5,
+      "name": "头号通缉",
+      "desc": "首次被阻挡时使阻挡者的攻速降低16%，持续4秒。本体首次解放时，距它2格内已解放的其他成员获得鼓舞。",
+      "partner": "enemy_1118_lidbox_2",
+      "link": "重犯的原生群体解放让附近拳师解放，并且有机会取得鼓舞。拳师破甲后重犯也能打得更重。",
+      "bonds": [
+        "mon_v2_jailbreak",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1328_cbjedi": {
+      "id": "mon_trait_1328_cbjedi",
+      "unitName": "弧光锋卫",
+      "tier": 4,
+      "name": "隔盾刺击",
+      "desc": "首次被阻挡时获得自身最大生命8%的护盾，持续4秒。本体持有护盾或鼓舞时，普攻命中使目标法术抗性降低10点，持续3秒，每6秒一次。",
+      "partner": "enemy_1329_cbshld",
+      "link": "镜卫的盾被打破后，换防可把鼓舞交给锋卫，延续其减抗窗口。",
+      "bonds": [
+        "mon_v2_relief",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1329_cbshld": {
+      "id": "mon_trait_1329_cbshld",
+      "unitName": "弧光镜卫",
+      "tier": 4,
+      "name": "裂镜",
+      "desc": "每失去自身最大生命25%的生命值，获得最大生命8%的护盾，持续4秒。同一波最多触发两次。",
+      "partner": "enemy_1103_wdkght_2",
+      "link": "镜卫承伤破盾，为身边低血的沸血骑士送去鼓舞和治疗。",
+      "bonds": [
+        "mon_v2_relief",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1104_lfkght": {
+      "id": "mon_trait_1104_lfkght",
+      "unitName": "锋盔骑士团学徒",
+      "tier": 4,
+      "name": "披甲归来",
+      "desc": "入场或重生时为同路距自己最近的另一名同席怪物加上其最大生命12%的护盾，持续5秒。同路无人则盾给自己。两者共享8秒冷却。",
+      "partner": "enemy_1328_cbjedi",
+      "link": "给弧光锋卫加盾即可让它使用隔盾刺击。盾若被打破，又会替附近另一名前排触发换防治疗。",
+      "bonds": [
+        "mon_v2_relief",
+        "mon_v2_addon_reborn"
+      ],
+      "growth": {
+        "thresholds": [
+          2,
+          4
+        ],
+        "trigger": "由本棋子的披甲归来直接授予的护盾，实际吸收至少一次干员伤害。给自己的盾也可达成，转授的盾不计。",
+        "upgrades": [
+          "每次授盾量由受益者最大生命的12%提高至15%，持续5秒。",
+          "授盾量保持15%。入场与重生共用的授盾冷却由8秒缩短至6秒。"
+        ]
+      }
+    },
+    "enemy_1103_wdkght_2": {
+      "id": "mon_trait_1103_wdkght_2",
+      "unitName": "沸血骑士团精锐",
+      "tier": 5,
+      "name": "接替决斗",
+      "desc": "自身每波首次被阻挡，或在受阻挡时获得鼓舞，立即对阻挡者造成自身攻击力65%的物理伤害，两者共享6秒冷却。",
+      "partner": "enemy_1329_cbshld",
+      "link": "镜卫破盾时让低血的沸血骑士获得鼓舞，即可在原生普攻之间反击一次。",
+      "bonds": [
+        "mon_v2_relief",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1381_winman": {
+      "id": "mon_trait_1381_winman",
+      "unitName": "访问团新兵",
+      "tier": 3,
+      "name": "霜线刺刀",
+      "desc": "每次新被阻挡时使阻挡者寒冷3秒。若该干员已寒冷，则改为延长当前寒冷2秒，单次最长5秒。每6秒一次。",
+      "partner": "enemy_1387_winshd",
+      "link": "先落寒冷和霜地，持盾者跟上后可在前排承伤，换取下一次攻击的时间。",
+      "bonds": [
+        "mon_v2_delegation",
+        "mon_v2_addon_special",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1389_winbab_2": {
+      "id": "mon_trait_1389_winbab_2",
+      "unitName": "访问团强攻冠军",
+      "tier": 3,
+      "name": "极夜准星",
+      "desc": "每6秒一次，普攻命中时，对寒冷目标追加自身攻击力60%的物理伤害。若目标未寒冷，则使其寒冷2秒。",
+      "partner": "enemy_1385_winbom",
+      "link": "“喷射罐”先在远处铺寒冷，使冠军第一次射击就能结算追加伤害。",
+      "bonds": [
+        "mon_v2_delegation",
+        "mon_v2_addon_invisible"
+      ]
+    },
+    "enemy_1385_winbom": {
+      "id": "mon_trait_1385_winbom",
+      "unitName": "“喷射罐”",
+      "tier": 4,
+      "name": "压力泄放",
+      "desc": "生命首次低于50%且存活时，向2格内最近的干员喷出冷雾，造成自身攻击力45%的法术伤害并使其寒冷3秒。",
+      "partner": "enemy_1389_winbab_2",
+      "link": "在引爆前就能给冠军指定寒冷目标。死亡时原有寒冷还可在另一处阻挡点生成霜地。",
+      "bonds": [
+        "mon_v2_delegation",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1387_winshd": {
+      "id": "mon_trait_1387_winshd",
+      "unitName": "访问团持盾者",
+      "tier": 5,
+      "name": "冰铸盾缘",
+      "desc": "首次被阻挡时给自身最大生命10%的护盾，持续5秒。若阻挡者已寒冷，则护盾增至18%。",
+      "partner": "enemy_1381_winman",
+      "link": "让访问团新兵先接敌施加寒冷，持盾者获得更厚的盾并站在霜地的减伤范围内。",
+      "bonds": [
+        "mon_v2_delegation",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1251_lysyta": {
+      "id": "mon_trait_1251_lysyta",
+      "unitName": "Dor-1号失败品",
+      "tier": 2,
+      "name": "应急放电",
+      "desc": "首次被阻挡时，对阻挡者造成自身攻击力45%的法术伤害，并使2格内离自己最近的其他同席怪物获得其最大生命7%的护盾，持续4秒。",
+      "partner": "enemy_1252_lysytb_2",
+      "link": "为身后复制体补盾。复制体被击破时可以在新的位置接出电场。",
+      "bonds": [
+        "mon_v2_rhine",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1249_lysdb_2": {
+      "id": "mon_trait_1249_lysdb_2",
+      "unitName": "莱茵生命防卫科高级成员",
+      "tier": 3,
+      "name": "隔离栅",
+      "desc": "入场时给自身及1.5格内生命比例最低的一名其他同席怪物提供各自最大生命8%的护盾，持续5秒。",
+      "partner": "enemy_1254_lypa_2",
+      "link": "动力装甲带盾接敌时可承受更多伤害。盾被打破后还能建立电场并反击。",
+      "bonds": [
+        "mon_v2_rhine",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1252_lysytb_2": {
+      "id": "mon_trait_1252_lysytb_2",
+      "unitName": "Dor-β号复制体",
+      "tier": 4,
+      "name": "镜像屏障",
+      "desc": "首次普攻命中及其后每7秒，为自身与2格内生命比例最低的另一名同席怪物提供各自最大生命7%的护盾，持续4秒。",
+      "partner": "enemy_1254_lypa_2",
+      "link": "装甲交战时复制体持续补盾，使装甲过载和莱茵生命都有再次触发的机会。",
+      "bonds": [
+        "mon_v2_rhine",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1254_lypa_2": {
+      "id": "mon_trait_1254_lypa_2",
+      "unitName": "测试用动力装甲",
+      "tier": 5,
+      "name": "过载反应",
+      "desc": "入场时获得最大生命6%的护盾，持续5秒。本体护盾因受击耗尽时，对周围1格干员造成自身攻击力60%的法术伤害，每7秒一次。",
+      "partner": "enemy_1252_lysytb_2",
+      "link": "复制体补的盾也可启动过载。盾耗尽后，同一处交战地块还会产生莱茵生命的持续伤害。",
+      "bonds": [
+        "mon_v2_rhine",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_1158_divman": {
+      "id": "mon_trait_1158_divman",
+      "unitName": "潜水员",
+      "tier": 2,
+      "name": "贴岸狙击",
+      "desc": "每沿路线前进2格，下次普攻忽略目标20%的防御。若准备该次攻击时身处浮标格，射程增加0.5格。本效果最多保持一次，发射后消耗。",
+      "partner": "enemy_10042_prtrop",
+      "link": "借船工先铺的浮标提速接敌，在浮标格打出一次距离更远的穿甲攻击。",
+      "bonds": [
+        "mon_v2_navigation",
+        "mon_v2_addon_element"
+      ],
+      "growth": {
+        "thresholds": [
+          2,
+          4
+        ],
+        "trigger": "本体沿路线前进2格后，消耗本特质的穿甲机会，以原生普攻命中至少一名干员。",
+        "upgrades": [
+          "该次普攻忽略目标防御的比例由20%提高至25%。",
+          "穿甲比例保持25%。若在浮标格准备该次攻击，额外射程由0.5格提高至1格，发射后照常消耗。"
+        ]
+      }
+    },
+    "enemy_1161_tidmag": {
+      "id": "mon_trait_1161_tidmag",
+      "unitName": "控潮术师",
+      "tier": 3,
+      "name": "潮汐回流",
+      "desc": "本体普攻命中后，对目标四邻格内距本体最近的一名其他干员追加自身攻击力35%的法术伤害。若本体站在浮标格则可同时波及两人，每5秒一次。",
+      "partner": "enemy_1162_magmot",
+      "link": "与术师快艇同路推进可接续浮标，控潮术师从浮标处发起攻击更容易波及两侧干员。",
+      "bonds": [
+        "mon_v2_navigation",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_10043_sailor": {
+      "id": "mon_trait_10043_sailor",
+      "unitName": "寻险水手",
+      "tier": 3,
+      "name": "逐标竞渡",
+      "desc": "本体首次沿路线前进2格，或经过一枚新浮标时，获得最大生命8%的护盾，持续4秒。两者共享5秒冷却。",
+      "partner": "enemy_1162_magmot",
+      "link": "快艇承伤后留下的浮标可以再次给经过的水手上盾，也同时提高其移速。",
+      "bonds": [
+        "mon_v2_navigation"
+      ]
+    },
+    "enemy_1160_hvyslr": {
+      "id": "mon_trait_1160_hvyslr",
+      "unitName": "码头水手",
+      "tier": 4,
+      "name": "抢先登岸",
+      "desc": "本体每次被阻挡后的第一次普攻使阻挡者攻击速度降低12%，持续3秒。若本体享有移速加成，另使阻挡者眩晕0.6秒，每6秒一次。",
+      "partner": "enemy_10042_prtrop",
+      "link": "经过船工浮标后再接敌，水手能立刻眩晕阻挡者，为队伍跟进争取时间。",
+      "bonds": [
+        "mon_v2_navigation",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_10042_prtrop": {
+      "id": "mon_trait_10042_prtrop",
+      "unitName": "架桥船工",
+      "tier": 4,
+      "name": "航路勘测",
+      "desc": "本体入场后每沿路线前进2格，在脚下安放持续5秒的引航浮标。每枚棋子每波最多两枚，遵守同路上限。",
+      "partner": "enemy_1160_hvyslr",
+      "link": "行进中的船工先铺加速点，再让码头水手从后方通过并带着移速加成进入阻挡。",
+      "bonds": [
+        "mon_v2_navigation"
+      ]
+    },
+    "enemy_10044_wintun": {
+      "id": "mon_trait_10044_wintun",
+      "unitName": "咸鳞汁推荐者",
+      "tier": 4,
+      "name": "码头补给",
+      "desc": "首次普攻命中时，在本体脚下留下补给区，持续4秒。经过本格的同席怪物回复其最大生命6%，每只实体限一次。本体也可领取。",
+      "partner": "enemy_10043_sailor",
+      "link": "把补给区留在水手即将通过的浮标格，推进者能同时回复生命并借浮标继续前进。",
+      "bonds": [
+        "mon_v2_navigation"
+      ]
+    },
+    "enemy_1162_magmot": {
+      "id": "mon_trait_1162_magmot",
+      "unitName": "术师快艇",
+      "tier": 5,
+      "name": "抛锚",
+      "desc": "本体首次受到攻击时在脚下安放一枚引航浮标，持续5秒。载具首次损毁时可再放一枚。每枚棋子每波各一次，遵守同路上限。",
+      "partner": "enemy_10043_sailor",
+      "link": "在前方布一个交战浮标。寻险水手后到时，能利用该浮标提速并获得护盾。",
+      "bonds": [
+        "mon_v2_navigation"
+      ]
+    },
+    "enemy_1213_mtrsnp": {
+      "id": "mon_trait_1213_mtrsnp",
+      "unitName": "寻路者狙击手",
+      "tier": 1,
+      "name": "观测射击",
+      "desc": "本体第一发带弹普攻命中后给目标施加破绽。对已有破绽的目标打出带弹普攻时，额外忽略25%防御，每6秒一次。",
+      "partner": "enemy_1406_chghmr",
+      "link": "战线推进者先给阻挡者挂破绽，狙击手的第一发即可穿甲，并通过寻路者取回一发弹药。",
+      "bonds": [
+        "mon_v2_pathfinder",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1216_cansld": {
+      "id": "mon_trait_1216_cansld",
+      "unitName": "寻路者阵地破坏者",
+      "tier": 5,
+      "name": "破障爆破",
+      "desc": "本体消耗弹药命中干员时，使其防御降低15%，持续5秒。若目标已有破绽，对其四邻格内干员追加相当于自身攻击力35%的法术伤害。每7秒一次。",
+      "partner": "enemy_1213_mtrsnp",
+      "link": "狙击手首发留下破绽后破坏者可溅射邻格。破坏者的减防也提高狙击手后续物理伤害。",
+      "bonds": [
+        "mon_v2_pathfinder",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1219_mtrbty": {
+      "id": "mon_trait_1219_mtrbty",
+      "unitName": "寻路者信使",
+      "tier": 5,
+      "name": "弹匣接力",
+      "desc": "本体首次打空弹匣时，为2格内距离最近、弹药未满的一名其他同席怪物回复1发弹药（无候选则给自身），并给最后一发命中的干员施加破绽。每枚棋子每波一次。",
+      "partner": "enemy_1213_mtrsnp",
+      "link": "优先与狙击手同路。信使最后一发既可补狙击手的弹，又可标记下一发穿甲射击的目标。",
+      "bonds": [
+        "mon_v2_pathfinder",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1406_chghmr": {
+      "id": "mon_trait_1406_chghmr",
+      "unitName": "战线推进者",
+      "tier": 5,
+      "name": "标定阵地",
+      "desc": "每次被阻挡时给阻挡者施加破绽。若阻挡者原本已有破绽，本体获得最大生命10%的护盾，持续4秒。每6秒一次。",
+      "partner": "enemy_1216_cansld",
+      "link": "推进者先标定阻挡者，破坏者即可对邻格爆破。由队友先点名时，推进者接敌还会获得护盾。",
+      "bonds": [
+        "mon_v2_pathfinder",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_10146_nscola": {
+      "id": "mon_trait_10146_nscola",
+      "unitName": "开天汽水瓶",
+      "tier": 3,
+      "name": "开瓶冲刺",
+      "desc": "连续移动2格后，给离自己最近的干员施加破绽。若自身生命低于一半，同时回复8%最大生命。每回合最多两次。",
+      "partner": "enemy_1409_bdguad_2",
+      "link": "汽水瓶先飞过前线，近卫可立即引爆附近带破绽目标。",
+      "bonds": [
+        "mon_v2_rush",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_10045_parrot": {
+      "id": "mon_trait_10045_parrot",
+      "unitName": "吉兆飞鳞",
+      "tier": 3,
+      "name": "逆风滑行",
+      "desc": "首次被击中时，2格内最近的干员获得破绽，最近的一名其他本席怪物加速20%、持续3秒。无队友时加速自身。",
+      "partner": "enemy_1409_bdguad_2",
+      "link": "飞鳞挨打后替近卫标点，近卫可用爆破弹鼓舞前锋。",
+      "bonds": [
+        "mon_v2_rush"
+      ]
+    },
+    "enemy_10112_ymgds": {
+      "id": "mon_trait_10112_ymgds",
+      "unitName": "冒失的小弟",
+      "tier": 3,
+      "name": "跌撞开道",
+      "desc": "首次被阻挡时使阻挡者获得破绽。若此前已从失衡中恢复，额外使其攻击间隔延长20%、持续3秒。",
+      "partner": "enemy_1309_mhboar_2",
+      "link": "小弟先标前排。凶豕兽随后冲撞该干员，就能获得长坡蓄势的护盾。",
+      "bonds": [
+        "mon_v2_rush"
+      ]
+    },
+    "enemy_1309_mhboar_2": {
+      "id": "mon_trait_1309_mhboar_2",
+      "unitName": "狂暴凶豕兽",
+      "tier": 5,
+      "name": "长坡蓄势",
+      "desc": "连续前进2格后的第一次冲撞使阻挡者获得破绽。若冲撞前已有破绽，凶豕兽获10%最大生命护盾4秒。一次连续移动只结算一次。",
+      "partner": "enemy_10163_mnctur_2",
+      "link": "帕拉杜利斯先标阻挡者，凶豕兽撞上时拿盾。",
+      "bonds": [
+        "mon_v2_rush",
+        "mon_v2_addon_critic"
+      ],
+      "growth": {
+        "thresholds": [
+          1,
+          3
+        ],
+        "trigger": "本体连续前进至少2格后，首次冲撞实际命中一名阻挡者并施加破绽。",
+        "upgrades": [
+          "长坡蓄势每次施加两层破绽。",
+          "仍施加两层破绽。冲撞前目标已有破绽时，护盾由自身最大生命的10%提高至14%，持续4秒。"
+        ]
+      }
+    },
+    "enemy_10163_mnctur_2": {
+      "id": "mon_trait_10163_mnctur_2",
+      "unitName": "神勇的帕拉杜利斯",
+      "tier": 6,
+      "name": "开路骑手",
+      "desc": "每次发起原生冲锋时，自身获得8%最大生命的护盾4秒。冲锋命中干员时施加破绽。每枚棋子冷却7秒。",
+      "partner": "enemy_1309_mhboar_2",
+      "link": "先撞出的破绽会让跟上的凶豕兽回到加速节奏。",
+      "bonds": [
+        "mon_v2_rush",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1409_bdguad_2": {
+      "id": "mon_trait_1409_bdguad_2",
+      "unitName": "马特奥的近卫",
+      "tier": 6,
+      "name": "掩护弹",
+      "desc": "首次同线发射爆破弹时给命中目标施加破绽。后续爆破弹命中已有破绽的目标时，使离该目标最近的另一只怪物获得鼓舞，冷却6秒。",
+      "partner": "enemy_1309_mhboar_2",
+      "link": "凶豕兽在前排标记，近卫从后方炮击并鼓舞它。",
+      "bonds": [
+        "mon_v2_rush",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1302_ymtro_2": {
+      "id": "mon_trait_1302_ymtro_2",
+      "unitName": "“越长尘”",
+      "tier": 6,
+      "name": "压线",
+      "desc": "首次走过3格或首次被阻挡时，标记2格内最近的干员为破绽，并给自身和身后最近的怪物10%移速，持续4秒。每回合一次。",
+      "partner": "enemy_1309_mhboar_2",
+      "link": "长尘先标记，跟随的凶豕兽能更快接敌并拿盾。",
+      "bonds": [
+        "mon_v2_rush"
+      ]
+    },
+    "enemy_10065_ftzlc": {
+      "id": "mon_trait_10065_ftzlc",
+      "unitName": "卷心籽",
+      "tier": 2,
+      "name": "田垄引线",
+      "desc": "第一次接触余火或首次被点燃时，给自身挂上引线至倒下。倒下时在最近干员脚下留下余火（限2格）。未挂引线时仅留下2秒余火。",
+      "partner": "enemy_10067_ftsjc",
+      "link": "灼藤点燃卷心籽后，它能把火带到下一排。",
+      "bonds": [
+        "mon_v2_embers",
+        "mon_v2_addon_element"
+      ]
+    },
+    "enemy_10067_ftsjc": {
+      "id": "mon_trait_10067_ftsjc",
+      "unitName": "灼藤",
+      "tier": 4,
+      "name": "引火根须",
+      "desc": "第一次普通攻击在目标脚下留下余火。若攻击前该格已有余火，改在距目标最近的另一名干员脚下铺火（限2格）。无第二目标则刷新原格。",
+      "partner": "enemy_10065_ftzlc",
+      "link": "灼藤先铺火，卷心籽随后沿该格取得引线。",
+      "bonds": [
+        "mon_v2_embers",
+        "mon_v2_addon_element"
+      ],
+      "growth": {
+        "thresholds": [
+          2,
+          4
+        ],
+        "trigger": "本棋子首击铺出或刷新的余火，在被覆盖前至少对一名干员实际造成一次持续伤害。",
+        "upgrades": [
+          "仅由引火根须生成或刷新的余火持续5秒，覆盖原本的4秒。",
+          "本特质余火持续5秒。首击目标格已有余火时，寻找第二名干员的范围由2格扩大至3格。每次首击仍最多造出一处余火。"
+        ]
+      }
+    },
+    "enemy_1270_nhstlk": {
+      "id": "mon_trait_1270_nhstlk",
+      "unitName": "逐腐兽",
+      "tier": 4,
+      "name": "嗅烬",
+      "desc": "普攻命中持续受伤的干员时回复5%最大生命。若干员脚下有余火，还使其接下来3秒受到的治疗减少25%。冷却6秒。",
+      "partner": "enemy_10122_uacann_2",
+      "link": "火炮能在远处铺火。逐腐兽借余火压低阻挡者的回复。",
+      "bonds": [
+        "mon_v2_embers",
+        "mon_v2_addon_dot"
+      ]
+    },
+    "enemy_10122_uacann_2": {
+      "id": "mon_trait_10122_uacann_2",
+      "unitName": "集团军重型火炮",
+      "tier": 4,
+      "name": "重炮封路",
+      "desc": "第一次炮击以及之后每8秒的首次炮击，把实际命中的一名干员脚下点成余火，优先选择尚无余火的格。",
+      "partner": "enemy_10067_ftsjc",
+      "link": "先落炮可让灼藤首击把火扩到第二个目标。",
+      "bonds": [
+        "mon_v2_embers",
+        "mon_v2_addon_dot"
+      ]
+    },
+    "enemy_1405_boomer_2": {
+      "id": "mon_trait_1405_boomer_2",
+      "unitName": "无畏掷弹兵",
+      "tier": 4,
+      "name": "曳光引信",
+      "desc": "未受阻挡时首次受击发出的原生爆破弹，给首名命中的干员所在格留下余火。若四弹全部落空，则在自身当时所在格留火。每回合一次。",
+      "partner": "enemy_1270_nhstlk",
+      "link": "爆破弹留下的火场可被逐腐兽用来干扰治疗。",
+      "bonds": [
+        "mon_v2_embers",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1407_hummbd": {
+      "id": "mon_trait_1407_hummbd",
+      "unitName": "远眺",
+      "tier": 2,
+      "name": "空中点名",
+      "desc": "首次远射给目标施加破绽。首次倒下时进一步标记2格内攻击力最高的干员，并使其受到物理伤害提高10%、持续4秒。",
+      "partner": "enemy_1404_msnip",
+      "link": "给重弩突袭者揭示第一目标，倒下后还能换一个高威胁目标。",
+      "bonds": [
+        "mon_v2_airstrike",
+        "mon_v2_pursuit",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_1026_aghost": {
+      "id": "mon_trait_1026_aghost",
+      "unitName": "幽灵组长",
+      "tier": 2,
+      "name": "穿线侦察",
+      "desc": "首次经过距任一干员1格以内的格子时，给该干员施加破绽，并使其攻击间隔延长15%、持续3秒。每回合一次。",
+      "partner": "enemy_1183_mlasrt",
+      "link": "幽灵组长穿过阻挡线标出后排，清扫小队能接上第二击。",
+      "bonds": [
+        "mon_v2_pursuit"
+      ]
+    },
+    "enemy_1404_msnip": {
+      "id": "mon_trait_1404_msnip",
+      "unitName": "重弩突袭者",
+      "tier": 3,
+      "name": "同线贯穿",
+      "desc": "同列或同行的原生弩箭命中干员时施加破绽。若命中前已有破绽，弹片再对目标身后一格的干员造成45%自身攻击力的法术伤害。冷却5秒。",
+      "partner": "enemy_1407_hummbd",
+      "link": "远眺先标前排。重弩突袭者若穿过这名干员，再对身后一格的干员造成法术伤害。",
+      "bonds": [
+        "mon_v2_pursuit",
+        "mon_v2_addon_invisible",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_1183_mlasrt": {
+      "id": "mon_trait_1183_mlasrt",
+      "unitName": "无胄盟清扫小队",
+      "tier": 3,
+      "name": "清扫线",
+      "desc": "对同一干员的第二次普攻命中时施加破绽。命中前若已有破绽，本次原生侵蚀损伤提高25%。换目标重新计算。",
+      "partner": "enemy_1407_hummbd",
+      "link": "远眺先标，清扫小队可在第二击加重侵蚀。",
+      "bonds": [
+        "mon_v2_pursuit"
+      ]
+    },
+    "enemy_2135_shkrbt": {
+      "id": "mon_trait_2135_shkrbt",
+      "unitName": "聆风猎手",
+      "tier": 4,
+      "name": "循声反击",
+      "desc": "首次受击时给攻击者施加破绽。自身原生传送后的第一次普攻若命中破绽目标，回复10%最大生命。每回合一次。",
+      "partner": "enemy_1283_sgkill",
+      "link": "猎手让远处干员暴露破绽，灭迹人可以接手清算。",
+      "bonds": [
+        "mon_v2_pursuit"
+      ]
+    },
+    "enemy_10116_ymgtop": {
+      "id": "mon_trait_10116_ymgtop",
+      "unitName": "水遁忍者",
+      "tier": 4,
+      "name": "旋身脱靶",
+      "desc": "首次开始旋转时使最近的干员获得破绽（限2格）。旋转中首次对破绽目标造成原生伤害时，目标攻击力降低16%，持续3秒，每回合一次。",
+      "partner": "enemy_1404_msnip",
+      "link": "弩箭先标目标，忍者转入该格就能削低干员输出。",
+      "bonds": [
+        "mon_v2_pursuit"
+      ]
+    },
+    "enemy_1283_sgkill": {
+      "id": "mon_trait_1283_sgkill",
+      "unitName": "家族灭迹人",
+      "tier": 5,
+      "name": "趁隙清算",
+      "desc": "首次从隐匿中命中干员时施加破绽。普攻已有破绽的目标时，无视其18%防御，持续该次攻击。",
+      "partner": "enemy_1404_msnip",
+      "link": "重弩突袭者能续上破绽，让后续清算持续穿甲。",
+      "bonds": [
+        "mon_v2_pursuit",
+        "mon_v2_addon_invisible"
+      ]
+    },
+    "enemy_1046_agent": {
+      "id": "mon_trait_1046_agent",
+      "unitName": "步兵",
+      "tier": 1,
+      "name": "并肩护送",
+      "desc": "首次被阻挡时，自身和1格内生命比例最低的另一名怪物各获自身最大生命8%的护盾，持续5秒。",
+      "partner": "enemy_10147_nsbomb",
+      "link": "面包机靠近步兵可分得护盾，安全完成一次近身轰炸。",
+      "bonds": [
+        "mon_v2_escort",
+        "mon_v2_addon_special"
+      ]
+    },
+    "enemy_10073_mpcar": {
+      "id": "mon_trait_10073_mpcar",
+      "unitName": "迷茫的修理小助手",
+      "tier": 1,
+      "name": "巡线检修",
+      "desc": "入场时获得6%最大生命护盾4秒。随后每6秒为2格内生命比例最低的一名有盾怪物（含自身）恢复6%最大生命。",
+      "partner": "enemy_10077_mpbarr",
+      "link": "终端先给盾，小助手能在盾消失前维修终端。",
+      "bonds": [
+        "mon_v2_escort"
+      ]
+    },
+    "enemy_10147_nsbomb": {
+      "id": "mon_trait_10147_nsbomb",
+      "unitName": "遮天面包机",
+      "tier": 3,
+      "name": "隔舱投送",
+      "desc": "自身有盾时，每次原生溅射命中干员，给正阻挡该干员的最近怪物回复6%最大生命，冷却5秒。首次飞入干员1格内自获5%最大生命护盾4秒。",
+      "partner": "enemy_1046_agent",
+      "link": "步兵接敌并送盾。面包机在其上方借溅射回血。",
+      "bonds": [
+        "mon_v2_escort",
+        "mon_v2_addon_fly"
+      ]
+    },
+    "enemy_10077_mpbarr": {
+      "id": "mon_trait_10077_mpbarr",
+      "unitName": "内测版自助出餐终端",
+      "tier": 4,
+      "name": "应急餐盒",
+      "desc": "首次召出修理小助手时，自身与该助手各获终端最大生命8%的护盾，持续5秒。若召出前已被阻挡，立刻只给自身同额护盾。两个条件共用每波一次的机会。",
+      "partner": "enemy_10073_mpcar",
+      "link": "场上原生修理小助手会维修有盾队友，终端本身可作为被维修者。",
+      "bonds": [
+        "mon_v2_escort"
+      ]
+    },
+    "enemy_10159_mntrjn": {
+      "id": "mon_trait_10159_mntrjn",
+      "unitName": "伊利昂的木驮兽",
+      "tier": 5,
+      "name": "驮架备用甲",
+      "desc": "进场和每走过4格时，给最近一名其他怪物相当于驮兽最大生命6%的护盾，持续4秒。无友军则给自身。每回合最多两次。",
+      "partner": "enemy_10147_nsbomb",
+      "link": "驮兽靠行进供盾，面包机用护盾掩护下的轰炸回治前排。",
+      "bonds": [
+        "mon_v2_escort"
+      ]
+    },
+    "enemy_10229_agactr_2": {
+      "id": "mon_trait_10229_agactr_2",
+      "unitName": "炫目刀技厨师",
+      "tier": 5,
+      "name": "战地配餐",
+      "desc": "进场后首次进入任一干员2格内时，为自己和最近的另一只怪物各回复6%最大生命。受治疗者若有盾，另获鼓舞。",
+      "partner": "enemy_1046_agent",
+      "link": "给先接敌并开盾的步兵加餐，转入反击。",
+      "bonds": [
+        "mon_v2_escort"
+      ]
+    },
+    "enemy_10196_ubba": {
+      "id": "mon_trait_10196_ubba",
+      "unitName": "搏命养家者",
+      "tier": 5,
+      "name": "护住伙计",
+      "desc": "2格内其他怪物首次跌破半血时，为其提供养家者最大生命12%的护盾4秒。单独作战时在自身首次跌破半血时自保。每回合一次。",
+      "partner": "enemy_10229_agactr_2",
+      "link": "挡住重击后，厨师趁盾仍在给受保护者治疗和鼓舞。",
+      "bonds": [
+        "mon_v2_escort"
+      ]
+    },
+    "enemy_10141_xdpeng_2": {
+      "id": "mon_trait_10141_xdpeng_2",
+      "unitName": "拥霜羽兽",
+      "tier": 3,
+      "name": "霜羽滑翔",
+      "desc": "首次进入干员2格内时，对最近的一名干员施加寒冷3秒。自身首次从原生失衡恢复移动时若2格内有寒冷干员，回复10%最大生命。",
+      "partner": "enemy_1191_krgrg",
+      "link": "卫法者可在羽兽受控期间补寒冷，使其恢复移动时回血。",
+      "bonds": [
+        "mon_v2_tundra"
+      ]
+    },
+    "enemy_1191_krgrg": {
+      "id": "mon_trait_1191_krgrg",
+      "unitName": "冰原卫法者",
+      "tier": 3,
+      "name": "碎冰送别",
+      "desc": "首次被阻挡时让阻挡者寒冷3秒。首次倒下时，对1格内已经寒冷的干员追加自身攻击力35%的法术伤害。",
+      "partner": "enemy_1388_wingnt",
+      "link": "雪球维持寒冷，卫法者倒下时能引出第二段伤害。",
+      "bonds": [
+        "mon_v2_tundra",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_10138_xdsnow": {
+      "id": "mon_trait_10138_xdsnow",
+      "unitName": "雪孩子",
+      "tier": 3,
+      "name": "滚雪",
+      "desc": "连续前行2格后的首次接敌，或首次撞到高台时，使2格内最近的干员寒冷3秒，并给自己8%最大生命护盾4秒。每回合一次。",
+      "partner": "enemy_1388_wingnt",
+      "link": "雪球先铺寒冷，让投石机的十字溅射把寒冷扩到邻格。",
+      "bonds": [
+        "mon_v2_tundra"
+      ]
+    },
+    "enemy_1388_wingnt": {
+      "id": "mon_trait_1388_wingnt",
+      "unitName": "“投石机”",
+      "tier": 4,
+      "name": "碎雪落点",
+      "desc": "原生雪球命中时给主目标施加寒冷3秒。若已寒冷，则在相邻格选一名干员施加寒冷3秒。每回合一次。",
+      "partner": "enemy_9024_acsgnt",
+      "link": "雪山先降温，雪球把寒冷传到旁边的干员。",
+      "bonds": [
+        "mon_v2_tundra",
+        "mon_v2_addon_critic"
+      ]
+    },
+    "enemy_9024_acsgnt": {
+      "id": "mon_trait_9024_acsgnt",
+      "unitName": "“不眠雪山”",
+      "tier": 6,
+      "name": "风雪交班",
+      "desc": "进场及每次原生形态切换时，使2格内攻击力最高的一名干员寒冷3秒。冷却7秒。",
+      "partner": "enemy_1388_wingnt",
+      "link": "提供寒冷目标，投石机能立刻削弱前排的输出。",
+      "bonds": [
+        "mon_v2_tundra"
+      ]
+    },
+    "enemy_10156_mncrer": {
+      "id": "mon_trait_10156_mncrer",
+      "unitName": "新手祭司学徒",
+      "tier": 1,
+      "name": "临终仪式",
+      "desc": "首次倒下时，给2格内生命比例最低的一名怪物回复其最大生命10%。其生命原本不足一半时再给鼓舞。",
+      "partner": "enemy_1104_lfkght_3",
+      "link": "学徒倒下时优先救助附近残血的泰特斯；低于半血还能给予鼓舞，提高其返台后的输出。",
+      "bonds": [
+        "mon_v2_rebirth"
+      ]
+    },
+    "enemy_1360_dfello": {
+      "id": "mon_trait_1360_dfello",
+      "unitName": "新生血裔",
+      "tier": 2,
+      "name": "血珀回流",
+      "desc": "首次倒下时，2格内血量比例最低的一名队友回复8%最大生命。自身普攻时若有盾，原生吸血回复提高30%。",
+      "partner": "enemy_1172_dugago",
+      "link": "石像先送盾提高血裔续航。血裔倒下再为石像治疗。",
+      "bonds": [
+        "mon_v2_rebirth",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_1172_dugago": {
+      "id": "mon_trait_1172_dugago",
+      "unitName": "守墓石像",
+      "tier": 4,
+      "name": "空壳留守",
+      "desc": "首次转为石像时，给2格内生命比例最低的其他怪物一面相当于石像最大生命10%的护盾，持续5秒。无同伴则起飞时给自身。",
+      "partner": "enemy_1360_dfello",
+      "link": "石像把盾给血裔，血裔受盾后吸血回复提高；血裔倒下时又能给石像回血。",
+      "bonds": [
+        "mon_v2_rebirth",
+        "mon_v2_addon_reflection"
+      ]
+    },
+    "enemy_1104_lfkght_3": {
+      "id": "mon_trait_1104_lfkght_3",
+      "unitName": "“左手”泰特斯·白杨",
+      "tier": 6,
+      "name": "返台压轴",
+      "desc": "首次进入重生时，3格内攻击力最高的干员获得破绽。重生完成时自身获得12%最大生命的护盾5秒。若该干员仍有破绽，额外回复自身最大生命8%。",
+      "partner": "enemy_1360_dfello",
+      "link": "泰特斯承担第二轮火力，血裔倒下时能为它补回生命。",
+      "bonds": [
+        "mon_v2_relief",
+        "mon_v2_rebirth",
+        "mon_v2_addon_reborn"
+      ]
+    },
+    "enemy_10018_sgrobh": {
+      "id": "mon_trait_10018_sgrobh",
+      "unitName": "“独轮车玩具”",
+      "tier": 3,
+      "name": "双点定位",
+      "desc": "双目标普攻同时命中两名干员时，校准其中防御较高者所在格4秒。仅命中一人时也能校准，但仅持续2秒。冷却7秒。",
+      "partner": "enemy_10162_mnctpt",
+      "link": "为三连投提前选定落点，使投石机末发有机会打到邻格。",
+      "bonds": [
+        "mon_v2_ranging"
+      ]
+    },
+    "enemy_9028_acfncb": {
+      "id": "mon_trait_9028_acfncb",
+      "unitName": "量变之械",
+      "tier": 3,
+      "name": "首击试甲",
+      "desc": "首次普攻命中前校准目标格4秒。同时使该目标的防御降低15%，持续3秒。每回合一次。",
+      "partner": "enemy_10162_mnctpt",
+      "link": "量变之械首击选点，投石机借降防窗口集中落石。",
+      "bonds": [
+        "mon_v2_ranging"
+      ],
+      "growth": {
+        "thresholds": [
+          2,
+          4
+        ],
+        "trigger": "本体的首击试甲实际校准目标格，且随后首次原生普攻命中该干员。",
+        "upgrades": [
+          "首击造成的降防持续时间由3秒延长至4秒。降幅仍为15%。",
+          "降防仍为15%、持续4秒。首击校准由4秒延长至6秒，让后续炮击有更长瞄准窗口。"
+        ]
+      }
+    },
+    "enemy_10081_mpplai": {
+      "id": "mon_trait_10081_mpplai",
+      "unitName": "转译基底·α",
+      "tier": 3,
+      "name": "应力标定",
+      "desc": "首次被阻挡或完成原生形态转换时，校准2格内最近干员所在格4秒，并给自身8%最大生命护盾4秒。每回合一次。",
+      "partner": "enemy_10123_uareap",
+      "link": "即便尚未能攻击也能测距，让破城者的导弹立刻压低目标防御。",
+      "bonds": [
+        "mon_v2_ranging"
+      ]
+    },
+    "enemy_1273_stmgun_2": {
+      "id": "mon_trait_1273_stmgun_2",
+      "unitName": "高准度伦蒂尼姆城防自行炮",
+      "tier": 5,
+      "name": "光学校射",
+      "desc": "锁定后首次原生炮击校准第一落点4秒。炮弹命中已经校准的落点时，额外忽视目标20%法抗，每轮轰炸只生效一发。",
+      "partner": "enemy_10123_uareap",
+      "link": "破城者近身校准，城防炮的第一颗炮弹即可穿透法抗。",
+      "bonds": [
+        "mon_v2_ranging"
+      ]
+    },
+    "enemy_10162_mnctpt": {
+      "id": "mon_trait_10162_mnctpt",
+      "unitName": "自制投石机",
+      "tier": 5,
+      "name": "散石测距",
+      "desc": "一次原生三连击的首发校准命中格4秒。末发若仍落在该格，向距该格最近的另一名干员溅射40%自身攻击力物理伤害（限1格）。冷却7秒。",
+      "partner": "enemy_1273_stmgun_2",
+      "link": "校准交给城防炮。两者重合落点时城防炮获得穿透。",
+      "bonds": [
+        "mon_v2_ranging"
+      ]
+    },
+    "enemy_10123_uareap": {
+      "id": "mon_trait_10123_uareap",
+      "unitName": "破城者",
+      "tier": 6,
+      "name": "破口测绘",
+      "desc": "首次被阻挡时校准阻挡者所在格4秒。原生导弹打中已校准的格时，使目标防御降低12%，持续4秒，冷却6秒。",
+      "partner": "enemy_10162_mnctpt",
+      "link": "替投石机校准，目标降防后溅射更有效。",
+      "bonds": [
+        "mon_v2_ranging"
+      ]
+    }
+  }
+}

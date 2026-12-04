@@ -18,6 +18,7 @@ import { LOBBY_DEFAULT_VERSION } from '../game_ops/shared/versions.js';
 import { chessAvatarUrl, enemyIconUrl, tokenAvatarUrl } from '../game_ops/public/js/ui/assetUrls.js';
 import { defaultPick } from '../game_ops/public/js/ui/diyModel.js';
 import { enemyKeyOfChess } from './monster-identity.js';
+import { compileInvasionData } from './invasion-design.js';
 
 export const MODE = 'mode_multi_normal';
 export const VERSION = LOBBY_DEFAULT_VERSION;
@@ -27,7 +28,7 @@ const terrainNames = {
   tile_speedup: '加速地块', tile_infection: '源石地块', tile_deepsea: '深水区',
   tile_duel_grassland: '草地', tile_mire: '泥沼', tile_smog: '烟雾地块',
 };
-let catalog;
+const catalogs = new Map();
 
 function field(stage, ds, rect = GEO.NORMAL_RECT, deployMap = buildDeployMap(stage)) {
   const normalized = ds.getStage(stage.id);
@@ -62,7 +63,8 @@ function rosterCard(gd, manifest, rec, advanced, monster) {
   const loadout = !monster && loadoutOptions(rec, advanced);
   const skillsFor = form => (rec.diyProto ? [loadout.defaultSkill] : loadout.skills).map(index => {
     const selected = loadoutRecord(form, resolveRecordLoadout(form, { skillIndex: index }));
-    return { index, name: selected.skill.name, isDefault: index === loadout.defaultSkill, range: getRange(selected) };
+    return { index, name: selected.skill.name, description: selected.skill.descRaw || selected.skill.desc || '',
+      isDefault: index === loadout.defaultSkill, range: getRange(selected) };
   });
   return {
     id: rec.chessId, name: rec.name, tier: rec.tier, advancedId: advanced?.chessId ?? null,
@@ -70,6 +72,10 @@ function rosterCard(gd, manifest, rec, advanced, monster) {
     placement: positionClass(rec), flying: monster && gd.enemy(enemyKey)?.stats?.motion === 'FLY',
     bonds: (rec.bonds ?? []).map(b => gd.bond(b)?.name ?? b),
     ...(!monster && { charId: rec.charId, skills: skillsFor(rec), advancedSkills: advanced ? skillsFor(advanced) : [] }),
+    ...(monster && { nativeAbility: rec.trait?.descRaw || rec.trait?.desc || gd.enemy(enemyKey)?.descRaw || gd.enemy(enemyKey)?.desc || '',
+      advancedNativeAbility: advanced?.trait?.descRaw || advanced?.trait?.desc || gd.enemy(enemyKeyOfChess(advanced?.chessId, gd))?.desc || '',
+      ...(rec.invasionTraitView && { trait: rec.invasionTraitView }),
+    }),
     avatar: rec.assets?.avatar ?? rec.charId ?? enemyKey, portraitUrl: getPortrait(rec),
     advancedPortraitUrl: advanced ? getPortrait(advanced) : null,
     range: getRange(rec), advancedRange: advanced ? getRange(advanced) : null,
@@ -106,9 +112,10 @@ function selfSelectRoster(gd, manifest) {
   return { cards, records };
 }
 
-export function labData() {
-  if (catalog) return catalog;
-  const alliance = allianceData(VERSION), invasion = invasionData(VERSION);
+export function labData({ revised = false } = {}) {
+  if (catalogs.has(revised)) return catalogs.get(revised);
+  const alliance = allianceData(VERSION);
+  const invasion = revised ? compileInvasionData(invasionData(VERSION)) : invasionData(VERSION);
   const manifestFile = new URL('../game_ops/data/assets.json', import.meta.url);
   const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : {};
   const op = new AllianceGameData(alliance, MODE), inv = new InvasionGameData(invasion, MODE);
@@ -127,9 +134,10 @@ export function labData() {
     return [{ id: item.id, name: item.name, advanced: item.isGolden, normalCarrierOnly }];
   });
   const indexed = (entries) => new Map(entries.map(r => [r.id, r]));
-  catalog = { alliance, invasion, manifest, maps, monsterMap, operators, monsters, equipment,
+  const catalog = { alliance, invasion, manifest, maps, monsterMap, operators, monsters, equipment,
     equipPerChess: OFFICIAL_SLOT_POLICY.slotCap(op.equipPerChess), equipmentIds: indexed(equipment), fields: indexed(maps),
     operatorIds: indexed(operators), monsterIds: indexed(monsters), diyRecords: selfSelect.records };
+  catalogs.set(revised, catalog);
   return catalog;
 }
 

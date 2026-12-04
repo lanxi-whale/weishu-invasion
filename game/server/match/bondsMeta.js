@@ -71,6 +71,22 @@ function membership(gd, ps) {
   return { onBoard, onBoardVariant, inHand, goldenOnBoard: boardChess.filter((p) => gd.isGolden(p.id)).length };
 }
 
+function inactiveInBattle(gd, ps, id) {
+  return gd.battleInactiveBonds.has(id) || (
+    !!gd.raw?.invasionDesign && gd.isInvasionPoolBond(id)
+    && (ps.m?.disabledBonds?.includes(id) || ps.m?.staticInactiveBonds?.includes(id))
+  );
+}
+
+/** Distinct deployed operators per available bond at the instant of a sale. */
+export function deployedBondCounts(gd, ps) {
+  const counts = {};
+  for (const [id, members] of membership(gd, ps).onBoard) {
+    if (!inactiveInBattle(gd, ps, id)) counts[id] = members.size;
+  }
+  return counts;
+}
+
 /** A bond's member count by its counting mode (before 调和's +1), with the effects' per-bond count bonus. */
 function rawCount(gd, id, mem, ps) {
   const bond = gd.bond(id);
@@ -83,6 +99,7 @@ function rawCount(gd, id, mem, ps) {
   } else {
     count = (mem.onBoard.get(id) || new Set()).size;
   }
+  if (gd.raw?.invasionDesign) return count;
   const bonus = ps.bondCountBonus || {};
   return Math.max(0, count + (Number.isInteger(bonus[id]) ? bonus[id] : 0));
 }
@@ -104,14 +121,14 @@ export function computeBonds(gd, ps) {
 
   /** @type {Record<string, { count: number, active: boolean, tier: number, layers: number, harmony?: number }>} */
   const out = {};
-  const layersOf = (id) => layersIn(ps, id);
+  const layersOf = (id) => gd.raw?.invasionDesign ? 0 : layersIn(ps, id);
   const bonus = ps.bondCountBonus || {};
   const bonusOf = (id) => (Number.isInteger(bonus[id]) ? bonus[id] : 0);
 
   // first pass: raw counts
   const raw = {};
   for (const id of gd.bondIds) {
-    if (gd.battleInactiveBonds.has(id)) continue;
+    if (inactiveInBattle(gd, ps, id)) continue;
     raw[id] = rawCount(gd, id, mem, ps);
   }
   // 调和: +1 to core bonds with ≥ 1 real board member while it is active
@@ -146,14 +163,15 @@ export function computeBonds(gd, ps) {
  * @returns {Record<string, { count: number, layers: number }>|null}
  */
 export function offBondCounts(gd, ps) {
-  if (!gd.battleInactiveBonds.size) return null;
+  const hasDrawnBans = gd.raw?.invasionDesign && (ps.m?.disabledBonds?.length || ps.m?.staticInactiveBonds?.length);
+  if (!gd.battleInactiveBonds.size && !hasDrawnBans) return null;
   const mem = membership(gd, ps);
   let out = null;
   for (const id of gd.bondIds) {
-    if (!gd.battleInactiveBonds.has(id)) continue;
+    if (!inactiveInBattle(gd, ps, id)) continue;
     const count = rawCount(gd, id, mem, ps);
     if (!(count > 0)) continue;
-    (out ??= {})[id] = { count, layers: layersIn(ps, id) };
+    (out ??= {})[id] = { count, layers: gd.raw?.invasionDesign ? 0 : layersIn(ps, id) };
   }
   return out;
 }
@@ -197,8 +215,13 @@ export function bondList(gd, bonds, { full = false, off = null } = {}) {
   const order = new Map(gd.bondIds.map((id, i) => [id, i]));
   const list = [];
   const extras = (e) => {
-    if (!full) return e;
     const bond = gd.bond(e.bondId);
+    if (bond?.stages) {
+      e.thresholds = bond.thresholds;
+      const stage = bond.stages[e.tier - 1];
+      if (stage) e.stage = stage;
+    }
+    if (!full) return e;
     e.thresholds = bond ? thresholdsOf(bond) : [];
     e.countsHand = !!(bond && bond.countMode === 'BOARD_AND_DECK');
     return e;

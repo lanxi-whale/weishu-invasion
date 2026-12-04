@@ -9,6 +9,7 @@
 // 同时仍然写 bridge/wave.json —— 两台分开起的时候也能用。
 
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { OPERATOR_GATES } from '../../../bridge/gates.js';
 import { enemyKeyOfChess } from '../../../bridge/monster-identity.js';
@@ -136,5 +137,9 @@ export function waveFromLineup(base, lineup, gd = null, round = null, roundFacto
       lineup: { r: p.r, c: p.c, batch: p.batch, ...(Number.isInteger(p.uid) ? { uid: p.uid } : {}) },
     });
   }
-  return { ...base, pick: null, spawns: allianceSpawnSchedule(spawns, gd?.combatTimeScale), routes, actions: [] };
+  const scheduled = allianceSpawnSchedule(spawns, gd?.combatTimeScale);
+  const invasionVersion = gd?.raw?.invasionDesign?.version;
+  return { ...base, pick: null, spawns: scheduled, routes, actions: [],
+    ...(invasionVersion && { invasionVersion, invasionDigest: createHash('sha256').update(JSON.stringify(scheduled)).digest('hex') }),
+  };
 }

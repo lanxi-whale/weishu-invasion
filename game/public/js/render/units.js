@@ -84,6 +84,7 @@
 import { progressLabel } from '../itemProgress.js';
 import { MoteRing } from './motes.js';
 import { UF, ANIM } from '../../../shared/constants.js';
+import { healthBarParts } from './healthBar.js';
 import { SpineActor } from './spine.js';
 import { skillAttackMode } from './skillAttack.js';
 import { MANIFOLD, isManifold, manifoldCopyForm, manifoldAttackForm } from './manifold.js';
@@ -717,6 +718,9 @@ export class UnitView {
     this.layers = 0;              // hit-negating 护盾 layers (sync; b.snap `layers`: the official layer effect, vfx/talentfx.js)
     this.charges = null;          // [stored, maximum] of a charge skill (sync; b.snap `charges`: vfx/skillfx.js)
     this.flags = 0; this.anim = ANIM.IDLE;
+    this.shield = info.shield ?? 0;
+    this.weaknessStacks = info.weaknessStacks ?? 0;
+    this.weaknessLabel = null;
     this.statuses = new Set();
     this.alive = true;
     this.dying = 0;               // seconds left of the death fade (0 = not dying)
@@ -1222,6 +1226,8 @@ export class UnitView {
     this.layers = s.layers > 0 ? s.layers | 0 : 0; this.charges = s.charges || null;
     const prevFlags = this.flags;
     this.flags = s.flags | 0;
+    this.shield = s.shield ?? 0;
+    this.weaknessStacks = s.weaknessStacks ?? 0;
     this.anim = s.anim | 0;
     // a stealth-driven form (STEALTH_FORMS: 假想敌：骨刺) follows this snapshot's stealth bit at once — before a DIE in the
     // same snapshot, so it dies in the form it had
@@ -2035,7 +2041,7 @@ export class UnitView {
     const prep = this.prep;
     const showBars = !prep && this.alive && this.info.kind !== 'item';
     const damaged = this.hp < this.maxHp - 0.5;
-    const showHp = showBars && (!this.isEnemy || damaged || this.isBoss) && !NO_HP_BAR.has(this.info.defId);
+    const showHp = showBars && (!this.isEnemy || damaged || this.isBoss || this.shield > 0 || (this.flags & UF.SHIELD)) && !NO_HP_BAR.has(this.info.defId);
     const bw = clamp(s * (this.isBoss ? UNIT.bossBarWidth : UNIT.barWidth), 24, this.isBoss ? 260 : 96);
     const bh = clamp(s * (this.isBoss ? 0.12 : 0.075), 3, this.isBoss ? 12 : 7);
     // a knocked-down operator's HUD is its redeploy ring alone, drawn at full strength over the greyed model
@@ -2047,22 +2053,41 @@ export class UnitView {
     // HP
     this.hpBg.visible = this.hpFill.visible = this.hpGhost.visible = showHp;
     if (showHp) {
-      const k = this.maxHp > 0 ? clamp(this.hp / this.maxHp, 0, 1) : 0;
+      const parts = healthBarParts(this.hp, this.maxHp, this.shield);
       if (this.ghostHp < this.hp) this.ghostHp = this.hp;
       else this.ghostHp = Math.max(this.hp, this.ghostHp - this.maxHp * dt * 0.9);
-      const g = this.maxHp > 0 ? clamp(this.ghostHp / this.maxHp, 0, 1) : 0;
+      const g = clamp(this.ghostHp / parts.total, 0, 1);
       this.hpBg.position.set(x0 - 1, cy); this.hpBg.width = bw + 2; this.hpBg.height = bh + 2;
       this.hpGhost.position.set(x0, cy); this.hpGhost.width = bw * g; this.hpGhost.height = bh;
-      this.hpFill.position.set(x0, cy); this.hpFill.width = bw * k; this.hpFill.height = bh;
-      if (!this.isEnemy && this.spectatorHpColor == null) this.hpFill.tint = k < 0.3 ? COLORS.hpAllyLow : COLORS.hpAlly;
+      this.hpFill.position.set(x0, cy); this.hpFill.width = bw * parts.hp; this.hpFill.height = bh;
+      if (!this.isEnemy && this.spectatorHpColor == null) this.hpFill.tint = this.hp < this.maxHp * 0.3 ? COLORS.hpAllyLow : COLORS.hpAlly;
+      if (parts.shield > 0) {
+        this.shieldBar.position.set(x0 + this.hpFill.width, cy);
+        this.shieldBar.width = bw * parts.shield;
+        this.shieldBar.height = bh;
+      }
     }
     // 业火 我执: her HP sits on the 1-HP floor and the damage past it fills a pool — the red bar over the drained green one
     const neg = showHp ? this.neg : 0;
     this.negFill.visible = neg > 0;
     if (neg > 0) { this.negFill.position.set(x0, cy); this.negFill.width = bw * neg; this.negFill.height = bh; }
-    const shielded = showHp && (this.flags & UF.SHIELD);
+    const shielded = showHp && (this.shield > 0 || (this.flags & UF.SHIELD));
     this.shieldBar.visible = !!shielded;
-    if (shielded) { this.shieldBar.position.set(x0, cy - bh / 2 - 1); this.shieldBar.width = bw; this.shieldBar.height = Math.max(1.5, bh * 0.35); }
+    this.shieldBar.tint = this.shield > 0 ? 0xffffff : COLORS.shield;
+    if (shielded && !this.shield) { this.shieldBar.position.set(x0, cy - bh / 2 - 1); this.shieldBar.width = bw; this.shieldBar.height = Math.max(1.5, bh * 0.35); }
+    const marked = showBars && this.info.kind === 'op' && this.weaknessStacks > 0;
+    if (marked) {
+      if (!this.weaknessLabel) {
+        this.weaknessLabel = new this.P.Text('', { fontFamily: 'Arial, sans-serif', fontSize: 18, fontWeight: 'bold',
+          fill: 0xff5461, stroke: '#231013', strokeThickness: 3 });
+        this.weaknessLabel.anchor.set(.5, 1);
+        this.hud.addChild(this.weaknessLabel);
+      }
+      const text = '⌖' + this.weaknessStacks;
+      if (this.weaknessLabel.text !== text) this.weaknessLabel.text = text;
+      this.weaknessLabel.scale.set(clamp(s * .25, 13, 22) / 18);
+    }
+    if (this.weaknessLabel) this.weaknessLabel.visible = marked;
     // SP — or, while an ammo skill runs, its magazine: yellow cells, one per round, emptying from the right (b.snap `ammo`;
     // the SP bar's own fraction, ammoLeft / ammoMax, is the same width). Without an `ammo` row the bar is the plain SP bar.
     const ammo = !this.isEnemy ? this.ammo : null;
@@ -2101,6 +2126,7 @@ export class UnitView {
     const icons = this._iconKeys();
     const isz = clamp(s * 0.26, 12, 26);
     const iy = cy - bh / 2 - isz / 2 - 3;
+    if (marked) this.weaknessLabel.position.set(x, cy - bh / 2 - (icons.length ? isz + 5 : 3));
     for (let i = 0; i < this.icons.length; i++) {
       const ic = this.icons[i];
       const key = icons[i];

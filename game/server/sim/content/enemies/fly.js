@@ -100,7 +100,7 @@ function kitBlackCloud(ab, e) {
         const t = b.rng.pick(allTargets(b, e2));
         if (!t) break;
         b.fx('beam', { x: e2.x, y: e2.y, from: e2.id, to: t.id, kind: 'fireWeapon' });
-        hurt(b, e2, t, e2.s.atk * num(f.bb.atk_scale, 1), 'phys');
+        hurt(b, e2, t, e2.s.atk * num(f.bb.atk_scale, 1), 'phys', { tags: ['nativeBlackCloudAmmo'] });
       }
     }, { sil: true, cond: (b, e2) => (e2.mem.ab.ammo ?? 0) >= Math.max(1, num(f.sp, 1)) && allTargets(b, e2).length > 0,
       turn: attackSkillOf('enemy_9009_acfort', 'FireWeapon') }),   // the attack's turn (DESIGN §35.52)
@@ -170,9 +170,13 @@ function kitBombd(ab) {
   const land = (b, e, atk, t, x, y) => {
     const r = t ? t.tileR : Math.round(y), c = t ? t.tileC : Math.round(x);
     b.fx('explode', { x, y, r: BOMB_REACH + 0.5, kind: 'bomb', tiles: 'box' });
-    if (t) hurt(b, e, t, atk, 'phys');
-    // the splash on the 8 tiles is an area selection ("伤害无视迷彩", no 无视无法选择): no unblocking 隐匿 ally
-    for (const u of areaAlliesInTiles(b, e, r, c, 'box', BOMB_REACH)) if (u !== t) hurt(b, e, u, atk, 'phys', { tags: ['splash'] });
+    const targets = [];
+    if (t && hurt(b, e, t, atk, 'phys') > 0) targets.push(t);
+    // The splash still uses the native area selection for the eight adjacent tiles.
+    for (const u of areaAlliesInTiles(b, e, r, c, 'box', BOMB_REACH)) {
+      if (u !== t && hurt(b, e, u, atk, 'phys', { tags: ['splash'] }) > 0) targets.push(u);
+    }
+    if (b._invasionDesign?.native(e)) b.emit('invasionNative', { enemy: e, kind: 'bombdLanding', pos: { x: c, y: r }, targets });
   };
   // the end of the cast (bomb_s): 移速最终提升至200%; it flies on
   const finish = (b, e) => {
@@ -233,6 +237,7 @@ function kitShell() {
       const atk = e.s.atk * (e.profile.atkScale ?? 1);
       const empowered = usesInvasionHighGround(b, e, e.stats.attacks);
       const piercing = e.invasion?.kind === 'armorPiercing';
+      const invasionSource = b._invasionDesign?.native(e) ? e : null;
       for (const t of c.targets) {
         const x = t.x, y = t.y;
         // (the telegraph and the blast are drawn at the reach: every ally whose centre lies in the circle is hit)
@@ -242,8 +247,12 @@ function kitShell() {
           for (const u of areaAllies(b, e, x, y, SHELL_REACH)) {
             const deploySeq = u.deploySeq;
             b.dealDamage({ source: null, target: u, amount: atk, type: 'phys', canDodge: false,
+              ...(invasionSource && { attackOwner: invasionSource }),
               mul: invasionHighGroundMultiplier(b, u, empowered), tags: ['enemyAbility', 'shell'],
-              onApplied: piercing ? () => applyInvasionFirstHit(b, e, u, deploySeq) : null });
+              onApplied: piercing || invasionSource ? () => {
+                if (piercing) applyInvasionFirstHit(b, e, u, deploySeq);
+                if (invasionSource) b.emit('invasionNative', { enemy: e, kind: 'shellHit', target: u, attackId: c.attackId });
+              } : null });
           }
         });
       }
@@ -256,6 +265,15 @@ function kitShell() {
 
 export const FLY_KITS = Object.freeze({
   // --- FLY 飞行 (motion is engine; abilities)
+  enemy_10147_nsbomb: ab => [{
+    iv: T(ab, 'Passive.interval') ?? 2.5,
+    tick(b, e) {
+      if (e.blockedBy || e.s.flags.stun || e.s.flags.sleep || e.s.flags.disarm) return;
+      for (const target of areaAllies(b, e, e.x, e.y, T(ab, 'Passive.range_radius') ?? 1)) {
+        hurt(b, e, target, e.s.atk * (T(ab, 'Passive.atk_scale') ?? 2), 'phys', { tags: ['v2BreadSplash'] });
+      }
+    },
+  }],
   enemy_1017_defdrn: (ab) => [enemyAura(T(ab, 'defup.range_radius') ?? 2.5, 'ab:defdrn', { defFlat: T(ab, 'defup.def') ?? 0 })],        // 御4 · DEF aura
   enemy_1355_mrfly: (ab, e) => [enemyAura(e.base.rangeRadius || 2.5, 'ab:mrfly', { resFlat: T(ab, 'magdef_add.magic_resistance') ?? 0 })], // 护障 · RES aura
   enemy_1355_mrfly_2: (ab, e) => [enemyAura(e.base.rangeRadius || 2.5, 'ab:mrfly', { resFlat: T(ab, 'magdef_add.magic_resistance') ?? 0 })], // 护障·P · RES aura

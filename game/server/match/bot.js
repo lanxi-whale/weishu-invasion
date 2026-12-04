@@ -1079,6 +1079,11 @@ function unitBase(m, piece, ctx) {
   const c = chessRec(m, piece.id, ctx.ps);
   if (!c) return 0;
   let v = power(c) + (piece.items ? piece.items.length * 5 : 0) + PLAN_UNIT_SHARE * planUnitWeight(m, ctx.ps, piece.id);
+  const growth = c.invasionTraitView?.growth;
+  if (growth && Number.isInteger(piece.invasionGrowth)) {
+    const points = Math.min(piece.invasionGrowth, growth.thresholds.at(-1));
+    v += 3 * Math.max(0, points) + 4 * growth.thresholds.filter(n => n <= points).length;
+  }
   if (m.round <= 11) v += traitsOf(m, c).recurring * 4;
   // §37.36: layers stop growing in the Final Assault
   if (m.round < m.gd.bossRound && engineFor(m, c, ctx.focus)) v += ENGINE_BONUS;
@@ -1111,7 +1116,7 @@ function lineupScore(m, ps, set, ctx, handSlots = countFree(ps.hand)) {
   // arrangeSteps withdraws unchosen board chess before deployment, or sells them when the hand has no room.
   const withdrawn = [...ps.board.values()].filter((p) => p.kind === 'chess' && !inSet.has(p.uid)).slice(0, handSlots);
   const hand = [...ps.hand.filter((p) => p && !inSet.has(p.uid)), ...withdrawn];
-  const bonds = computeBonds(gd, { board, hand, layers: ps.layers, bondCountBonus: ps.bondCountBonus });
+  const bonds = computeBonds(gd, { m, board, hand, layers: ps.layers, bondCountBonus: ps.bondCountBonus });
   let v = 0;
   for (const p of set) v += unitBase(m, p, ctx);
   for (const [id, b] of Object.entries(bonds)) {

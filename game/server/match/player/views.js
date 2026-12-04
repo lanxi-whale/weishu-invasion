@@ -13,6 +13,7 @@ import { bandProgressView } from '../bandProgress.js';
 import { commandView, commandDraftView } from '../bandCommands.js';
 import { invasionCommandView } from '../invasionCommands.js';
 import { applyInvasionOrders } from '../invasionWave.js';
+import { invasionGrowthPoints } from '../invasionGrowth.js';
 
 import { syncMatchEconomy } from '../../../../bridge/balance-economy.js';
 
@@ -52,6 +53,7 @@ export class PlayerViews {
       // 皮肤: the prep board / hand / temp views carry it too, so a piece shows its appearance before it is deployed and
       // the deploy wheel's preview matches the model that will actually fight
       ...(skinId ? { skin: skinId } : {}),
+      ...(rec?.invasionTraitView?.growth ? { invasionGrowth: invasionGrowthPoints(p, rec.invasionTraitView) } : {}),
       // Only an effect-resolved price. The table price stays on the chess record, so a default view omits this.
       ...(p.meta && typeof p.meta.sellPrice === 'number' && Number.isFinite(p.meta.sellPrice)
         ? { sellPrice: Math.max(0, Math.trunc(p.meta.sellPrice)) } : {}),

@@ -38,6 +38,9 @@ function kitBlades(ab) {
     },
     attack(c, b, e, a) {
       if (a.used >= cnt) return;
+      if (b._invasionDesign?.native(e) && c.targets?.[0]) {
+        b.emit('invasionNative', { kind: 'spentBlade', enemy: e, target: c.targets[0] });
+      }
       if (++a.used < cnt) return;
       b.removeBuff(e, 'ab:blade'); // 无断刃模式
       a.clearCd = true;
@@ -56,7 +59,11 @@ function kitInvisShield(ab, e) {
     const dur = T(ab, 'InvisibleShield.duration') ?? s.bb.duration ?? 0;
     b.fx('telegraph', { x: e2.x, y: e2.y, r, kind: 'invisShield', id: e2.id });
     // "获得隐匿（解除阻挡0秒后恢复）" (PRTS 清明 / 堂皇 天赋): the veil's 隐匿 is back as soon as a block ends
-    for (const o of b.enemiesInRadius(e2.x, e2.y, r)) if (o !== e2 && dur > 0) b.addBuff(o, { key: 'ab:veiled', duration: dur, flags: { stealth: true }, visible: true, data: { stealthRestore: 0 } });
+    const revision = b._invasionDesign?.native(e2) ? b._invasionDesign : null;
+    for (const o of b.enemiesInRadius(e2.x, e2.y, r)) {
+      if (o === e2 || !(dur > 0)) continue;
+      b.addBuff(o, { key: 'ab:veiled', source: revision ? e2 : null, duration: dur, flags: { stealth: true }, visible: true, data: { stealthRestore: 0 } });
+    }
   })];
 }
 

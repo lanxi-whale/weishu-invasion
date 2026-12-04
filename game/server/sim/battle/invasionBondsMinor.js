@@ -33,6 +33,9 @@ const nearby = (a, b, radius) => {
 };
 
 export function inInvasionCamera(battle, enemy) {
+  if (enemy.invasionBonds?.version === 'invasion-v2') {
+    return battle._invasionDesignSpecialists?.inCamera(enemy) ?? false;
+  }
   const areas = fields.get(battle);
   return !!(areas && areas.tier(enemy, BOND.theater) && inside(battle, areas.cameras.get(areas.seat(enemy)), enemy));
 }

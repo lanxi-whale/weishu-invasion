@@ -114,7 +114,8 @@ test('the apprentice and Left Hand are separate recruits in the shop, battle, an
   const leftHand = groups.flatMap(group => group.items).find(item => item.id === leftHandKey);
   assert.equal(leftHand.variantOf, null);
   assert.equal(leftHand.recruit, true);
-  assert.deepEqual(leftHand.minors, ['骑士团']);
+  assert.deepEqual(new Set(leftHand.factions), new Set(['换防', '再生']));
+  assert.ok(leftHand.trait?.name);
   assert.deepEqual([leftHand.tier, leftHand.cost, leftHand.subs], [6, 4, ['复苏']]);
 });
 

@@ -3,18 +3,21 @@ import { GameData } from '../game/server/match/gamedata.js';
 import { versionSlug } from '../game/shared/versions.js';
 import { readBalanceOverrides } from './balance-store.js';
 import { allianceBondView } from './balance-alliance-bonds.js';
+import { balancedInvasionBond } from './balance-invasion-bonds.js';
 
-export function invasionReportOf(raw) {
+export function invasionReportOf(raw, overrides = {}) {
   const data = new GameData(raw, 'mode_multi_normal');
   const bonds = new Map(data.bondIds.filter(id => id.startsWith('mon_')).map(id => {
-    const { bondId, name, identifier, activeCount, thresholds, desc } = data.bond(id);
-    const kind = id.split('_', 3)[1];
-    return [id, { bondId, name, identifier, activeCount, thresholds, desc, kind, monsters: [] }];
+    const record = balancedInvasionBond(data.bond(id), overrides[id]);
+    const { bondId, name, identifier, activeCount, thresholds, desc, stages } = record;
+    const kind = record.monTier ?? id.split('_', 3)[1];
+    return [id, { bondId, name, identifier, activeCount, thresholds, desc, kind, ...(stages && { stages }), monsters: [] }];
   }));
   for (const id of data.visibleChess) {
     if (!id.startsWith('chess_mon_')) continue;
-    const { chessId, name, tier, shopSortId, assets, bonds: membership } = data.chess(id);
-    const monster = { chessId, name, tier, shopSortId, iconKey: assets?.avatar };
+    const { chessId, name, tier, shopSortId, assets, trait, invasionTraitView, bonds: membership } = data.chess(id);
+    const monster = { chessId, name, tier, shopSortId, iconKey: assets?.avatar,
+      ...(invasionTraitView && { nativeAbility: trait?.desc ?? '', trait: invasionTraitView }) };
     for (const bondId of new Set(membership)) bonds.get(bondId)?.monsters.push(monster);
   }
   return [...bonds.values()];
@@ -48,13 +51,14 @@ export function createInvasionReportHandler(monsterVersions, operatorVersions = 
       if (source && reports.get(path)?.revision !== revision) {
         const raw = source.versions.data(source.id);
         if (raw) {
-          const bonds = source.camp === 'alliance' ? allianceReportOf(raw, overrides.allianceBonds) : invasionReportOf(raw);
-          reports.set(path, { revision, bonds });
+          const bonds = source.camp === 'alliance' ? allianceReportOf(raw, overrides.allianceBonds) : invasionReportOf(raw, overrides.invasionBonds);
+          const etag = '"' + [revision, raw.invasionDesign?.revision].filter(Boolean).join('-') + '"';
+          reports.set(path, { revision, bonds, etag });
         }
       }
       const report = reports.get(path);
       if (report && (source.camp === 'alliance' || report.bonds.length)) {
-        const etag = '"' + revision + '"';
+        const { etag } = report;
         res.setHeader('ETag', etag);
         if (req.headers['if-none-match'] === etag) res.writeHead(304, { 'Cache-Control': 'no-store' }).end();
         else sendJson(req, res, 200, report.bonds);

@@ -1,5 +1,6 @@
 import { invasionBondSetting, invasionEffectSnapshot, monsterUnitRules as rules } from '../../../bridge/balance-invasion-bonds.js';
 import { tierFor } from './bondsMeta.js';
+import { invasionTraitOf } from './invasionGrowth.js';
 
 export const monsterCountBondIds = Object.freeze(Object.keys(rules.bonds));
 export const monsterSpawnInterval = rules.spawnInterval;
@@ -9,15 +10,18 @@ export function specialMonsterStatMultiplier(tier) {
 }
 
 export function sizeMonsterLineup(lineup, gd = null, overrides = gd?.invasionBondOverrides) {
+  const design = gd?.raw?.invasionDesign;
   const byPlayer = new Map();
   const records = lineup.map((unit) => {
     const record = gd?.chess(unit.chessId);
     const star = record?.isGolden || /_b$/.test(unit.chessId) ? 2 : 1;
     const normalCount = rules.baseCountByTier[record?.tier]?.[star] ?? rules.baseCountByStar[star];
-    const pompeiiExtra = unit.strategy === 'pompeii' && record?.bonds?.includes('mon_main_slug') ? 1 : 0;
+    const slug = design ? 'mon_v2_slug' : 'mon_main_slug';
+    const pompeiiExtra = unit.strategy === 'pompeii' && record?.bonds?.includes(slug) ? 1 : 0;
     const baseCount = normalCount + pompeiiExtra;
-    const species = record?.baseId ?? String(unit.chessId).replace(/_b$/, '');
-    const bonds = (record?.bonds ?? []).filter(id => id.startsWith('mon_'));
+    const baseId = record?.baseId ?? String(unit.chessId).replace(/_b$/, '');
+    const species = design ? baseId.replace(/^chess_mon_/, '') : baseId;
+    const bonds = (record?.bonds ?? []).filter(id => id.startsWith('mon_') && !unit.disabledPoolBonds?.includes(id));
     const player = unit.sourcePlayerId ?? null;
     if (!byPlayer.has(player)) byPlayer.set(player, new Map());
     const members = byPlayer.get(player);
@@ -47,6 +51,18 @@ export function sizeMonsterLineup(lineup, gd = null, overrides = gd?.invasionBon
     const invasionBonds = { tiers, members: bonds, species, seat: unit.sourcePlayerId ?? null,
       gate: unit.gateIndex === 1 ? 'lower' : 'upper' };
     if (Object.keys(values).length) invasionBonds.values = values;
+    if (design) {
+      const trait = invasionTraitOf(gd, unit.chessId);
+      if (trait) {
+        const thresholds = trait.growth?.thresholds;
+        const growthPoints = thresholds && Number.isSafeInteger(unit.growthPoints)
+          ? Math.max(0, Math.min(thresholds.at(-1), unit.growthPoints)) : 0;
+        Object.assign(invasionBonds, {
+          version: design.version, revision: design.revision, sourceUid: unit.uid, star, growthPoints,
+          trait: { id: trait.id, name: trait.name, ...(thresholds ? { growth: { thresholds } } : {}) },
+        });
+      }
+    }
     const special = tiers.mon_minor_special;
     if (special) {
       const patch = overrides?.mon_minor_special;

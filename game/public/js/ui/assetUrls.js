@@ -6,7 +6,8 @@
 // listed files only) for the ones no mirror carries — 规程's critic_icon / reborn_icon, its eighteen
 // comment_icon_N_M titles and trophy_level6–8 (the owner's report of 2026-11-14, §37.201).
 
-import { localAsset } from '../data.js';
+import { getBond, localAsset } from '../data.js';
+import { invasionBondIcons } from './invasionBondIcons.js';
 
 const str = (v) => (typeof v === 'string' && v ? v : null);
 const obj = (v) => (v && typeof v === 'object' ? v : null);
@@ -131,8 +132,12 @@ export function subProfIconUrl(m, chess) {
 
 /** Bond glyph (white; tint in CSS). */
 export function bondIconUrl(m, bondId) {
-  const emblem = typeof bondId === 'string' && bondId.startsWith('mon_') ? localAsset('ui/invasion-bonds', bondId) : null;
-  return emblem || (bondId ? str(obj(obj(m)?.bonds)?.[bondId]) : null);
+  if (!bondId) return null;
+  if (Object.hasOwn(invasionBondIcons, bondId)) return invasionBondIcons[bondId];
+  const source = bondId.startsWith('mon_v2_') ? getBond(bondId)?.iconSource
+    || (bondId.startsWith('mon_v2_addon_') && bondId.replace('mon_v2_addon_', 'mon_sub_')) : null;
+  const emblem = bondId.startsWith('mon_') ? localAsset('ui/invasion-bonds', source || bondId) : null;
+  return emblem || str(obj(obj(m)?.bonds)?.[source || bondId]);
 }
 
 /** Band (strategy) icon. */

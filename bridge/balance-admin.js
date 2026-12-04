@@ -37,10 +37,10 @@ function validatedEdit(entry, previous, changes) {
   return next;
 }
 
-export function createBalanceAdmin(store = createBalanceStore()) {
+export function createBalanceAdmin(store = createBalanceStore(), { revised = false } = {}) {
   let catalog;
   function getCatalog() {
-    catalog ??= { ...unitBalanceCatalog(), allianceBonds: allianceBondBalanceCatalog(), invasionBonds: invasionBondBalanceCatalog(), ...economyBalanceCatalog() };
+    catalog ??= { ...unitBalanceCatalog(), allianceBonds: allianceBondBalanceCatalog(), invasionBonds: invasionBondBalanceCatalog({ revised }), ...economyBalanceCatalog() };
     return catalog;
   }
   function save({ revision, section, id, changes } = {}) {
@@ -55,5 +55,13 @@ export function createBalanceAdmin(store = createBalanceStore()) {
     else delete records[id];
     return store.save({ ...current.overrides, [section]: records }, revision);
   }
-  return { read: () => ({ catalog: getCatalog(), ...store.read() }), readOverrides: () => store.read(), save };
+  function read() {
+    const snapshot = store.read();
+    const catalog = getCatalog();
+    const available = new Set(catalog.invasionBonds.map(b => b.id));
+    const archivedInvasionBonds = revised ? Object.keys(snapshot.overrides.invasionBonds ?? {})
+      .filter(id => !available.has(id)) : [];
+    return { catalog, ...snapshot, ...(archivedInvasionBonds.length && { archivedInvasionBonds }) };
+  }
+  return { revised, read, readOverrides: () => store.read(), save };
 }

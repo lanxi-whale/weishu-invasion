@@ -2,6 +2,11 @@
 
 Part of [DESIGN.md](../DESIGN.md) (the index; section numbers are global).
 
+Invasion tile areas use the same field renderer for live battles and the balance lab. Pollution plays the official
+`enemy_nhpbr_attack_range` prefab scaled to each affected tile. If native effects are unavailable, a ground decal still
+shows the tile. Photography areas light each affected tile and project a pink glow from the seams above its surface.
+The field snapshot supplies each area's footprint and lifetime in game seconds.
+
 **Changelog** (for runtimes reading the files; newest first)
 
 * **2026-10-16 — lingering areas: readings from the client's data and code, no format change (0.3.1, the maintainer's

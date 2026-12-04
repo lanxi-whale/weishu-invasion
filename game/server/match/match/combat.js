@@ -13,7 +13,7 @@ import { readLive } from '../../../../bridge/live.js';
 import { invasionRoundScaling } from '../../../../bridge/round-scaling.js';
 import { balanceForMatch, lockBattleBalance, unitBalanceForMatch } from '../../../../bridge/balance-units.js';
 import { preparationStats } from '../../sim/spawnStats.js';
-import { duelSource, invasionBountyWinners, waitForDuel, writeDuel } from '../../../../bridge/duel.js';
+import { duelSource, growthFromBattle, invasionBountyWinners, invasionWaveDigest, waitForDuel, writeDuel } from '../../../../bridge/duel.js';
 import { receiveDuelFormations } from '../../../../bridge/duelFormations.js';
 import { SoloOpponent } from '../../../../bridge/soloOpponent.js';
 import { PHASE, GEO } from '../../../shared/constants.js';
@@ -25,6 +25,7 @@ import { DELAYS } from './common.js';
 import { previewPlayer } from '../preview.js';
 import { morphBattleOpt } from '../../../shared/plugins/rules.js';
 import { reconcileCommandChests } from '../bandCommands.js';
+import { creditInvasionGrowth, invasionGrowthPoints, invasionTraitOf, lockInvasionGrowthWave } from '../invasionGrowth.js';
 
 export class MatchCombat {
   /** Construct a battle; a constructor failure yields a finished stand-in (clean result) and is logged. */
@@ -99,6 +100,8 @@ export class MatchCombat {
   _monsterLineup(seat = null) {
     const lineup = [];
     const enemyForms = unitBalanceForMatch(this)?.enemyForms;
+    const disabledPoolBonds = this.gd.raw?.invasionDesign
+      ? [...(this.disabledBonds ?? []), ...(this.staticInactiveBonds ?? [])].filter(id => this.gd.isInvasionPoolBond(id)) : undefined;
     for (const ps of this.alivePlayers()) {
       if (seat !== null && ps.seat !== seat) continue;
       if (!ps.board) continue;
@@ -108,10 +111,12 @@ export class MatchCombat {
         if (!piece || piece.kind !== 'chess' || typeof piece.id !== 'string') continue;
         const [r, c] = String(key).split(',').map(Number);
         if (!Number.isInteger(r) || !Number.isInteger(c)) continue;
+        const trait = invasionTraitOf(ps.gd ?? this.gd, piece.id);
         lineup.push({ r, c, chessId: piece.id, uid: piece.uid, sourcePlayerId: ps.playerId,
           stats: boostInvasionStats(ps, { ...(stats.get(piece.uid) ?? preparationStats(this.gd.chess(piece.id)?.stats)),
             ...enemyForms?.[piece.id] }),
-          extraMembers: piece.invasionExtraMembers, strategy });
+          ...(trait?.growth ? { growthPoints: invasionGrowthPoints(piece, trait) } : {}),
+          extraMembers: piece.invasionExtraMembers, strategy, disabledPoolBonds });
       }
     }
     return lineup;
@@ -156,8 +161,10 @@ export class MatchCombat {
   _monsterWavePayload(lineup) {
     const entries = applyInvasionOrders(this, this._baseMonsterSpawns(lineup));
     const spawns = allianceSpawnSchedule(entries, this.gd.combatTimeScale);
+    const invasionVersion = this.gd.raw?.invasionDesign?.version ?? spawns.find(s => s.invasionBonds?.version)?.invasionBonds.version;
     return {
       sourceId: `${this._liveSession ||= randomUUID()}:${this.round}`, round: this.round, at: Date.now(), timeLimit: this.wave ? this.wave.timeLimit : 90,
+      ...(invasionVersion ? { invasionVersion, invasionDigest: invasionWaveDigest(spawns) } : {}),
       routes: this.wave ? this.wave.routes : [], spawns,
     };
   }
@@ -171,6 +178,7 @@ export class MatchCombat {
     if (!(this.gd.config && this.gd.config.monsterOnly === true)) return;
     if (this.isSolo) return;
     if (this.phase !== PHASE.PREP && this.phase !== PHASE.COMBAT) return;
+    if (this.phase === PHASE.COMBAT && this._invasionGrowthWave?.round === this.round) return;
     const now = Date.now();
     if (!force && this._pubLineupAt && now - this._pubLineupAt < 500) return;
     const lineup = this._monsterLineup();
@@ -191,7 +199,10 @@ export class MatchCombat {
     const LOG = new URL('../../../monster-wave.log', import.meta.url);
     try {
       const lineup = this._monsterLineup();
-      const payload = publishWave(this._monsterWavePayload(lineup));
+      const payload = this._monsterWavePayload(lineup);
+      lockInvasionGrowthWave(this, payload.spawns);
+      this._liveInvasionDigest = payload.invasionDigest ?? null;
+      publishWave(payload);
       if (this.wave) this.wave = waveFromLineup(this.wave, lineup, this.gd, this.round,
         this._invasionRoundScaling().curve[this.round] ?? {}, balanceForMatch(this).overrides.invasionBonds);
       fs.appendFileSync(LOG, `[W] R${this.round} 提交 ${payload.spawns.reduce((sum, spawn) => sum + spawn.count, 0)} 只：` +
@@ -233,7 +244,9 @@ export class MatchCombat {
   // Wait for the opponent's authoritative field; never simulate an empty replay.
   _startSoloOpponent() {
     this._soloOpponent ||= new SoloOpponent(this, 'ops');
-    const battle = this._soloOpponent.operatorBattle(this.round, this._monsterWavePayload(this._monsterLineup()));
+    const payload = this._monsterWavePayload(this._monsterLineup());
+    lockInvasionGrowthWave(this, payload.spawns);
+    const battle = this._soloOpponent.operatorBattle(this.round, payload);
     const defender = this._soloOpponent.match?.order[0];
     if (defender) this._duelPool = { ops: defender.lp };
     // Keep the real operator battlefield metadata: its geometry, devices and
@@ -249,6 +262,7 @@ export class MatchCombat {
       const field = this.fields[0];
       field.live = false;
       const result = runner.resultOf(field);
+      creditInvasionGrowth(this, growthFromBattle(field, result));
       if (defender) {
         const { opsLp, successfulInvasion } = this._soloOpponent.settleDefense(result);
         this._duelPool = { ops: opsLp };
@@ -286,6 +300,9 @@ export class MatchCombat {
         stream ||= p.stream;
         lastAt = Date.now();
         if (p.end) {
+          if (this._liveInvasionDigest && p.invasionDigest === this._liveInvasionDigest) {
+            creditInvasionGrowth(this, p.invasionGrowthCredits);
+          }
           this._creditInvasionBounties(p.invasionBountyWinners);
           this.settle(null, null);
           return;
@@ -315,8 +332,12 @@ export class MatchCombat {
     const duel = this.opts.duel;
     const round = this.round;
     const { monster: attackerSeats } = duel.seats;
-    const spawns = Object.fromEntries(attackerSeats.map(seat => [seat, this._monsterWavePayload(this._monsterLineup(seat)).spawns]));
-    writeDuel(duel, `round-${round}-lineups`, { spawns });
+    const waves = attackerSeats.map(seat => [seat, this._monsterWavePayload(this._monsterLineup(seat))]);
+    const spawns = Object.fromEntries(waves.map(([seat, payload]) => [seat, payload.spawns]));
+    const rules = Object.fromEntries(waves.filter(([, payload]) => payload.invasionVersion)
+      .map(([seat, { invasionVersion, invasionDigest }]) => [seat, { invasionVersion, invasionDigest }]));
+    lockInvasionGrowthWave(this, Object.values(spawns).flat());
+    writeDuel(duel, `round-${round}-lineups`, { spawns, ...(Object.keys(rules).length ? { rules } : {}) });
     waitForDuel(this, `round-${round}-start`, ({ pool }) => {
       receiveDuelFormations(this, 'monster');
       this._duelPool = pool;
@@ -361,9 +382,18 @@ export class MatchCombat {
       };
       pollStreams();
       waitForDuel(this, `round-${round}-result`, result => {
+        if (Object.keys(rules).length && !Object.entries(rules).every(([seat, rule]) =>
+          Array.isArray(result.invasionRounds) && result.invasionRounds.some(lane => lane?.sourceId === duelSource(duel, round, seat)
+            && lane.version === rule.invasionVersion && lane.digest === rule.invasionDigest))) {
+          this.reportError?.('invasion round', new Error('Defender result does not match the locked invasion waves'));
+          writeDuel(duel, 'cancel', { reason: 'invasion-wave-mismatch' });
+          this.finish({ victory: false, reason: 'duel-aborted' });
+          return;
+        }
         receiveStreams();
         this._duelResult = result;
         this._duelPool = result.pool;
+        creditInvasionGrowth(this, result.invasionGrowthCredits);
         this.settle(null, null);
       });
     }, { throughPrep: true });

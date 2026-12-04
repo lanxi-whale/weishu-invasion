@@ -61,10 +61,21 @@ const taunt = (n) => ({ spawn(b, e) { if (n) b.addBuff(e, { key: 'ab:taunt', mod
 const maxTargets = (n) => ({ spawn(b, e) { if (n > 1) e.profile.maxTargets = n; } });
 
 /** Element damage on every attack hit: ATK × ratio. */
-const ep = (el, ratio, sil = false) => ({ sil, dealt(c, b, e) { if (ratio > 0) elem(b, e, c.target, el, e.s.atk * ratio); } });
+const ep = (el, ratio, sil = false) => ({ sil, dealt(c, b, e) {
+  if (ratio > 0) elem(b, e, c.target, el, e.s.atk * ratio, { attackId: c.dmg.attackId });
+} });
 
 /** Status on every attack hit. */
-const onHitStatus = (key, dur, value) => ({ dealt(c, b, e) { if (dur > 0) b.applyStatus(c.target, key, { duration: dur, source: e, value }); } });
+const onHitStatus = (key, dur, value) => ({
+  dealt(c, b, e) {
+    if (!(dur > 0)) return;
+    const revised = e.invasionBonds?.version === 'invasion-v2';
+    const wasActive = revised && !!c.target.findBuff(key);
+    if (b.applyStatus(c.target, key, { duration: dur, source: e, value }) && revised && !wasActive) {
+      b.emit('invasionNative', { enemy: e, key: 'onHitStatus', status: key, target: c.target, dmg: c.dmg });
+    }
+  },
+});
 
 /**
  * A normal attack that splashes around its target (PRTS: "对主目标造成…普通伤害，对溅射目标造成…溅射伤害"): 碎骨's grenade,
@@ -79,21 +90,31 @@ const onHitStatus = (key, dur, value) => ({ dealt(c, b, e) { if (dur > 0) b.appl
  * them 法术普通伤害 — a normal attack's damage); a 溅射伤害 splash cannot. `onEach(b, e, u)` runs on every unit hit (the target
  * after its damage).
  */
-function splashAttack({ scale = 1, meleeScale = 1, unblocked = true, tiles = 0, radius = 0, noAir = false, dodge = false, fxKind = 'splash', onEach = null } = {}) {
+function splashAttack({ scale = 1, meleeScale = 1, unblocked = true, tiles = 0, radius = 0, noAir = false, dodge = false, fxKind = 'splash', onEach = null, report = null } = {}) {
   return {
     before(c, b, e, a) { a.splash = !unblocked || !e.blockedBy; e.profile.atkScale = a.splash ? scale : meleeScale; },
     hitOut(c, b, e, a) {
       const t = c.target;
       if (!a.splash || !c.dmg.isAttack || !t) return;
+      const nativeTargets = report && b._invasionDesign?.native(e) && !c.dmg.tags?.includes('invasionDesignExtra') ? [] : null;
+      if (nativeTargets) a.nativeTargets = nativeTargets;
       b.fx('explode', { x: t.x, y: t.y, r: tiles > 0 ? tiles + 0.5 : radius, kind: fxKind, ...(tiles > 0 ? { tiles: 'box' } : {}) });
       const area = tiles > 0 ? areaAlliesInTiles(b, e, t.tileR, t.tileC, 'box', tiles) : areaAllies(b, e, t.x, t.y, radius);
       for (const u of area) {
         if (u === t || (noAir && u.isFlying)) continue;
-        hurt(b, e, u, e.s.atk * scale, c.dmg.type, { tags: ['splash'], canDodge: dodge });
+        const amount = hurt(b, e, u, e.s.atk * scale, c.dmg.type, { tags: ['splash'], canDodge: dodge });
+        if (amount > 0) nativeTargets?.push(u);
         if (onEach && u.alive) onEach(b, e, u);
       }
     },
-    dealt(c, b, e, a) { if (a.splash && onEach && c.target.alive) onEach(b, e, c.target); },
+    dealt(c, b, e, a) {
+      if (a.splash && onEach && c.target.alive) onEach(b, e, c.target);
+      if (a.nativeTargets && !c.dmg.tags?.includes('invasionDesignExtra')) {
+        if (c.amount > 0) a.nativeTargets.unshift(c.target);
+        b.emit('invasionNative', { enemy: e, kind: report, targets: a.nativeTargets });
+        a.nativeTargets = null;
+      }
+    },
   };
 }
 
@@ -153,7 +174,9 @@ const nthAttackPower = (n, scale, el = null, ratio = 0, s = null) => ({
   spawn(b, e, a) { a.n = 0; a.power = false; },
   before(c, b, e, a) { a.power = (a.n + 1) % n === 0; if (a.power && s) castSlot(b, e, s); },
   hitOut(c, b, e, a) { if (a.power && c.dmg.isAttack) c.dmg.amount *= scale; },
-  dealt(c, b, e, a) { if (a.power && el && ratio > 0) elem(b, e, c.target, el, e.s.atk * ratio); },
+  dealt(c, b, e, a) {
+    if (a.power && el && ratio > 0) elem(b, e, c.target, el, e.s.atk * ratio, { attackId: c.dmg.attackId });
+  },
   attack(c, b, e, a) { a.n++; },
 });
 
@@ -196,12 +219,15 @@ const deathBoom = ({ scale, type = 'phys', r = BOOM_RADIUS, status = null, sil =
   death(c, b, e, a) {
     if (c.reason !== 'killed' || (cond && !cond(e, a))) return;
     const atk = e.s.atk;
+    const targets = b._invasionDesign?.native(e) ? [] : null;
     b.fx('explode', { x: e.x, y: e.y, r, kind: 'deathBoom', id: e.id });
     for (const u of areaAllies(b, e, e.x, e.y, r)) {
       if (noAir && u.isFlying) continue;
-      if (scale > 0) hurt(b, e, u, atk * scale, type);
-      if (status && u.alive) b.applyStatus(u, status.key, { duration: status.dur, source: e, value: status.value });
+      const hit = scale > 0 && hurt(b, e, u, atk * scale, type, targets ? { tags: ['nativeDeathExplosion'] } : undefined);
+      const applied = status && u.alive && b.applyStatus(u, status.key, { duration: status.dur, source: e, value: status.value });
+      if (targets && (hit > 0 || applied)) targets.push(u);
     }
+    if (targets?.length) b.emit('invasionNative', { kind: 'deathExplosion', enemy: e, targets });
   },
 });
 
@@ -279,14 +305,27 @@ const selfFear = (ab) => ({
 function prisoner(ab, { freeAll = false } = {}) {
   const t = (k) => T(ab, k) ?? 0;
   const times = Math.max(1, Math.round(T(ab, 'confinement.times') ?? 4));
-  const liberate = (b, e, a) => {
-    if (a.free || !e.alive) return;
-    a.free = true;
+  const confine = (b, e) => b.addBuff(e, { key: 'ab:confined', persist: true, visible: true,
+    mods: { aspd: t('confinement.attack_speed'), defFlat: t('confinement.def') } });
+  const liberate = (b, e, a, duration = null) => {
+    if (a.free || !e.alive || duration && a.temporaryFreedom) return;
+    const alreadyFree = a.temporaryFreedom;
+    a.free = duration == null;
+    a.temporaryFreedom = !a.free;
     b.removeBuff(e, 'ab:confined');
-    b.addBuff(e, { key: 'ab:liberty', persist: true, visible: true, mods: {
+    const onExpire = () => {
+      if (a.free || !e.alive) return;
+      a.temporaryFreedom = false;
+      confine(b, e);
+      setForm(b, e, a.n === a.attacks - 1 ? 'warning' : 'base');
+    };
+    b.addBuff(e, { key: 'ab:liberty', ...(duration ? { duration, onExpire } : { persist: true }), visible: true, mods: {
       atkPct: t('liberty.atk'), defIgnorePct: t('liberty.def_penetrate'), resFlat: t('liberty.magic_resistance'), hpRegen: t('liberty.hp_recovery_per_sec') } });
-    setForm(b, e, 'liberty', 'liberate');
-    if (b.hasHook('prisonerLiberated')) b.emit('prisonerLiberated', { enemy: e });
+    if (!alreadyFree) {
+      setForm(b, e, 'liberty', 'liberate');
+      if (b.hasHook('prisonerLiberated')) b.emit('prisonerLiberated', { enemy: e });
+    }
+    if (duration) return;
     if (freeAll && !stOf(b).freedAll) {
       // "第一次解放时同时解放全场敌人"
       stOf(b).freedAll = true;
@@ -299,12 +338,15 @@ function prisoner(ab, { freeAll = false } = {}) {
       a.n = 0; a.free = false;
       a.attacks = b.hasHook('prisonerConfinement')
         ? b.emit('prisonerConfinement', { enemy: e, attacks: times }).attacks : times;
-      b.addBuff(e, { key: 'ab:confined', persist: true, visible: true, mods: { aspd: t('confinement.attack_speed'), defFlat: t('confinement.def') } });
+      confine(b, e);
+      if (e.invasionBonds?.version === 'invasion-v2') {
+        e.profile.prisonerLiberation = duration => liberate(b, e, a, duration);
+      }
     },
     before(c, b, e, a) {
       if (a.free) return;
       if (++a.n >= a.attacks) liberate(b, e, a);
-      else if (a.n === a.attacks - 1) setForm(b, e, 'warning');
+      else if (a.n === a.attacks - 1 && !a.temporaryFreedom) setForm(b, e, 'warning');
     },
   };
 }
@@ -582,7 +624,8 @@ function bleed(ab) {
       b.addBuff(c.target, {
         key: 'ab:bleed', duration: dur, refresh: 'replace', interval: 1, visible: true,
         onTick: ({ battle, unit }) => battle.dealDamage({ source: e, target: unit, amount: dmg, type: 'arts',
-          canDodge: false, ignoreSelect: true, tags: ['enemyAbility', 'bleed'], mul: invasionDotMultiplier(e) }),
+          canDodge: false, ignoreSelect: true, tags: ['enemyAbility', 'bleed'],
+          mul: invasionDotMultiplier(e), periodicOwner: e.invasionBonds?.version === 'invasion-v2' ? e : undefined }),
       });
     },
   };
@@ -602,7 +645,8 @@ function pollution(b, src, x, y, r, life, low, high) {
       const v = u.ground ? low : high;
       if (!(v > 0) || b.time - (u.mem.pollutedAt ?? -Infinity) < POLLUTION_INTERVAL - 1e-6) continue;
       u.mem.pollutedAt = b.time;
-      hurt(b, src, u, v, 'true', { tags: ['pollution'], ignoreSelect: true, mul: invasionDotMultiplier(src) });
+      hurt(b, src, u, v, 'true', { tags: ['pollution'], ignoreSelect: true, mul: invasionDotMultiplier(src),
+        periodicOwner: src?.invasionBonds?.version === 'invasion-v2' ? src : undefined });
     }
   } });
 }
@@ -618,7 +662,8 @@ function pollution(b, src, x, y, r, life, low, high) {
 function dmgZone(b, src, x, y, r, life, iv, amount, type = 'arts', kind = 'zone', el = null, elAmount = 0, { noAir = false, dotOwner = src } = {}) {
   zone(b, { x, y, r, life, iv, kind, pick: (zx, zy, zr) => areaAllies(b, src, zx, zy, zr).filter((u) => !(noAir && u.isFlying)), tick(units) {
     for (const u of units) {
-      hurt(b, src, u, amount, type, { tags: [kind], mul: invasionDotMultiplier(dotOwner) });
+      hurt(b, src, u, amount, type, { tags: [kind], mul: invasionDotMultiplier(dotOwner),
+        periodicOwner: dotOwner?.invasionBonds?.version === 'invasion-v2' ? dotOwner : undefined });
       if (el && elAmount > 0) elem(b, src, u, el, elAmount, { tags: [kind] });
     }
   } });

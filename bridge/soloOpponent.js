@@ -7,6 +7,8 @@ import { VirtualScheduler } from '../game_ops/server/match/scheduler.js';
 import { applyOpsWave } from '../game_ops/server/match/waves.js';
 import { invadingLeak } from '../game_ops/server/sim/battle/deploy.js';
 import { MatchCombat as MonsterCombat } from '../game/server/match/match/combat.js';
+import { creditInvasionGrowth, lockInvasionGrowthWave } from '../game/server/match/invasionGrowth.js';
+import { compileInvasionData, compileInvasionDefenseData } from './invasion-design.js';
 import { matchTypes } from './matchTypes.js';
 
 export class SoloOpponent {
@@ -17,10 +19,14 @@ export class SoloOpponent {
     if (!Type) throw new Error(`Solo AI engine not loaded: ${camp}`);
     this.prep = camp === 'ops' ? opsPrep : monsterPrep;
     this.scheduler = new VirtualScheduler();
+    const version = owner.version || undefined;
+    let data = (camp === 'ops' ? opsData : monsterData)(version);
+    if (process.env.SP_INVASION_RULES === 'invasion-v2') {
+      data = camp === 'monster' ? compileInvasionData(data) : compileInvasionDefenseData(data);
+    }
     this.match = new Type({
       mode: 'solo', modeId: owner.modeId, difficulty: owner.difficulty,
-      version: owner.version || undefined,
-      seed: (owner.seed ^ 0x41a1) >>> 0, data: (camp === 'ops' ? opsData : monsterData)(owner.version || undefined),
+      version, seed: (owner.seed ^ 0x41a1) >>> 0, data,
       seats: [{ seat: 0, playerId: 'solo_opponent', name: 'AI', isBot: true, connected: true }],
       scheduler: this.scheduler, clientCombat: false, botRehearsal: 0,
       send: () => true, broadcast() {}, onEnd() {},
@@ -69,10 +75,17 @@ export class SoloOpponent {
     return m;
   }
 
-  monsterWave(round, base) {
+  monsterWave(round, base, { lock = false } = {}) {
     const m = this.prepare(round);
-    return { ...applyOpsWave(base, m._monsterWavePayload(m._monsterLineup()), m.gd), sourceId: null };
+    const payload = m._monsterWavePayload(m._monsterLineup());
+    if (lock) {
+      m.phase = 'COMBAT';
+      lockInvasionGrowthWave(m, payload.spawns);
+    }
+    return { ...applyOpsWave(base, payload, m.gd), sourceId: null };
   }
+
+  settleInvasion(credits) { creditInvasionGrowth(this.match, credits); }
 
   operatorBattle(round, payload) {
     const m = this.prepare(round);

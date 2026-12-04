@@ -153,6 +153,7 @@ export function buildResult(m, outcome) {
     // with that version even when it never saw the room (the lobby's replay after a kick / grace timeout); absent for
     // the default, so its result stays byte-identical
     ...(m.version ? { version: m.version } : {}),
+    ...(m.gd.raw?.invasionDesign && { invasionVersion: m.gd.raw.invasionDesign.version }),
     bossId: m.bossId,
     hiddenBossId: m.hiddenBossId,
     seed: m.seed,

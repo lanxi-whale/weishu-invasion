@@ -31,6 +31,8 @@ export function regulationBriefingLayout(config) {
 export function RegulationBriefing({ pub, gd, room, solo, info, players, me, readyN, myId, exit, setExit, busy, bondId, setBondId, ready, pickGroup, priv }) {
   const preview = matchStagePreviewProps(pub, gd, me?.seat ?? null);
   const hold = !me || !!me.ready || !!pub.rerollVote;
+  const minorTitle = info.monsterOnly ? t('小羁绊') : t('小盟约');
+  const addonTitle = info.monsterOnly ? t('附加羁绊') : t('附加盟约');
 
   return html`<div class="screen brief brief--reg" data-layout="regulation">
     <div class="brief__bg" aria-hidden="true"></div>
@@ -44,13 +46,13 @@ export function RegulationBriefing({ pub, gd, room, solo, info, players, me, rea
         </section>
         ${Array.isArray(info.minor) && info.minor.length
           ? html`<section class="brief-sec brief-sec--addon" style="--i:2">
-              <${MatchBondRow} title=${t('小盟约')} micro="MINOR BONDS" bonds=${info.minor} model=${info} onBond=${setBondId}
-                head=${html`<${RegulationHead} title=${t('小盟约')} monsterOnly=${info.monsterOnly} />`} />
+              <${MatchBondRow} title=${minorTitle} micro="MINOR BONDS" bonds=${info.minor} model=${info} onBond=${setBondId}
+                head=${html`<${RegulationHead} title=${minorTitle} monsterOnly=${info.monsterOnly} revisedInvasion=${info.revisedInvasion} />`} />
             </section>`
           : null}
         <section class="brief-sec brief-sec--addon" style="--i:3">
-          <${MatchBondRow} title=${t('附加盟约')} micro="ADD-ON BONDS" bonds=${info.addon} model=${info} onBond=${setBondId}
-            head=${html`<${RegulationHead} title=${t('附加盟约')} monsterOnly=${info.monsterOnly} />`} />
+          <${MatchBondRow} title=${addonTitle} micro="ADD-ON BONDS" bonds=${info.addon} model=${info} onBond=${setBondId}
+            head=${html`<${RegulationHead} title=${addonTitle} monsterOnly=${info.monsterOnly} revisedInvasion=${info.revisedInvasion} />`} />
         </section>
         <section class="brief-sec brief-sec--banned" style="--i:4">
           <${BannedByBond} model=${info} onBond=${setBondId} />

@@ -53,7 +53,8 @@
 
 import { fxForm } from '../../../shared/protocol.js';
 import { MOTE_MAX } from './motes.js';
-import { ANIM, UF } from '../../../shared/constants.js';
+import { positiveValues } from './healthBar.js';
+import { ANIM, GEO, UF } from '../../../shared/constants.js';
 
 export const TUPLE = Object.freeze({ ID: 0, X: 1, Y: 2, HP: 3, MAXHP: 4, SP: 5, SPMAX: 6, FLAGS: 7, ANIM: 8, EL: 9, EL_FILL: 10, EL_UNTIL: 11, EL_DUR: 12 });
 /** The unit was (re)deployed between tuples `a` and the newer `b`: `b` plays the deploy animation, `a` did not (sim snapshot animOf). */
@@ -64,6 +65,20 @@ const ELEMENT_KEYS = new Set(['neural', 'erosion', 'burn', 'apoptosis', 'necrosi
 const MAX_EVENTS = 6000;
 const finite = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const NO_TILE_FX = Object.freeze([]);
+
+function normalizeTileFx(rows, time) {
+  if (!Array.isArray(rows)) return NO_TILE_FX;
+  return rows.filter(row => {
+    if (!Array.isArray(row) || row.length !== 7) return false;
+    const [id, kind, x, y, radius, start, until] = row;
+    return Number.isSafeInteger(id) && id > 0 && typeof kind === 'string'
+      && Number.isInteger(x) && x >= 0 && x < GEO.COLS && Number.isInteger(y) && y >= 0 && y < GEO.ROWS
+      && Number.isInteger(radius) && radius >= 0 && radius <= GEO.COLS
+      && Number.isFinite(start) && start >= 0 && start <= time
+      && Number.isFinite(until) && until > time;
+  });
+}
 
 /**
  * Game time unit `id` starts moving between snapshot `a` and the newer `b` (interpolation and extrapolation share it):
@@ -178,7 +193,10 @@ export function normalizeSnapshot(snap) {
       (face || (face = new Map())).set(e[0], e[1]);
     }
   }
-  return { t, units, down, ammo, wolves, coins, energy, charges, layers, neg, motes, stand, standCut, face, raw: snap };
+  const shield = snap.shield && positiveValues(snap.shield);
+  const weaknessStacks = snap.weaknessStacks && positiveValues(snap.weaknessStacks, Number.isSafeInteger);
+  const tileFx = normalizeTileFx(snap.tileFx, t);
+  return { t, units, down, ammo, wolves, coins, energy, charges, layers, neg, motes, stand, standCut, face, shield, weaknessStacks, tileFx, raw: snap };
 }
 
 /**
@@ -389,6 +407,13 @@ export class SnapshotBuffer {
     return s[ia < 0 ? 0 : ia].down || null;
   }
 
+  /** Active tile effects of the same historical frame as the rendered units. */
+  tileFxAt(time = this.renderT) {
+    if (!Number.isFinite(time)) return NO_TILE_FX;
+    const rows = this.snaps[this._indexAt(time)]?.tileFx ?? NO_TILE_FX;
+    return rows.some(row => row[6] <= time) ? rows.filter(row => row[6] > time) : rows;
+  }
+
   /**
    * Interpolated state at `time` (default renderT). Fills and returns `out` (a Map id → sample object reused
    * across calls: `{ id, x, y, hp, maxHp, sp, spMax, flags, anim, vx, vy, seen, el, elFill, elUntil, elDur, ammo, wolves,
@@ -462,6 +487,8 @@ export class SnapshotBuffer {
       o.energy = A.energy?.get(id) ?? null;
       o.charges = A.charges?.get(id) ?? null;
       o.layers = A.layers?.get(id) ?? 0;
+      o.shield = A.shield?.get(id) ?? 0;
+      o.weaknessStacks = A.weaknessStacks?.get(id) ?? 0;
       o.neg = A.neg ? A.neg.get(id) || 0 : 0;
       o.motes = A.motes ? A.motes.get(id) || null : null;
       o.face = A.face ? A.face.get(id) ?? null : null;

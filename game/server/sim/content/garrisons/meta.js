@@ -357,9 +357,11 @@ const baseOf = (ctx, id) => (typeof ctx.gd?.baseIdOf === 'function' ? ctx.gd.bas
 H.SERVER_MOST_BOND = {
   run(ctx) {
     if (!rowCondition(ctx, selfView(ctx))) return;
+    // Ethan counts the operators still on the field after he is sold. Activation counters can also count hand cards or elite pieces.
+    const deployed = ctx.source.garrison?.eventType === 'SERVER_CHESS_SOLD' ? ctx.deployedBondCounts() : null;
     let best = [], bc = 0;
     for (const id of bondOrder(ctx)) {
-      const c = ctx.bondCount(id);
+      const c = deployed ? (deployed[id] ?? 0) : ctx.bondCount(id);
       if (c > bc) { bc = c; best = [id]; } else if (c === bc && c > 0) best.push(id);
     }
     const order = best.length > 1 ? ctx.rng.shuffle(best.slice()) : best;

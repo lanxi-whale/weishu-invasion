@@ -2936,6 +2936,15 @@ function buildChoices(ctx, effects, items, chess) {
   const poolChars = (pool, chars) => PROFILE.pools?.[pool] ?? chars;
   const poolWeighted = (pool, pairs) => (IS_DEFAULT ? pairs : pairs.filter(([id]) => id !== null || (warn(`pool ${pool}: an entry this version does not have is dropped [ASSUMED]`), false)));
 
+  // 下半 洛洛: 路标月报#2 BV1eLXXBqEgF, card-pool rule 6. Later seasons can reuse this pool ID for another trait.
+  const equipPools = {
+    pool_equip_rockr: [
+      ['eff_acarm041', 10], ['eff_acarm045', 2], ['eff_acarm043', 2], ['eff_acarm044', 2], ['eff_acarm042', 2],
+      ['eff_acarm052', 1], ['eff_acarm061', 4], ['eff_acarm053', 4],
+    ],
+    ...PROFILE.equipPools,
+  };
+
   // Per-mode schedule of families (research 01 A4).
   const schedule = {};
   const supplyWindow = { 3: [1, 4], 6: [2, 5], 9: [3, 6], 11: [4, 6] };
@@ -3081,9 +3090,11 @@ function buildChoices(ctx, effects, items, chess) {
       // weights are server-side (PRTS 11-25 note: "装备【灼燃维式重锤】的出现概率调整") — uniform [ASSUMED]
       pool_equip_vict: { kind: 'equip', items: poolItems('pool_equip_vict', ['eff_acarm042', 'eff_acarm043', 'eff_acarm044', 'eff_acarm045'].map(itemByEffect)), assumed: true }, // 灼燃 / 坚固 / 加速 / 战栗维式重锤
       pool_equip_pepe: { kind: 'equip', weighted: poolWeighted('pool_equip_pepe', [['eff_acarm066', 45], ['eff_acarm050', 45], ['eff_acarm103', 10]].map(([e, w]) => [itemByEffect(e), w])), goldenWeights: [40, 40, 20], assumed: true }, // 盟约之币, 萨尔贡浓茶, 黄沙罗盘
-      // 路标月报#2 BV1eLXXBqEgF, card-pool rule 6: measured subset weights. The four special hammers are still
-      // exclusive to this and Victoria's pools, but are not the whole of Rockrock's pool.
-      pool_equip_rockr: { kind: 'equip', weighted: poolWeighted('pool_equip_rockr', [['eff_acarm041', 10], ['eff_acarm045', 2], ['eff_acarm043', 2], ['eff_acarm044', 2], ['eff_acarm042', 2], ['eff_acarm052', 1], ['eff_acarm061', 4], ['eff_acarm053', 4]].map(([e, w]) => [itemByEffect(e), w])), assumed: true }, // 维式重锤, 战栗 / 坚固 / 加速 / 灼燃维式重锤, 有限加速器, 护盾无人机, 激光发射器
+      ...Object.fromEntries(Object.entries(equipPools).map(([id, entries]) => [id, {
+        kind: 'equip',
+        weighted: poolWeighted(id, entries.map(([effect, weight]) => [itemByEffect(effect), weight])),
+        assumed: true,
+      }])),
       pool_chess_glady: { kind: 'chess', items: poolItems('pool_chess_glady', poolChars('pool_chess_glady', ['char_263_skadi', 'char_143_ghost', 'char_4137_udflow']).map(chessByChar)), assumed: true }, // 斯卡蒂, 幽灵鲨, 深巡 (歌蕾蒂娅's garrison_39)
       pool_char_pinus: { kind: 'chess', weighted: poolWeighted('pool_char_pinus', [['char_496_wildmn', 10], ['char_431_ashlok', 10], ['char_430_fartth', 3]].map(([c, w]) => [chessByChar(c), w])), assumed: true }, // 野鬃, 灰毫, 远牙
       pool_char_later: { kind: 'chess', bond: 'lateranoShip', minTier: 4, golden: true, rule: 'shopEligible', assumed: true },

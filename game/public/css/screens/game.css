@@ -1252,6 +1252,12 @@
 .ff-unit__bars { position: absolute; left: 8%; right: 8%; bottom: -12%; display: flex; flex-direction: column; gap: 1px; }
 .ff-unit__bars i { display: block; height: 4px; background: #3fdc6a; box-shadow: 0 0 0 1px #000; }
 .ff-unit.is-enemy .ff-unit__bars i.hp { background: #ff4a3a; }
+.ff-unit__bars .ff-health { display: flex; height: 4px; background: #181b1c; box-shadow: 0 0 0 1px #111; }
+.ff-unit__bars .ff-health i { box-shadow: none; }
+.ff-unit__bars .ff-health i.shield { background: white; }
+.ff-health[data-hit-shield] { border-top: 2px solid #dfe8ff; }
+.ff-weakness { position: absolute; top: 0; left: 50%; transform: translate(-50%, -100%);
+  color: #ff5461; background: #211217e8; border-radius: 3px; padding: 0 3px; font: bold 14px/1.2 Arial, sans-serif; }
 .ff-unit__bars i.sp { height: 3px; background: #ffd23a; }
 .ff-float { position: absolute; z-index: 5; transform: translate(-50%, 0); font-family: var(--font-num); font-weight: 700; font-size: .2rem; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 4px #000; animation: float-up 900ms var(--ease-out) forwards; }
 .ff-float--phys { color: #ffd7a8; }

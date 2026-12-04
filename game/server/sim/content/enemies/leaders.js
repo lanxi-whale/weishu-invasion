@@ -704,7 +704,10 @@ function kitTranslator(ab, e) {
   const change = (b, e2, form) => {
     if (P.form || !e2.alive) return;
     P.form = form;
-    b.addBuff(e2, { key: 'ab:change', duration: TRANSLATOR_CHANGE, persist: true, flags: { noMove: true }, onExpire: ({ battle }) => finish(battle, e2) });
+    b.addBuff(e2, { key: 'ab:change', duration: TRANSLATOR_CHANGE, persist: true, flags: { noMove: true }, onExpire: ({ battle }) => {
+      finish(battle, e2);
+      if (b._invasionDesign) b.emit('invasionNative', { enemy: e2, key: 'translatorComplete' });
+    } });
     setForm(b, e2, `translator_${form}`, 'phase', { dur: TRANSLATOR_CHANGE });
   };
   return [{
@@ -831,6 +834,7 @@ export const LEADER_KITS = Object.freeze({
     if (!(d > 0)) return;
     const r = Math.round(e.y + (dy / d) * 0.6), c = Math.round(e.x + (dx / d) * 0.6);
     if (b.grid.isLow(r, c) && b.grid.groundPassable(r, c)) return;   // stopped by nothing: no collision
+    if (b._invasionDesign) b.emit('invasionNative', { enemy: e, key: 'snowChildWall' });
     b.fx('explode', { x: e.x, y: e.y, r: 0.4, kind: 'wallHit', id: e.id });
     hurt(b, null, e, T(ab, 'hitWall.value') ?? 0, 'true', { tags: ['wallHit'] });
   })],

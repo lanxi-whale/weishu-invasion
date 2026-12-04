@@ -1,12 +1,17 @@
 import { installInvasionMainBonds } from './invasionBondsMain.js';
 import { installInvasionMinorBonds } from './invasionBondsMinor.js';
 import { installInvasionSubBonds } from './invasionBondsSub.js';
+import { installInvasionDesign, invasionMeta } from './invasionDesignRuntime.js';
 
 const inheritedBonds = new Set(['mon_main_yan', 'mon_main_seaborn', 'mon_main_decay', 'mon_sub_times', 'mon_sub_reborn']);
 
 export function invasionOffspringBonds(parent, kind) {
   const original = parent.invasionBonds;
   if (!original) return null;
+  if (invasionMeta(parent)) {
+    const { version, seat, species, gate, sourceUid, growthPoints } = original;
+    return { version, seat, species, gate, sourceUid, growthPoints, members: [], tiers: {}, offspring: true, offspringKind: kind };
+  }
   const members = (original.members ?? []).filter(id => inheritedBonds.has(id));
   const tiers = Object.fromEntries(Object.entries(original.tiers ?? {}).filter(([id]) => inheritedBonds.has(id)));
   const values = Object.fromEntries(Object.entries(original.values ?? {}).filter(([id]) => inheritedBonds.has(id)));
@@ -15,6 +20,10 @@ export function invasionOffspringBonds(parent, kind) {
 }
 
 export function installInvasionBonds(battle, enemy) {
+  if (invasionMeta(enemy)) {
+    installInvasionDesign(battle);
+    return;
+  }
   if (battle._invasionBondUses || !Object.keys(enemy.invasionBonds?.tiers ?? {}).length) return;
   const used = new Map(Object.entries(battle.flags.invasionBondUses ?? {}));
   battle._invasionBondUses = used;

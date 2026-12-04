@@ -49,7 +49,7 @@ function theaterCameraActor(ab, { longRange = false, doubleHit = false } = {}) {
   const extraRange = T(ab, 'inside.ability_range_forward_extend') ?? 0;
   return {
     spawn(b, e) {
-      if (longRange && e.invasionBonds?.tiers?.mon_minor_theater) {
+      if (longRange && (e.invasionBonds?.tiers?.mon_minor_theater || e.invasionBonds?.tiers?.mon_v2_theater)) {
         e.profile.rangeBonus = () => inInvasionCamera(b, e) ? extraRange : 0;
       }
     },
@@ -104,7 +104,9 @@ function kitNazg(ab, e) {
   return [{
     before(c, b, e2) {
       const l = targetsNear(b, e2, r);
-      if (onTerrain(b, e2, 'infection')) for (const u of b.allies()) if (!l.includes(u) && onTerrain(b, u, 'infection') && canTargetAlly(e2, u, true)) l.push(u);
+      if (onTerrain(b, e2, 'infection')) for (const u of b.allies()) {
+        if (!l.includes(u) && onTerrain(b, u, 'infection', e2) && canTargetAlly(e2, u, true)) l.push(u);
+      }
       if (l.length) c.targets = byPriority(e2, l);
     },
   }];
@@ -346,6 +348,9 @@ function kitPaladuris(ab) {
         e.route = { legs: [{ t: 'move', ...mark }, { t: 'wait', time: b.timeLimit }], legIdx: 0, pts: null, ptIdx: 0, version: -1 };
         b.addBuff(e, { key: 'ab:paladurisRun', persist: true, flags: { unblockable: true, disarm: true } });
         mark = null; struck = false;
+        if (e.invasionBonds?.version === 'invasion-v2' && b.hasHook('enemyChargeStarted')) {
+          b.emit('enemyChargeStarted', { enemy: e, kind: 'paladuris' });
+        }
         return;
       }
       if (b.time + 1e-9 < readyAt || e.blockedBy || e.s.flags.disarm || e.s.flags.noMove || !canCast(e, true, b)) return;
@@ -382,10 +387,14 @@ function kitFirstAoe(ab) {
     dealt(c, b, e, a) {
       if (a.done) return;
       a.done = true;
+      const targets = b._invasionDesign?.native(e) ? (c.amount > 0 ? [c.target] : []) : null;
       b.fx('explode', { x: c.target.x, y: c.target.y, r: 1, kind: 'aoeAttack' });
       for (const u of b.alliesInRadius(c.target.x, c.target.y, 1)) {
-        if (u !== c.target) hurt(b, e, u, e.s.atk * scale, 'phys', { ignoreSelect: true, tags: ['aoeAttack'] });
+        if (u === c.target) continue;
+        const amount = hurt(b, e, u, e.s.atk * scale, 'phys', { ignoreSelect: true, tags: ['aoeAttack'] });
+        if (amount > 0) targets?.push(u);
       }
+      if (targets?.length) b.emit('invasionNative', { kind: 'firstAoe', enemy: e, targets });
     },
   }];
 }
@@ -402,7 +411,17 @@ function kitDefDecay(ab) {
 
 function kitExposeOnHit(ab) {
   const dur = T(ab, 'Expose.weak[limit]') ?? 0, scale = T(ab, 'Expose.damage_scale') ?? 1;
-  return [{ sil: true, taken(c, b) { const s = c.source; if (s && s.side === 'ally' && s.alive && s.kind !== 'device') expose(b, s, dur, scale); } }];
+  return [{
+    sil: true,
+    taken(c, b, e) {
+      const target = c.source;
+      if (!target || target.side !== 'ally' || !target.alive || target.kind === 'device') return;
+      expose(b, target, dur, scale);
+      if (dur > 0 && c.dmg.isAttack && !c.dmg.cancel && !c.dmg.tags?.includes('invasionDesignExtra') && b._invasionDesign?.native(e)) {
+        b.emit('invasionNative', { enemy: e, kind: 'scoutExpose', target });
+      }
+    },
+  }];
 }
 
 /**
@@ -434,7 +453,7 @@ function catapultSplash(b, e, x, y, r, skip, empowered) {
 }
 
 /** One stone. `forcePrimary` hits the locked ally when they are still selectable, then splashes around the impact. */
-function catapultStone(b, e, aim, radius, forcePrimary, inPlay, bound, empowered) {
+function catapultStone(b, e, aim, radius, forcePrimary, inPlay, bound, empowered, shot, total) {
   let x = aim.x, y = aim.y;
   const t = aim.target;
   if (inPlay) {
@@ -442,6 +461,8 @@ function catapultStone(b, e, aim, radius, forcePrimary, inPlay, bound, empowered
     const span = bound > 0 ? bound : 0;
     x += (b.rng() * 2 - 1) * span;
     y += (b.rng() * 2 - 1) * span;
+    if (b._invasionDesign) b.emit('invasionNative', { enemy: e, key: 'catapultStone', shot, total,
+      target: areaAllies(b, e, x, y, radius)[0], pos: { x: Math.round(x), y: Math.round(y) } });
     catapultSplash(b, e, x, y, radius, null, empowered);
     return;
   }
@@ -452,6 +473,8 @@ function catapultStone(b, e, aim, radius, forcePrimary, inPlay, bound, empowered
       mul: invasionHighGroundMultiplier(b, t, empowered), tags: [CATAPULT_STONE] });
     skip = t;
   }
+  if (b._invasionDesign) b.emit('invasionNative', { enemy: e, key: 'catapultStone', shot, total,
+    target: skip ?? areaAllies(b, e, x, y, radius)[0], pos: { x: Math.round(x), y: Math.round(y) } });
   catapultSplash(b, e, x, y, radius, skip, empowered);
 }
 
@@ -463,7 +486,7 @@ function catapultVolley(ab, b, e, aim) {
   const bound = T(ab, 'Attack.attack@offset_bound') ?? 3;
   const empowered = usesInvasionHighGround(b, e, e.stats.attacks);
   for (let i = 0; i < n; i++) {
-    const fire = () => catapultStone(b, e, aim, radius, true, inPlay, bound, empowered);
+    const fire = () => catapultStone(b, e, aim, radius, true, inPlay, bound, empowered, i, n);
     if (i === 0 || !(interval > 0)) fire();
     else b.after(interval * i, fire);
   }
@@ -534,6 +557,7 @@ export const SPECIAL_KITS = Object.freeze({
       const lock = inRange(b, e).sort((p, q) => q.s.maxHp - p.s.maxHp)[0];
       if (!lock) return;
       const r0 = Math.round(lock.y), c0 = Math.round(lock.x);
+      const volley = b.time;
       const dur = CANNON_SHOTS * CANNON_EVERY;
       b.fx('telegraph', { x: c0, y: r0, r: 1.5, dur, kind: 'cannon' });
       b.addBuff(e, { key: 'ab:cannon', duration: dur, flags: { noDisplace: true } });
@@ -547,7 +571,11 @@ export const SPECIAL_KITS = Object.freeze({
         // one not (areaSelectable; it used to skip 迷彩 like a normal attack)
         const t = b.allies().filter((a) => areaSelectable(e, a) && Math.abs(Math.round(a.y) - r0) <= 1 && Math.abs(Math.round(a.x) - c0) <= 1)
           .sort((p, q) => q.hpRatio - p.hpRatio)[0];
-        if (t) { b.fx('explode', { x: t.x, y: t.y, r: 0.5, kind: 'cannon' }); hurt(b, e, t, e.s.atk * (ab.sk.Cannon.bb.atk_scale ?? 0), 'arts'); }
+        if (t) {
+          if (b._invasionDesign) b.emit('invasionNative', { enemy: e, key: 'stmgunShot', target: t, volley, shot: i });
+          b.fx('explode', { x: t.x, y: t.y, r: 0.5, kind: 'cannon' });
+          hurt(b, e, t, e.s.atk * (ab.sk.Cannon.bb.atk_scale ?? 0), 'arts', { tags: ['v2StmgunShell'] });
+        }
       }, { owner: e });
     }, { cond: (b, e) => inRange(b, e).length > 0, turn: attackSkillOf('enemy_1273_stmgun_2', 'Cannon') })];   // the attack's turn (DESIGN §35.52)
   },
@@ -584,6 +612,38 @@ export const SPECIAL_KITS = Object.freeze({
     },
   }],
   enemy_1501_demonk: () => [maxTargets(2)],                          // 萨卡兹百夫长 · attacks 2 targets
+  enemy_2135_shkrbt: ab => [{
+    taken({ source, amount }, b, e, state) {
+      if (!(amount > 0) || !source?.alive || source.kind !== 'op' || !e.alive || !(e.hp > 0)
+        || (state.until ?? 0) > b.time || !canCast(e, true, b)) return;
+      const row = source.tileR, col = source.tileC;
+      const tiles = [[row, col], [row, col - 1], [row - 1, col], [row + 1, col], [row, col + 1]]
+        .filter(([r, c]) => b.grid.inRect(r, c) && b.grid.groundPassable(r, c));
+      if (!tiles.length) return;
+      const [y, x] = tiles[0];
+      const fromX = e.x, fromY = e.y;
+      state.until = b.time + (ab.sk.Blink?.bb.cooldown ?? ab.sk.Blink?.cd ?? 30);
+      b._unblock(e);
+      e.x = x;
+      e.y = y;
+      if (e.route) e.route.pts = null;
+      b.fx('teleport', { x, y, fromX, fromY, id: e.id });
+      if (b._invasionDesign) b.emit('invasionNative', { enemy: e, key: 'shkrbtTeleport', target: source });
+    },
+  }],
+  enemy_10123_uareap: ab => [skill(ab.sk.SkyProjectile, (b, e) => {
+    const targets = targetsNear(b, e, e.base.rangeRadius || 1);
+    const target = targets[0];
+    if (!target) return;
+    const strikes = Math.min(3, targets.length);
+    for (const aim of targets.slice(0, strikes)) b.addProjectile({ from: e, target: aim, speed: 5, visual: 'enemy', source: e,
+      hitDead: true, onHit: ({ x, y }) => {
+        b.fx('explode', { x, y, r: 0.65, kind: 'cannon' });
+        for (const hit of areaAllies(b, e, x, y, 1)) {
+          hurt(b, e, hit, e.s.atk * (ab.sk.SkyProjectile.bb.atk_scale ?? 0.7), 'phys', { tags: ['v2UareapMissile'] });
+        }
+      } });
+  }, { cond: (b, e) => targetsNear(b, e, e.base.rangeRadius || 1).length > 0 })],
   enemy_10018_sgrobh: () => [maxTargets(2)],                         // “独轮车玩具” · attacks 2 targets
   enemy_2001_duckmi: (ab) => [unblockable(), runWhenHit(T(ab, 'run.attack@move_speed') ?? 0)],   // 鸭爵 · unblockable, no attack; runs +400 % once hurt
   enemy_2001_duckmi_2: (ab) => [unblockable(), runWhenHit(T(ab, 'run.attack@move_speed') ?? 0)], // 鸭爵 (鸭爵 strategy) · same, +300 %
@@ -658,13 +718,22 @@ export const SPECIAL_KITS = Object.freeze({
   enemy_10045_parrot: kitParrot,                                     // 吉兆飞鳞 · 近地悬浮 (grounded 8 s when stunned); sprints when first hit
   enemy_10087_hlchgr: (ab) => [{                                     // 圣堂剑士 · spends ammo (every 6 s, max 5) for permanent speed/ATK
     iv: T(ab, 'SkillTrigger.interval') ?? 6,
+    spawn(b, e, a) {
+      a.left = 5;
+      if (e.invasionBonds?.version !== 'invasion-v2') return;
+      e.profile.invasionMagazine = {
+        capacity: 5,
+        get left() { return a.left; },
+        refill() { a.left = Math.min(5, a.left + 1); },
+      };
+    },
     tick(b, e, a) {
-      a.n = (a.n ?? 0) + 1;
-      if (a.n > 5) return;
+      if (a.left <= 0) return;
+      a.left--;
       castSlot(b, e, ab.sk.ForeverEnhance);   // each enhancement is its ForeverEnhance (display only)
       const s = ab.sk.ForeverEnhance ? ab.sk.ForeverEnhance.bb : {};
       b.addBuff(e, { key: 'ab:enhance', refresh: 'stack', stacks: 1, maxStacks: 5, persist: true, mods: { moveFlat: (s.move_speed_add ?? 0) * e.base.moveSpeed, atkPct: s.atk_add ?? 0 } });
-      if (b.hasHook('enemyAmmoUsed')) b.emit('enemyAmmoUsed', { enemy: e, left: 5 - a.n });
+      if (b.hasHook('enemyAmmoUsed')) b.emit('enemyAmmoUsed', { enemy: e, left: a.left });
     },
   }],
   enemy_10094_crstf: (ab) => {                                       // 临时收音师 · neural on hit outside the camera area
@@ -681,14 +750,18 @@ export const SPECIAL_KITS = Object.freeze({
   enemy_10116_ymgtop: (ab) => {                                     // 水遁忍者 · spinning phase (SILENCE): phys AoE every s; 失衡 stops it
     const spin = {
       sil: true, cd: ab.sk.SwitchModeTrigger ? ab.sk.SwitchModeTrigger.cd : 60, icd: ab.sk.SwitchModeTrigger ? ab.sk.SwitchModeTrigger.icd : 10,
-      fire(b, e, a) { a.until = b.time + (T(ab, 'EndRotate.rotate_duration') ?? 0); b.fx('telegraph', { x: e.x, y: e.y, r: 1, kind: 'spin', id: e.id }); },
+      fire(b, e, a) {
+      a.until = b.time + (T(ab, 'EndRotate.rotate_duration') ?? 0);
+      b.fx('telegraph', { x: e.x, y: e.y, r: 1, kind: 'spin', id: e.id });
+      if (b._invasionDesign) b.emit('invasionNative', { enemy: e, key: 'ninjaStartsSpin' });
+    },
       iv: T(ab, 'RotateDamage.interval') ?? 1,
       // "每秒对半径1.0范围内的所有我方单位造成…（无视迷彩，不可对空），自身受阻止攻击类异常效果影响期间无法造成此伤害": an area
       // selection, skipped while 晕眩 / 冻结 / 浮空 (flag stun), 沉睡 or 缴械 hold it (PRTS 异常效果 §阻止攻击; until 0.1.3 it spun on);
       // 不可对空: never a flying ally (the 炎佑 dragon — until 0.2.1 it was hit)
       tick(b, e, a) {
         if (!(a.until > b.time) || e.s.flags.stun || e.s.flags.sleep || e.s.flags.disarm) return;
-        for (const u of areaAllies(b, e, e.x, e.y, T(ab, 'RotateDamage.attack@range_radius') ?? 1)) if (!u.isFlying) hurt(b, e, u, e.s.atk * (T(ab, 'RotateDamage.attack@atk_scale') ?? 1), 'phys');
+        for (const u of areaAllies(b, e, e.x, e.y, T(ab, 'RotateDamage.attack@range_radius') ?? 1)) if (!u.isFlying) hurt(b, e, u, e.s.atk * (T(ab, 'RotateDamage.attack@atk_scale') ?? 1), 'phys', { tags: ['v2NinjaSpin'] });
       },
     };
     // 漩涡形态 "不进行普通攻击" (PRTS 天赋): no blocked attack while it spins (until 0.1.3 its blocker took both)

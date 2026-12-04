@@ -20,6 +20,7 @@
 // explains itself on this board too (GitHub issue #184).
 
 import { resourceFloat } from '../render/resourceNumbers.js';
+import { healthBarParts, positiveValues } from '../render/healthBar.js';
 import { pieceItemProgress, progressLabel } from '../itemProgress.js';
 import { render } from '../../vendor/preact.module.js';
 import { html, TierChip } from './components.js';
@@ -119,6 +120,7 @@ export function createFallbackView(host, opts = {}) {
     stage: null, camera: 'prep', scoutCamp: null, rect: { ...GEO.NORMAL_RECT }, side: 'L', deployField: 'normal',
     mode: 'prep', priv: null, editable: false, canPlace: null,
     field: null, units: new Map(), snapUnits: new Map(), highlight: new Map(), hlGroups: new Map(), held: new Map(), dirs: new Map(),
+    shield: new Map(), weaknessStacks: new Map(),
     drag: null, hoverTarget: null, floats: [], settings: { damageNumbers: true, officialDamageNumbers: false, ...(opts.settings || {}) },
     size: { w: 0, h: 0 }, destroyed: false, pen: [], myId: null, players: [],
   };
@@ -308,7 +310,8 @@ export function createFallbackView(host, opts = {}) {
     const size = info.boss ? L.tile * 1.3 : L.tile * 0.86;
     const src = unitArt(m(), info, { myId: st.myId, players: st.players, otherSkins: st.settings.otherSkins });
     const dead = anim === 4;
-    const hpPct = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0;
+    const parts = healthBarParts(hp, maxHp, dead ? 0 : st.shield.get(id));
+    const stacks = !dead && info.kind === 'op' ? st.weaknessStacks.get(id) : 0;
     const spPct = spMax > 0 ? Math.max(0, Math.min(100, (sp / spMax) * 100)) : 0;
     return html`<div class=${cx('ff-unit', enemy ? 'is-enemy' : 'is-ally', info.golden && 'is-golden', info.boss && 'is-boss', dead && 'is-dead',
         hasFlag(flags, UF.SKILL) && 'is-skill', hasFlag(flags, UF.STUNNED | UF.FROZEN | UF.SLEEP) && 'is-stunned', hasFlag(flags, UF.FLYING) && 'is-fly')}
@@ -316,7 +319,11 @@ export function createFallbackView(host, opts = {}) {
         onPointerDown=${(e) => { if (e.button === 0) emit('pieceClick', { unitId: id, uid: info.uid ?? null, unit: info, button: 0, clientX: e.clientX, clientY: e.clientY }); }}
         onContextMenu=${(e) => { e.preventDefault(); emit('pieceClick', { unitId: id, uid: info.uid ?? null, unit: info, button: 2, clientX: e.clientX, clientY: e.clientY }); }}>
       <div class="ff-unit__art">${src ? html`<img src=${src} alt="" draggable=${false} />` : html`<span>${[...(info.name || '?')][0]}</span>`}</div>
-      <div class="ff-unit__bars"><i class="hp" style=${`width:${hpPct}%`}></i>${!enemy && spMax > 0 ? html`<i class="sp" style=${`width:${spPct}%`}></i>` : null}</div>
+      ${stacks > 0 && html`<span class="ff-weakness">⌖${stacks}</span>`}
+      <div class="ff-unit__bars"><div class="ff-health" data-hit-shield=${!dead && !parts.shield && hasFlag(flags, UF.SHIELD) || undefined}>
+        <i class="hp" style=${{ width: parts.hp * 100 + '%' }}></i>
+        ${parts.shield > 0 && html`<i class="shield" style=${{ width: parts.shield * 100 + '%' }}></i>`}
+      </div>${!enemy && spMax > 0 ? html`<i class="sp" style=${`width:${spPct}%`}></i>` : null}</div>
       ${!dead ? html`<${EquipmentProgress} rows=${info.itemProgress} />` : null}
     </div>`;
   }
@@ -486,10 +493,14 @@ export function createFallbackView(host, opts = {}) {
       st.pen = field?.prep && Array.isArray(field.nextEnemies) ? field.nextEnemies : [];
       st.units.clear();
       st.snapUnits.clear();
+      st.shield.clear();
+      st.weaknessStacks.clear();
       st.floats = [];
       if (field?.rect && Number.isFinite(field.rect.r0)) st.rect = { ...field.rect };
       for (const u of Array.isArray(field?.units) ? field.units : []) if (u && u.id != null) {
         st.units.set(u.id, u);
+        if (u.shield > 0) st.shield.set(u.id, u.shield);
+        if (u.weaknessStacks > 0) st.weaknessStacks.set(u.id, u.weaknessStacks);
         st.snapUnits.set(u.id, [u.id, u.x, u.y, u.maxHp, u.maxHp, 0, 0, 0, 0]);
       }
       schedule();
@@ -498,6 +509,8 @@ export function createFallbackView(host, opts = {}) {
       if (st.mode !== 'battle' || !snap || !Array.isArray(snap.units)) return;
       if (st.field && snap.fieldId && st.field.fieldId && snap.fieldId !== st.field.fieldId) return;
       const seen = new Set();
+      st.shield = positiveValues(snap.shield);
+      st.weaknessStacks = positiveValues(snap.weaknessStacks, Number.isSafeInteger);
       for (const t of snap.units) {
         if (!Array.isArray(t) || t.length < 9) continue;
         seen.add(t[0]);

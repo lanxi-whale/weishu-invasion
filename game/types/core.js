@@ -63,7 +63,9 @@
  * @property {boolean} [ignoreSleep]
  * @property {boolean} [ignoreSelect] reaches an airborne ally; the hit selected nobody
  * @property {boolean} [sourceless] 无来源: source stats add nothing
- * @property {number} [attackId] shared by every instance of one normal attack; 0 otherwise
+ * @property {number} [attackId] shared by every instance of one attack; 0 otherwise
+ * @property {Unit} [periodicOwner] creator of a timed effect, independent of its hit source or credit
+ * @property {Unit} [attackOwner] attacker of an otherwise source-less mortar impact
  * @property {DamageInfo|null} [origin] immediate parent descriptor for carried damage; independent of source/credit
  * @property {Unit|null} [traitAlly]
  */
@@ -126,8 +128,11 @@
  * @property {CountSnap[]} [wolves]
  * @property {CountSnap[]} [coins] 琳琅诗怀雅 skill balance and cap, including zero
  * @property {NegSnap[]} [neg]
+ * @property {[number, number][]} [shield] living unit ID and remaining numerical shield
+ * @property {[number, number][]} [weaknessStacks] living operator ID and active weakness layers
  * @property {[number, number][]} [stand]
  * @property {[number, number][]} [standCut]
+ * @property {[number, string, number, number, number, number, number][]} [tileFx] [id, kind, col, row, radius, start, until]
  */
 
 /**

@@ -1701,6 +1701,9 @@ Unknown subprofessions fall back to the profession default (test `professions.te
 
 ## 9. Wire format (snapshot.js, DESIGN §8.2)
 
+The optional snapshot rows `shield: [[id, amount]]` and `weaknessStacks: [[id, layers]]`
+report each living unit's remaining numeric shield and each living operator's weakness count. If a row is absent, its value is zero. `tileFx` publishes the active battle tile effects using simulation timestamps for pause and replay.
+
 - `snapshot()` → `{ fieldId, t, units: [[id, x, y, hp, maxHp, sp, spMax, flags, anim]], dp, killed, total, resolved, dps?, boss?, down?, elem?, ammo?, coins?, energy?, wolves?, neg?, layers?, charges?, stand?, standCut?, face? }`.
   `killed` counts every `counted` knock-out (§1.3) and `total` only the enemies this field scheduled (`inTotal`), so it may
   exceed it; `resolved = min(total, killedInTotal + leakedInTotal)` is the HUD capsule's numerator (DESIGN §14 顶栏胶囊).
@@ -1957,6 +1960,7 @@ server's digests (DESIGN §32.14.16). The match adds phase credits into its sing
   empty and excluded by the existing golden snapshot canon. [ASSUMED] Optional numeric presentation absent from
   the official HUD, approved by the maintainer 2026-10-18; the underlying durations are official bond rules.
 - Optional snapshot `coins: [[id, balance, cap]]` comes from `snapshot.js coinView`: a live allied Swire skill's nonnegative integer balance and blackboard cap, including zero. Invalid/missing entries are omitted; interpolation clears absent values.
+- Optional snapshot `tileFx: [[id, kind, col, row, radius, start, until]]` carries active invasion areas in field coordinates. `radius` is the Manhattan distance from the center. `start` and `until` use the battle clock. The field renderer clips each area to its field rect and discards it at `until` or battle end. Keyed areas update in place. Leading render events marked `tileFx` are represented by this snapshot state.
 - Optional snapshot `energy: [[id, stored, cap]]` comes from `snapshot.js mysticView` (GitHub #633): a 秘术师's stored attack energies — the trait's `trait.stored` against its `profile.storeMax` (3 by default, 4 with 深靛's MSC-X module) — including zero. Invalid/missing entries are omitted; interpolation clears absent values. A kit whose store is its own (维伊's 转置能量, 黑键's elite energies) keeps no `trait.stored` and reports no row.
 - Raid's one reselect after a revive orders by taunt, then remaining route distance, then id, and jumps while the operator is not blocking (contact on the current tile is refreshed first). Ordinary polls keep remaining-distance order and the empty-range prerequisite.
 - Healing skill activation includes elemental-only injury when the operator's heal profile can cure it. Pinecone S2 growth is deployment-local. Skadi S1 and Stead preserve redirect ancestry and reserve shares from one post-barrier amount. Skadi receives HP loss; Stead recipients receive resolved true damage. The mixed sharing and Stead/barrier order are [ASSUMED] (DESIGN §35.32).
@@ -2008,3 +2012,8 @@ still returns the resulting DP balance; an attributed agent/charger/pioneer gain
 the actual signed change. `gainSp` keeps its original return contract and emits actual `spTotal` gained after the
 mutable hook and charge/cap normalization for `bond`, `talent`, `skill` only. The event is not a settlement hook.
 Browser hosts (including the worker) and server live battles enable it; previews do not. [§37.3](history/0.3.4.md).
+
+
+### 侵略方附加羁绊
+
+新版怪物出场时安装附加羁绊模块。特异在真实控制期结束时检查，并在抗性、免疫及取消检查后缩短下一次控制。战斗伤害钩子区分元素损伤、周期伤害、真实扣血和护盾吸收。飞行跟踪同一校准格的续期，频次在器物出现时锁定棋子本回合的第一次触发机会。联防按原棋子或玩家标识恢复回合内的次数和冷却。两端使用相同的战斗模块。

@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { GameData as AllianceGameData, itemKey } from '../game_ops/server/match/gamedata.js';
 import { diyGameData } from '../game_ops/server/match/player/diy.js';
 import { GameData as InvasionGameData } from '../game/server/match/gamedata.js';
@@ -24,6 +24,7 @@ import { OPERATOR_GATES } from './gates.js';
 import { DUEL_ROUNDS } from './duel.js';
 import { readBalanceOverrides } from './balance-store.js';
 import { unitBalanceForMatch } from './balance-units.js';
+import { compileInvasionDefenseData } from './invasion-design.js';
 import { invasionRoundScaling } from './round-scaling.js';
 import { labData, MODE, VERSION } from './balance-lab-data.js';
 import { inspectUnit, LabBattle, statLabels } from './balance-lab-stats.js';
@@ -47,8 +48,10 @@ function readOperatorLayers(values, records) {
 function activeBonds(gd, states, operator) {
   return Object.entries(states).filter(([, state]) => state.active).map(([id, { layers, tier, count }]) => {
     const record = gd.bond(id);
+    const stage = record.stages?.[tier - 1];
     return { id, name: record.name, tier, count, layers, layerable: operator && !record.noStack,
-      description: gd.allianceBondView?.[id]?.description || record.desc || '' };
+      ...(stage && { stage: stage.name, thresholds: record.thresholds }),
+      description: gd.allianceBondView?.[id]?.description || stage?.desc || record.desc || '' };
   });
 }
 
@@ -74,16 +77,21 @@ function formation(input, data) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw fault('战斗种子无效。');
   const separateBoards = input.monsterMapId !== undefined;
   if (separateBoards && input.monsterMapId !== data.monsterMap.id) throw fault('怪物备战区无效。');
-  const occupied = new Set();
+  const occupied = new Set(), retired = [];
   const readSide = (entries, roster, isMonster) => {
     if (!Array.isArray(entries) || entries.length > 32) throw fault('每方最多部署 32 个单位。');
     const pen = separateBoards && isMonster;
     const tiles = new Map((pen ? data.monsterMap : map).tiles.map(t => [onBoard(t.row, t.col), t]));
     const deploy = new Map([...tiles].map(([k, t]) => [k, t.deploy]));
     const used = pen ? new Set() : occupied;
-    return entries.map((piece, inputIndex) => {
-      const { id, row, col, dir = 'RIGHT', advanced = false } = piece ?? {};
+    return entries.flatMap((piece, inputIndex) => {
+      const { id, row, col, dir = 'RIGHT', advanced = false, growthPoints = 0 } = piece ?? {};
       const record = roster.get(id);
+      const species = isMonster && typeof id === 'string' && id.startsWith('chess_mon_') ? id.slice('chess_mon_'.length).replace(/_b$/, '') : null;
+      if (!record && input.invasionVersion === 'legacy' && data.invasion.invasionDesign?.summonOnly.includes(species)) {
+        retired.push({ id, row, col, name: data.invasion.enemies[species]?.name ?? species });
+        return [];
+      }
       if (!record || typeof advanced !== 'boolean' || (advanced && !record.advancedId)) throw fault('找不到该普通或进阶单位。');
       if (!directions.has(dir)) throw fault('请选择有效的朝向。');
       const key = onBoard(row, col), tile = tiles.get(key);
@@ -95,12 +103,14 @@ function formation(input, data) {
       const skills = advanced ? record.advancedSkills : record.skills;
       const skillIndex = piece.skillIndex === undefined ? skills?.find(s => s.isDefault)?.index : piece.skillIndex;
       if (skillIndex !== undefined && !skills?.some(s => s.index === skillIndex)) throw fault('该单位无法装备所选技能。');
+      const growthCap = record.trait?.growth?.thresholds.at(-1) ?? 0;
+      if (!Number.isInteger(growthPoints) || growthPoints < 0 || growthPoints > growthCap) throw fault('成长点数超出该棋子可设置的范围。');
       used.add(key);
-      return { record, advanced, chessId: advanced ? record.advancedId : id, uid: inputIndex + 1,
-        inputIndex, row, col, dir, skillIndex, items: readItems(piece.items, data, isMonster, advanced), steps: [] };
+      return [{ record, advanced, chessId: advanced ? record.advancedId : id, uid: inputIndex + 1,
+        inputIndex, row, col, dir, skillIndex, growthPoints, items: readItems(piece.items, data, isMonster, advanced), steps: [] }];
     });
   };
-  return { map, round, seed, separateBoards, operatorLayers: readOperatorLayers(input.operatorLayers, data.alliance.bonds),
+  return { map, round, seed, separateBoards, retired, operatorLayers: readOperatorLayers(input.operatorLayers, data.alliance.bonds),
     operators: readSide(input.operators ?? [], data.operatorIds, false),
     monsters: readSide(input.monsters ?? [], data.monsterIds, true) };
 }
@@ -207,11 +217,16 @@ function invasionWave(template, monsters, gd) {
     preview: { gate: p.gateIndex ? 'lower' : 'upper', fly: p.record.flying }, enemyKey: p.enemyKey,
     stats: p.spawnStats, sourcePlayerId: ATTACKER, invasionBonds: p.invasionBonds,
   }));
-  return applyOpsWave(template ?? { routes: [] }, { spawns: allianceSpawnSchedule(arrivals, gd.combatTimeScale) }, gd);
+  const spawns = allianceSpawnSchedule(arrivals, gd.combatTimeScale);
+  const version = monsters[0]?.invasionBonds.version;
+  const lockedWave = { spawns, ...(version && {
+    invasionVersion: version, invasionDigest: createHash('sha256').update(JSON.stringify(spawns)).digest('hex'),
+  }) };
+  return applyOpsWave(template ?? { routes: [] }, lockedWave, gd);
 }
 
 function startSession(setup, data, settings, scaling) {
-  const gd = new AllianceGameData(data.alliance, MODE);
+  const gd = new AllianceGameData(data.invasion.invasionDesign ? compileInvasionDefenseData(data.alliance) : data.alliance, MODE);
   gd.refreshAllianceBondBalance(settings);
   const ds = new DataSource(gd.raw, null);
   const input = playerInput(diyGameData(gd, data.diyRecords), setup.operators, DEFENDER, allianceBonds,
@@ -227,6 +242,11 @@ function startSession(setup, data, settings, scaling) {
       timeLimit: gd.combatTimeLimit(setup.round), quiet: true, recordEvents: true, flags: { ...gd.dp, layerGainsEnabled: true, duelGateLeaks: true } };
     const battle = new LabBattle(options);
     battle.observeEnemies();
+    const invasionEffects = [];
+    if (data.invasion.invasionDesign) battle.on('invasionDesignEffect', event => {
+      if (invasionEffects.length === 200) invasionEffects.shift();
+      invasionEffects.push(event);
+    });
     const placed = new Map();
     for (const u of battle.allyUnits) {
       const p = setup.operators.find(p => p.uid === u.uid);
@@ -245,7 +265,8 @@ function startSession(setup, data, settings, scaling) {
       const p = byUid.get(s.lineup.uid);
       return { inputIndex: p.inputIndex, gate: s.preview.gate, batch: s.lineup.batch, count: s.count,
         from: [p.row, p.col], gatePos: MONSTER_GATES[p.gateIndex], entryTime: gateEntryTime(p.dist, p.spawnStats.moveSpeed),
-        time: s.time, interval: s.interval, start: s.pos };
+        time: s.time, interval: s.interval, start: s.pos,
+        ...(s.invasionBonds.version && { rules: s.invasionBonds }) };
     });
     const monsterPreviews = [];
     // A separate field samples entry attributes without adding preview enemies to the live battle or consuming its RNG.
@@ -267,8 +288,8 @@ function startSession(setup, data, settings, scaling) {
         sourcePlayerId: ATTACKER, ownerPlayerId: DEFENDER, _scheduled: true, inTotal: true });
       if (unit) placed.set(unit, p);
     }
-    return { sessionId: randomUUID(), battle, placed, data, raw: gd.raw, mapId: setup.map.id, round: setup.round, monsterPreviews, spawnPlan,
-      operatorBonds: activeBonds(gd, input.bonds, true), monsterBonds, balanceRevision: settings.revision, scalingRevision: scaling.revision };
+    return { sessionId: randomUUID(), battle, placed, data, raw: gd.raw, mapId: setup.map.id, round: setup.round, monsterPreviews, spawnPlan, retired: setup.retired,
+      operatorBonds: activeBonds(gd, input.bonds, true), monsterBonds, invasionEffects, invasionDigest: wave.invasionDigest, balanceRevision: settings.revision, scalingRevision: scaling.revision };
   });
 }
 
@@ -290,11 +311,16 @@ function state(s) {
     finished: battle.finished, reason: battle.reason ?? null, killed: battle.killed, leaked: battle.leakedCount, simErrors: battle.errorCount,
     balanceRevision: s.balanceRevision, scalingRevision: s.scalingRevision, statLabels, monsterPreviews: s.monsterPreviews, spawnPlan: s.spawnPlan,
     presentation: s.presentation,
+    ...(s.retired.length && { retired: s.retired }),
+    ...(s.data.invasion.invasionDesign && {
+      invasionVersion: s.data.invasion.invasionDesign.version, invasionDigest: s.invasionDigest,
+      invasionEffects: s.invasionEffects.slice(), growthCredits: [...(battle.invasionGrowthCredits?.values() ?? [])],
+    }),
     bonds: { operators: s.operatorBonds.map(b => ({ ...b, layers: liveLayers(battle, DEFENDER, b.id) })), monsters: s.monsterBonds },
     units: [...visible].map(u => inspectUnit(u, placed.get(u), s.data, battle)) };
 }
 
-export function createBalanceLab({ readBalance = readBalanceOverrides, readScaling = invasionRoundScaling } = {}) {
+export function createBalanceLab({ readBalance = readBalanceOverrides, readScaling = invasionRoundScaling, revised = false } = {}) {
   const sessions = new Map();
   // A single idle timer per session releases abandoned battles even when no one opens the panel again.
   const remove = id => {
@@ -313,7 +339,7 @@ export function createBalanceLab({ readBalance = readBalanceOverrides, readScali
   }
   return {
     options() {
-      const { maps, operators, monsters, monsterMap, equipment, equipPerChess, invasion } = labData();
+      const { maps, operators, monsters, monsterMap, equipment, equipPerChess, invasion } = labData({ revised });
       const result = structuredClone({ maps, operators, monsters, monsterMap, equipment, equipPerChess,
         rounds: DUEL_ROUNDS, tickRate: TICK_RATE, statLabels, version: VERSION });
       const enemyForms = unitBalanceForMatch({ gd: { raw: invasion } }, readBalance())?.enemyForms;
@@ -327,7 +353,7 @@ export function createBalanceLab({ readBalance = readBalanceOverrides, readScali
     },
     create(body) {
       if (sessions.size >= CAPACITY) throw fault('同时运行的测试场已达上限，请关闭一个测试场再试。', 429, 'BALANCE_LAB_LIMIT');
-      const data = labData(), setup = formation(body, data);
+      const data = labData({ revised }), setup = formation(body, data);
       const session = startSession(setup, data, readBalance(), readScaling());
       const events = [];
       takeEvents(session.battle, events);

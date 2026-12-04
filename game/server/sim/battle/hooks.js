@@ -188,7 +188,7 @@ export class BattleHooks {
   // callback isolation and errors
 
   /** Run a content callback (skill/buff/projectile/timer/install) isolated from errors; shares the hook depth guard. */
-  _safe(fn, label, owner = null) {
+  _safe(fn, label, owner = null, ...args) {
     if (this._emitDepth >= MAX_HOOK_DEPTH) {
       this._handlerError(`hookDepth:${label}`, owner, new Error(`callback nesting deeper than ${MAX_HOOK_DEPTH}; skipped — ${this._chain(label)}`));
       return undefined;
@@ -197,7 +197,7 @@ export class BattleHooks {
     this._frameName[d] = label;
     this._frameOwner[d] = owner;
     this._frameCtx[d] = null;
-    try { return fn(); } catch (e) { this._handlerError(label, owner, e); return undefined; } finally { this._emitDepth--; }
+    try { return fn(...args); } catch (e) { this._handlerError(label, owner, e); return undefined; } finally { this._emitDepth--; }
   }
 
   _handlerError(label, owner, e, internal = false) {

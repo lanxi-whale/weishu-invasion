@@ -128,7 +128,7 @@ export function applyElement(battle, ctx) {
     kind: 'elementDamage', amount: amt, gaugeAdded: target.elem[el] - before });
   if (battle._hooks.damaged) battle.emit('damaged', { source, credit, target, amount: amt, type: 'element', dmg });
   if (battle._hooks.elementApplied) battle.emit('elementApplied', { source, credit, target, dmg, amount: amt });
-  if (target.elem[el] >= max && target.alive) elementBurst(battle, source, target, el, credit);
+  if (target.elem[el] >= max && target.alive) elementBurst(battle, source, target, el, credit, dmg);
   return amt;
 }
 
@@ -137,14 +137,14 @@ export function applyElement(battle, ctx) {
  * unit for its duration. The unit is marked `burstPending[el]` while the burst resolves (hook, lock, hits), so nothing
  * re-bursts it in the meantime.
  */
-export function elementBurst(battle, source, target, el, credit = source) {
+export function elementBurst(battle, source, target, el, credit = source, dmg = null) {
   if (!ELEMENT[el] || !target.alive || burstLocked(target)) return;
   const pending = target.burstPending || (target.burstPending = {});
   pending[el] = true;
-  try { resolveBurst(battle, source, target, el, credit); } finally { pending[el] = false; }
+  try { resolveBurst(battle, source, target, el, credit, dmg); } finally { pending[el] = false; }
 }
 
-function resolveBurst(battle, source, target, el, credit) {
+function resolveBurst(battle, source, target, el, credit, dmg) {
   const cfg = ELEMENT[el];
   target.elem[el] = target.gaugeMax;
   // the cooldown's end restores every element of the unit ("随后单位所有种类的元素值恢复至最大值")
@@ -152,7 +152,7 @@ function resolveBurst(battle, source, target, el, credit) {
   battle.fx('burst', { x: target.x, y: target.y, id: target.id, element: el });
   let neuralMultiplier = 1;
   if (battle._hooks.elementBurst) {
-    const burst = battle.emit('elementBurst', { source, credit, target, element: el, neuralMultiplier });
+    const burst = battle.emit('elementBurst', { source, credit, target, element: el, dmg, neuralMultiplier });
     neuralMultiplier = burst.neuralMultiplier;
   }
   if (!target.alive) { reset(); return; }

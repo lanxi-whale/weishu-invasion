@@ -24,7 +24,7 @@ import { UnitThumb } from './gameComponents.js';
 import { bannedPerBond, disabledBondSets, briefingBondTip, diyBannedPieces } from './gameLogic.js';
 import { bondIconUrl } from './assetUrls.js';
 import { data, localAsset } from '../data.js';
-import { BOND_GROUP_HINT, INVASION_BOND_LEGEND, REGULATION_BOND_LEGEND, REGULATION_LEGEND_CHIP } from './gameLogic/bonds.js';
+import { BOND_GROUP_HINT, INVASION_BOND_LEGEND, REVISED_INVASION_BOND_LEGEND, REGULATION_BOND_LEGEND, REGULATION_LEGEND_CHIP } from './gameLogic/bonds.js';
 import { t, dn, N_ } from '../../../shared/i18n.js';
 
 const cx = (...p) => p.flat().filter(Boolean).join(' ');
@@ -32,7 +32,7 @@ const cx = (...p) => p.flat().filter(Boolean).join(' ');
 /**
  * @typedef {{ sets: { drawn: Set<string>, off: Set<string> }, stateOf: (bondId: string) => 'off'|'drawn'|null,
  *   bonds: any[], core: any[], minor: any[], addon: any[], banned: string[], perBond: Map<string, number>,
- *   regulation: boolean, monsterOnly: boolean, choice: { groups: string[][], picked: number|null }|null,
+ *   regulation: boolean, monsterOnly: boolean, revisedInvasion: boolean, choice: { groups: string[][], picked: number|null }|null,
  *   diyBanned: Array<{ slotId: string, charId: string, name: string }> }} MatchInfoModel
  */
 
@@ -57,16 +57,17 @@ export function matchInfoModel(pub, { bonds = [], chess = () => null, mode = nul
     .sort((a, b) => tierOf(a) - tierOf(b));
   const regulation = pub?.bondDraw === 'regulation';
   const monsterOnly = Array.isArray(pub?.inactiveBonds);
+  const revisedInvasion = monsterOnly && pub?.invasionVersion === 'invasion-v2';
   // 规程's official briefing lists only the bonds the mode loads (标准 / 极速 / 规程等级1–4 show 8 core and 10 add-on discs:
   // the mode's fixed inactive list is left out) and puts the lit discs before the greyed ones, each in the usual order
   // (BV11NW869ELq parts 3 / 5 / 10, BV12ZWP6pE7m, BV13LWM6BEvY); 盟约 shows every bond in its order, the fixed ones greyed
-  const shown = regulation ? list.filter((b) => stateOf(b.bondId) !== 'off') : list;
+  const shown = regulation && !revisedInvasion ? list.filter((b) => stateOf(b.bondId) !== 'off') : list;
   const litFirst = (arr) => (regulation ? [...arr.filter((b) => !stateOf(b.bondId)), ...arr.filter((b) => stateOf(b.bondId))] : arr);
   const nonCore = shown.filter((b) => !b.isCore);
   // Installed invasion data identifies minor covenants by their IDs.
   const isMinor = (b) => b.bondId.startsWith('mon_minor_') || b.monTier === 'minor';
   return {
-    regulation, monsterOnly, choice: pub?.bondChoice ?? null,
+    regulation, monsterOnly, revisedInvasion, choice: pub?.bondChoice ?? null,
     sets, stateOf, bonds: list,
     core: litFirst(shown.filter((b) => b.isCore)),
     minor: litFirst(nonCore.filter(isMinor)),
@@ -114,14 +115,15 @@ function BondBannedAside(bond, model, banned) {
  * 规程 header: the section title, the legend chip, and a decorative icon pair.
  * [ASSUMED] the pair does nothing (the recordings show it; no control is named). The chip's title is the longer
  * regulation legend, so that sentence stays reachable when the chip ellipsizes.
- * @param {{ title: string, monsterOnly?: boolean }} props
+ * @param {{ title: string, monsterOnly?: boolean, revisedInvasion?: boolean }} props
  */
-export function RegulationHead({ title, monsterOnly = false }) {
+export function RegulationHead({ title, monsterOnly = false, revisedInvasion = false }) {
+  const legend = revisedInvasion ? REVISED_INVASION_BOND_LEGEND : monsterOnly ? INVASION_BOND_LEGEND : REGULATION_BOND_LEGEND;
   return html`<h3 class="brief-h reg-h">
     <span class="reg-h__title">${title}</span>
-    <span class="reg-chip" title=${t(monsterOnly ? INVASION_BOND_LEGEND : REGULATION_BOND_LEGEND)}>
+    <span class="reg-chip" title=${t(legend)}>
       <span class="brief-legend__off" aria-hidden="true"></span>
-      <span class="reg-chip__txt">${t(REGULATION_LEGEND_CHIP)}</span>
+      <span class="reg-chip__txt">${revisedInvasion ? t('本局禁用') : t(REGULATION_LEGEND_CHIP)}</span>
     </span>
     <span class="reg-htools" aria-hidden="true"><i></i><i></i></span>
   </h3>`;
@@ -194,8 +196,8 @@ function regulationGroupPanels({ model, onPick, onBond, disabled, busy }) {
   const grouped = new Set(model.choice.groups.flat());
   const rest = model.core.filter((b) => !grouped.has(b.bondId));
   return html`<div class="brief-bond-groups reg-panels" data-testid="bond-groups">
-    <${RegulationHead} title=${t('核心盟约')} monsterOnly=${model.monsterOnly} />
-    <p class="brief-bond-groups__hint">${t(model.monsterOnly ? INVASION_BOND_LEGEND : BOND_GROUP_HINT)}</p>
+    <${RegulationHead} title=${t(model.monsterOnly ? N_('主羁绊') : N_('核心盟约'))} monsterOnly=${model.monsterOnly} revisedInvasion=${model.revisedInvasion} />
+    <p class="brief-bond-groups__hint">${t(model.revisedInvasion ? N_('从两组中选一组，与共用主羁绊一起启用。') : model.monsterOnly ? INVASION_BOND_LEGEND : BOND_GROUP_HINT)}</p>
     ${model.choice.groups.map((ids, idx) => html`<div class=${`brief-bond-group${model.choice.picked === idx ? ' is-selected' : ''}`} key=${idx}>
       <span class="reg-group__n">${t(N_('第 {n} 组'), { n: idx + 1 })}</span>
       <${MatchBondRow} head=${false} title="" micro="CORE BONDS"
@@ -203,7 +205,7 @@ function regulationGroupPanels({ model, onPick, onBond, disabled, busy }) {
       ${model.choice.picked === null ? html`<${Button} variant="primary" disabled=${disabled || busy} loading=${busy} data-testid=${`bond-group-${idx}`}
         onClick=${() => onPick(idx)}>${t(N_('激活第 {n} 组'), { n: idx + 1 })}<//>` : null}
     </div>`)}
-    ${rest.length ? html`<${MatchBondRow} head=${false} title=${t('核心盟约')} micro="CORE BONDS" bonds=${rest} model=${model} onBond=${onBond} />` : null}
+    ${rest.length ? html`<${MatchBondRow} head=${model.revisedInvasion ? undefined : false} title=${t('共用主羁绊')} micro="CORE BONDS" bonds=${rest} model=${model} onBond=${onBond} />` : null}
   </div>`;
 }
 
@@ -214,22 +216,22 @@ export function MatchBondGroups({ model, onPick, onBond, disabled = false, busy 
   if (panels && model.choice) return regulationGroupPanels({ model, onPick, onBond, disabled, busy });
   if (!model.choice || model.choice.picked !== null) {
     if (panels) {
-      return html`<${MatchBondRow} title=${t('核心盟约')} micro="CORE BONDS" bonds=${model.core} model=${model} onBond=${onBond}
-        head=${html`<${RegulationHead} title=${t('核心盟约')} monsterOnly=${model.monsterOnly} />`} />`;
+      return html`<${MatchBondRow} title=${t(model.monsterOnly ? N_('主羁绊') : N_('核心盟约'))} micro="CORE BONDS" bonds=${model.core} model=${model} onBond=${onBond}
+        head=${html`<${RegulationHead} title=${t(model.monsterOnly ? N_('主羁绊') : N_('核心盟约'))} monsterOnly=${model.monsterOnly} revisedInvasion=${model.revisedInvasion} />`} />`;
     }
-    return html`<${MatchBondRow} title=${t('核心盟约')} micro="CORE BONDS" bonds=${model.core} model=${model} onBond=${onBond} />`;
+    return html`<${MatchBondRow} title=${t(model.monsterOnly ? N_('主羁绊') : N_('核心盟约'))} micro="CORE BONDS" bonds=${model.core} model=${model} onBond=${onBond} />`;
   }
   const grouped = new Set(model.choice.groups.flat());
   const rest = model.core.filter(b => !grouped.has(b.bondId));
   return html`<div class="brief-bond-groups" data-testid="bond-groups">
-    <p class="brief-bond-groups__hint">${t(model.monsterOnly ? INVASION_BOND_LEGEND : BOND_GROUP_HINT)}</p>
+    <p class="brief-bond-groups__hint">${t(model.revisedInvasion ? N_('从两组中选一组，与共用主羁绊一起启用。') : model.monsterOnly ? INVASION_BOND_LEGEND : BOND_GROUP_HINT)}</p>
     ${model.choice.groups.map((ids, idx) => html`<div class="brief-bond-group" key=${idx}>
       <${MatchBondRow} title=${t(N_('第 {n} 组'), { n: idx + 1 })} micro="CORE BONDS"
         bonds=${ids.map(id => model.core.find(b => b.bondId === id)).filter(Boolean)} model=${model} onBond=${onBond} />
       <${Button} variant="primary" disabled=${disabled || busy} loading=${busy} data-testid=${`bond-group-${idx}`}
         onClick=${() => onPick(idx)}>${t(N_('激活第 {n} 组'), { n: idx + 1 })}<//>
     </div>`)}
-    ${rest.length ? html`<${MatchBondRow} title=${t('核心盟约')} micro="CORE BONDS" bonds=${rest} model=${model} onBond=${onBond} />` : null}
+    ${rest.length ? html`<${MatchBondRow} title=${t(model.revisedInvasion ? N_('共用主羁绊') : N_('核心盟约'))} micro="CORE BONDS" bonds=${rest} model=${model} onBond=${onBond} />` : null}
   </div>`;
 }
 
@@ -239,7 +241,7 @@ export function MatchBondGroups({ model, onPick, onBond, disabled = false, busy 
  * @param {{ model: MatchInfoModel }} props
  */
 export function MatchLegend({ model }) {
-  if (model.monsterOnly) return html`<p class="brief-legend"><span class="brief-legend__off"></span>${t(INVASION_BOND_LEGEND)}</p>`;
+  if (model.monsterOnly) return html`<p class="brief-legend"><span class="brief-legend__off"></span>${t(model.revisedInvasion ? REVISED_INVASION_BOND_LEGEND : INVASION_BOND_LEGEND)}</p>`;
   return html`<p class="brief-legend"><span class="brief-legend__off"></span>${t(model.regulation ? REGULATION_BOND_LEGEND : N_('灰色：部分盟约所含干员阵容不完整（仍可通过其他盟约的干员或装备激活）'))}${model.sets.off.size ? t('，或本模式禁用') : ''}</p>`;
 }
 
@@ -269,7 +271,7 @@ export function BannedByBond({ model, onBond }) {
   const order = new Map(banned.map((id, i) => [id, i]));
   const claimed = new Set();
   const groups = [];
-  for (const bond of [...(model?.core || []), ...(model?.addon || [])]) {
+  for (const bond of [...(model?.core || []), ...(model?.minor || []), ...(model?.addon || [])]) {
     const members = (Array.isArray(bond.visibleMembers) ? bond.visibleMembers : [])
       .filter((id) => order.has(id))
       .sort((a, b) => order.get(a) - order.get(b));
@@ -280,7 +282,7 @@ export function BannedByBond({ model, onBond }) {
   const rest = banned.filter((id) => !claimed.has(id));
   const m = data.get('assets');
   return html`<div class="brief-banned reg-banned">
-    <${RegulationHead} title=${t('本局禁用干员')} monsterOnly=${model.monsterOnly} />
+    <${RegulationHead} title=${t('本局禁用干员')} monsterOnly=${model.monsterOnly} revisedInvasion=${model.revisedInvasion} />
     ${banned.length ? html`<div class="reg-banned__groups">
       ${groups.map(({ bond, members }) => {
         const state = model.stateOf(bond.bondId);
@@ -312,10 +314,10 @@ export function BannedByBond({ model, onBond }) {
  * @param {{ model: MatchInfoModel, onBond?: (id:string)=>void }} props
  */
 export function MatchInfo({ model, onBond }) {
-  return html`<${MatchBondRow} title=${t('核心盟约')} micro="CORE BONDS" bonds=${model.core} model=${model} onBond=${onBond} />
+  return html`<${MatchBondRow} title=${t(model.monsterOnly ? N_('主羁绊') : N_('核心盟约'))} micro="CORE BONDS" bonds=${model.core} model=${model} onBond=${onBond} />
     ${Array.isArray(model.minor) && model.minor.length
-      ? html`<${MatchBondRow} title=${t('小盟约')} micro="MINOR BONDS" bonds=${model.minor} model=${model} onBond=${onBond} />` : null}
-    <${MatchBondRow} title=${t('附加盟约')} micro="ADD-ON BONDS" bonds=${model.addon} model=${model} onBond=${onBond} />
+      ? html`<${MatchBondRow} title=${t(model.monsterOnly ? N_('小羁绊') : N_('小盟约'))} micro="MINOR BONDS" bonds=${model.minor} model=${model} onBond=${onBond} />` : null}
+    <${MatchBondRow} title=${t(model.monsterOnly ? N_('附加羁绊') : N_('附加盟约'))} micro="ADD-ON BONDS" bonds=${model.addon} model=${model} onBond=${onBond} />
     <${MatchLegend} model=${model} />
     <${BannedOperators} model=${model} />`;
 }

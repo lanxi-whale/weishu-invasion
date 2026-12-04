@@ -19,6 +19,8 @@
 //             untimed solo
 //             (PRTS: 独立模拟 各轮次决策时间无限), the merged leader-round HP of co-op (同盟模拟) and the rest are 下半's
 
+const specialHammers = ['eff_acarm042', 'eff_acarm043', 'eff_acarm044', 'eff_acarm045', 'eff_acarm140'];
+
 export default Object.freeze({
   id: 'act3autochess@V3_1',
   season: 'act3autochess',
@@ -29,6 +31,11 @@ export default Object.freeze({
   }),
   adapters: Object.freeze([]),
   research: 'docs/research/versions/act3autochess-v3_1/',
+  // 凯瑟琳's two gain traits specify a rare category without numeric odds. [ASSUMED] 10% for that category, equal weights per special hammer.
+  equipPools: {
+    pool_equip_kathe_0: [['eff_acarm041', 90], ...specialHammers.map(effect => [effect, 2])],
+    pool_equip_rockr: [...specialHammers.map(effect => [effect, 18]), ['eff_acarm155', 10]],
+  },
   tables: Object.freeze({
     stock: null,
     shopDraft: 'act3autochess-v3_1',

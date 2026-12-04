@@ -16,9 +16,11 @@ The 4v4 round result's `successfulInvasion` flag queues one fund for each invasi
 
 Invasion's `scaleInvasionRound` in `server/match/monsterBonuses.js` applies each round's HP, ATK and DEF multipliers to the prepared stats. Both `m.unitStats` and the outgoing wave use this function. The panel rounds the displayed values and the wave retains the calculation's precision. The 4v4 bridge reads `data/round_scaling.local.json` when the studio saves a change. During prep, `m.public.invasionRoundScalingRevision` prompts the panel to request fresh stats. Combat locks one set of multipliers for the round.
 
-In 4v4 Invasion, the draw and fixed mode restrictions apply to recruitment. The deployed lineup sets bond tiers in both
-the board view and the outgoing wave. `m.public.disabledBonds` lists recruitment restrictions, while `m.public.inactiveBonds`
-is empty for battle.
+In revised 4v4 Invasion, the draw enables five main bonds and 12 of the 23 minor bonds. A creature with main or minor
+memberships can enter the recruit pool when at least one of those bonds is enabled. Add-on-only recruits enter the
+shared pool independently of the draw. `m.public.disabledBonds` lists recruitment restrictions and
+`m.public.inactiveBonds` lists main and minor bonds excluded from both board and outgoing wave activation.
+Legacy Invasion applies the draw to recruitment, and its deployed lineup determines battle bond tiers.
 
 `m.private.invasionWave` lists each group's red gate, entry time and per-creature interval in real seconds. The preparation
 animation uses those group entries. The outgoing wave applies the 3× gaps and converts to the Alliance combat clock.
@@ -750,7 +752,7 @@ registry.garrison('SERVER_ADD_BOND_METHOD', {
 Reads: `playerId seat name round phase modeId difficulty isSolo isCoop data (frozen raw data) gd (GameData) rng`
 (`rng()`, `rng.int(n)`, `rng.pick(a)`, `rng.chance(p)`, `rng.shuffle(a)` — the match's meta stream, never
 `Math.random`), `seedFor(salt)` (a uint32 from the match seed and `salt`, the same for every player, dispatch and preview:
-`createRng(ctx.seedFor('duck:' + round))` gives every player of a round the same draw, GitHub #839), `funds() lp() alive() bandId() shopLevel() bond(id) bonds() bondActive(id) bondCount(id) layers(id)
+`createRng(ctx.seedFor('duck:' + round))` gives every player of a round the same draw, GitHub #839), `funds() lp() alive() bandId() shopLevel() bond(id) bonds() bondActive(id) bondCount(id) deployedBondCounts() layers(id)
 board() hand() temp() piece(uid) pieceAt(row, col) pieceBonds(uid) garrisonsOf(uid) chessRecord(id) stats() roundStats()
 shopSlots() effect(id)` (`piece(uid)` adds `area`, `holderUid`, `idx`; "身前一格" of (r, c) is (r, c + 1)),
 counters `counter(k) setCounter(k, v) incCounter(k, n)` (player scope, persistent; prefix keys with your module) and

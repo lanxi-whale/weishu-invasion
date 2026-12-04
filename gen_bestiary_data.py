@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
-"""生成怪物图鉴数据（主羁绊=阵营，副羁绊=战术特性）"""
+"""从当前侵略规则生成怪物图鉴、主羁绊、小羁绊和附加羁绊。"""
 
 import json
 from pathlib import Path
 
-from rules import (MAIN_BONDS, MINOR_BONDS, SUB_BONDS, factions_of, minors_of, subs_of,
-                   invasion_star_stats, native_star_base)
+from rules import invasion_star_stats, native_star_base
 
 ROOT = Path(__file__).resolve().parent
 VERSION = ROOT / "game" / "data" / "versions" / "act3autochess-v3_1"
@@ -19,6 +18,9 @@ TAG_CN = {
 
 enemies = json.loads((VERSION / "enemies.json").read_text(encoding="utf-8"))
 chess = json.loads((VERSION / "chess.json").read_text(encoding="utf-8"))
+design = json.loads((ROOT / "data" / "invasion-design-v2.json").read_text(encoding="utf-8"))
+bonds, traits = design["bonds"], design["traits"]
+summon_only = set(design["summonOnly"])
 icons = {path.name for path in (CATALOGUE / "icons").glob("*.png")}
 
 pool = {}
@@ -36,12 +38,19 @@ for x in enemies.values():
     st = invasion_star_stats(x, enemies)
     name = x.get("name") or ""
     key = x.get("key") or ""
-    facs = factions_of(x)
-    subs = subs_of(x)
+    trait = traits.get(key) or traits.get(pool.get(key, {}).get("id"))
+    membership = [bonds[bond] for bond in (trait or {}).get("bonds", [])]
+    facs = [bond["name"] for bond in membership if bond["kind"] in ("main", "minor")]
+    addons = [bond["name"] for bond in membership if bond["kind"] == "addon"]
     tags = [TAG_CN.get(t, t) for t in (x.get("tags") or [])]
     pu = pool.get(key) or {}
     card = chess.get("chess_mon_" + pu.get("id", ""), {})
     variant_of, variant_star = native_star_base(key, enemies) or (None, 0)
+    recruitable = key in traits
+    if recruitable:
+        variant_of, variant_star = None, 0
+    if key in summon_only:
+        card = {}
 
     items.append({
         "id": key,
@@ -50,10 +59,11 @@ for x in enemies.values():
         "factions": facs,
         "factionName": facs[0] if facs else "无阵营",
         "faction": facs[0] if facs else "",
-        "minors": minors_of(x),
-        "subs": subs,
+        "subs": addons,
+        "trait": trait,
+        "summonOnly": key in summon_only,
         "tags": tags,
-        "ac": subs,
+        "ac": [],
         "hidden": "INVISIBLE" in (x.get("acTypes") or []) or "隐" in name,
         "hp": st.get("maxHp"),
         "atk": st.get("atk"),
@@ -73,9 +83,9 @@ for x in enemies.values():
                    "synthetic": bool(s.get("synthetic"))} for s in (pu.get("stars") or [])],
         "variantOf": variant_of,
         "variantStar": variant_star,
-        "recruit": key in pool,
-        "cost": card.get("price", pu.get("cost", 0)),
-        **({"tier": card["tier"]} if card else {}),
+        "recruit": recruitable,
+        "cost": card.get("price", pu.get("cost", 0)) if recruitable else 0,
+        **({"tier": card["tier"]} if recruitable and card else {}),
     })
 
 rank_weight = {"BOSS": 0, "ELITE": 1, "NORMAL": 2}
@@ -86,7 +96,10 @@ def sort_members(ms):
 
 
 groups = []
-for key, name, _fn, _q, _note in MAIN_BONDS:
+for bond in bonds.values():
+    if bond["kind"] not in ("main", "minor"):
+        continue
+    key, name = bond["id"], bond["name"]
     members = sort_members([i for i in items if name in i["factions"]])
     if not members and name != "炎":
         continue
@@ -105,9 +118,10 @@ payload = {
         "ELITE": sum(1 for i in items if i["rank"] == "ELITE"),
         "NORMAL": sum(1 for i in items if i["rank"] == "NORMAL"),
     },
-    "mainBonds": [{"key": k, "name": n} for k, n, *_ in MAIN_BONDS],
-    "minorBonds": [{"key": k, "name": n} for k, n, _f, _r in MINOR_BONDS],
-    "subBonds": [{"key": k, "name": n} for k, n, _f in SUB_BONDS],
+    "rulesVersion": design["version"],
+    "mainBonds": [{"key": b["id"], "name": b["name"], "stages": b["stages"]} for b in bonds.values() if b["kind"] == "main"],
+    "minorBonds": [{"key": b["id"], "name": b["name"], "stages": b["stages"]} for b in bonds.values() if b["kind"] == "minor"],
+    "subBonds": [{"key": b["id"], "name": b["name"], "stages": b["stages"]} for b in bonds.values() if b["kind"] == "addon"],
     "groups": groups,
 }
 
@@ -116,7 +130,7 @@ with (CATALOGUE / "data.js").open("w", encoding="utf-8") as f:
     json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
     f.write(";\n")
 
-print("条目:", len(items), "| 主羁绊组:", len(groups))
+print("条目:", len(items), "| 主、小羁绊组及无阵营:", len(groups))
 for g in groups:
     print(f"  {g['name']}: {g['count']}")
 print("有图标:", sum(1 for i in items if i["icon"]), "/", len(items))

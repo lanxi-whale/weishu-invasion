@@ -101,6 +101,74 @@ test('map right-click removes the targeted piece and the operator equipment slot
   assert.deepEqual(errors, []);
 });
 
+test('a monster model that finishes loading during pause replaces its portrait at the same battle time', {
+  skip: !(process.env.SP_E2E === '1' && existsSync(chrome)), timeout: 60000,
+}, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sp-lab-paused-model-'));
+  let server, browser;
+  t.after(async () => {
+    await browser?.close();
+    await server?.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  server = await startServer({ host: '127.0.0.1', port: 0, quiet: true, pluginsDir: join(dir, 'plugins'),
+    balanceAdmin: createBalanceAdmin(createBalanceStore({ overrideFile: join(dir, 'balance.json') })),
+    roundScaling: createRoundScalingStore({ overrideFile: join(dir, 'rounds.json') }) });
+  const { default: puppeteer } = await import('../game_ops/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js');
+  browser = await puppeteer.launch({ executablePath: chrome, headless: true,
+    args: ['--no-first-run', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1360, height: 900 });
+  await page.goto(server.url + '/studio/round-scaling.html');
+  await page.waitForFunction(() => document.querySelector('#login').matches(':modal'));
+  await page.type('#studio-key', server.studio.balanceKey);
+  await page.click('#key-form button');
+  await page.click('[data-section="lab"]');
+  const id = 'enemy_1267_nhpbr';
+  // Defer delivery of the real parsed skeleton to its battle view until after Pause.
+  await page.evaluate(async id => {
+    const [{ UnitView }, { assets }] = await Promise.all([import('/js/render/units.js'), import('/js/assets.js')]);
+    const acquire = UnitView.prototype._acquireSpine;
+    const released = new Promise(resolve => { window.releaseMonsterModel = resolve; });
+    UnitView.prototype._acquireSpine = function (...args) {
+      if (!this.isEnemy || this.info.spine !== id) return acquire.apply(this, args);
+      window.pausedMonster = this;
+      const load = assets.spine.acquire;
+      assets.spine.acquire = (...params) => Promise.all([load(...params), released]).then(([model]) => model);
+      try { return acquire.apply(this, args); } finally { assets.spine.acquire = load; }
+    };
+  }, id);
+  const place = async (row, col) => {
+    const sel = '[data-tile="' + row + ',' + col + '"][data-placeable="true"]';
+    await page.waitForSelector(sel, { visible: true });
+    const preview = page.waitForResponse(r => r.url().endsWith('/balance-lab/create') && r.ok());
+    await page.click(sel);
+    await page.waitForSelector('.fwheel:focus');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await preview;
+  };
+  await page.waitForSelector('#lab-unit');
+  await place(9, 4);
+  await page.click('#lab-next-map');
+  await page.waitForSelector('.lab-board[data-board-side="monster"] .lab-cell');
+  await page.select('#lab-unit', 'chess_mon_' + id);
+  await place(13, 8);
+  await page.click('#lab-start');
+  await page.waitForFunction(() => window.pausedMonster?.placed && window.pausedMonster.fallback.visible);
+  await page.click('#lab-pause');
+  const tick = () => page.$eval('#lab-time', el => el.dataset.tick);
+  const before = await tick();
+  await page.evaluate(() => window.releaseMonsterModel());
+  await page.waitForFunction(() => window.pausedMonster.spineReady);
+  const drawn = await page.waitForFunction(() => {
+    const unit = window.pausedMonster;
+    return !unit.fallback.visible && unit.actor?.spine.worldAlpha > 0;
+  }, { timeout: 2500, polling: 80 }).then(() => true, () => false);
+  assert.ok(drawn, 'paused battlefield should repaint the loaded monster without advancing combat');
+  assert.equal(await tick(), before);
+});
+
 // Capture the composited WebGL frame. readPixels outside the render callback is unreliable when
 // preserveDrawingBuffer is false. Exclude the HTML hit targets so a blank canvas cannot pass.
 async function scenePixels(canvas) {

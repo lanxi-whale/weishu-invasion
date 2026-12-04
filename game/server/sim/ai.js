@@ -798,8 +798,10 @@ function advanceRoute(b, e, dt, R, standing = false) {
       if (!R.pts || R.version !== b.grid.version) planLeg(b, e, leg);
       if (R.ptIdx >= R.pts.length) break;
       const p = R.pts[R.ptIdx];
-      const dx = p.x - e.x, dy = p.y - e.y;
+      const fromX = e.x, fromY = e.y;
+      const dx = p.x - fromX, dy = p.y - fromY;
       const d = hypot(dx, dy);
+      const moved = Math.min(d, dist);
       if (d <= dist) {
         e.x = p.x; e.y = p.y;
         dist -= d;
@@ -808,6 +810,10 @@ function advanceRoute(b, e, dt, R, standing = false) {
         e.x += (dx / d) * dist;
         e.y += (dy / d) * dist;
         dist = 0;
+      }
+      if (moved > 1e-9 && e.invasionBonds?.version === 'invasion-v2' && b.hasHook('invasionRouteMove')) {
+        b.emit('invasionRouteMove', { enemy: e, fromX, fromY, distance: moved });
+        if (!e.alive) return;
       }
       if (b._checkBlock(e)) return;
     }
@@ -1025,7 +1031,7 @@ function enemyAttack(b, e, prevCd) {
   e.lastAttackAt = b.time;
   e.stats.attacks++;
   const attackId = ++b._attackSeq;
-  if (targets.length && b._hooks.enemyAttackCommitted) b.emit('enemyAttackCommitted', { enemy: e, attackId });
+  if (targets.length && b._hooks.enemyAttackCommitted) b.emit('enemyAttackCommitted', { enemy: e, attackId, targets });
   const type = dmgType === 'heal' ? 'arts' : dmgType;
   const rangedShot = radius > 0 && !(e.blockedBy && targets[0] === e.blockedBy && radius < 1);
   // content-resolved attacks (`e.profile.deferHit`: 帝国炮火先兆者's shell landing 3 s later): the attack itself happens
@@ -1048,7 +1054,7 @@ function enemyAttack(b, e, prevCd) {
       b.addProjectile({ from: e, target: t, speed: PROJECTILE_SPEEDS.enemy, visual: 'enemy', source: e, onHit: (c) => hit(c.target, true) });
     } else hit(t);
   }
-  if (b._hooks.attack) b.emit('attack', { attacker: e, targets, targetDeployments, isSkill: false });
+  if (b._hooks.attack) b.emit('attack', { attacker: e, targets, targetDeployments, isSkill: false, attackId });
   e.atkCd = e.s.interval;
   // stands for the rest of its attack clip (attackStand; the wind-up was stood before the strike) — every enemy, blocked
   // or not: PRTS 状态机, an enemy's ATTACK / COMBAT state "攻击结束后回退到MOVE状态" and checks only 异常状态 every frame

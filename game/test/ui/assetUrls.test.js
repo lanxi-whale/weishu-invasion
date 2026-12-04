@@ -12,6 +12,8 @@ import {
   enemyIconUrl, tokenAvatarUrl, factionIconUrl, titleIconUrl, effectIconUrl,
 } from '../../public/js/ui/assetUrls.js';
 
+import { data } from '../../public/js/data.js';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const load = (f) => JSON.parse(readFileSync(path.join(ROOT, 'data', f), 'utf8'));
 const m = load('assets.json');
@@ -98,6 +100,25 @@ describe('assetUrls', () => {
     assert.ok(effectIconUrl(m, { iconKind: 'garrison' }));
     assert.equal(effectIconUrl(m, { iconKind: 'x' }), null);
     assert.ok(uiUrl(m, 'hudPanel/icon_hp'));
+  });
+  test('revised invasion bonds resolve old icon aliases through the active data store', () => {
+    const bondId = 'mon_v2_test_alias';
+    const iconSource = 'mon_main_rush';
+    const local = '/assets/local/ui/invasion-bonds/rush.webp';
+    const fallback = '/assets/bond/rush.webp';
+    const manifest = { bonds: { [iconSource]: fallback } };
+    const bonds = { [bondId]: { bondId, iconSource } };
+    data.setContent({ id: 'revised-invasion', values: { bonds, local: { groups: {
+      'ui/invasion-bonds': { [iconSource]: { path: local } },
+    } } } });
+    try {
+      assert.equal(bondIconUrl(manifest, bondId), local);
+      data.setContent({ id: 'revised-invasion-without-art', values: { bonds } });
+      assert.equal(bondIconUrl(manifest, bondId), fallback);
+      assert.equal(bondIconUrl(manifest, 'mon_v2_unknown'), null);
+    } finally {
+      data.setContent(null);
+    }
   });
   test('uses the selected invasion leader portrait for its strategy and falls back to the original icon', () => {
     const leaderKey = 'enemy_1050_lslime';

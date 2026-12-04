@@ -816,10 +816,13 @@ html[data-camp="monster"] :is(.settle__next, .sbtn--primary) img.settle__btnbg {
 .bond .bond__icon {
   width: 58%; height: 58%;
 }
-.bond .bond__icon:not([src*="-etched-"]) {
+.bond .bond__icon:not([src*="-etched-"], [src*="/icons/invasion-bonds/mon_v2_addon_"]) {
   filter: brightness(0) invert(1) !important;
 }
 .bond .bond__icon[src*="-etched-"] { width: 72%; height: 72%; }
+.bond .bond__icon[src*="/icons/invasion-bonds/mon_v2_addon_"] {
+  width: 70%; height: 70%; filter: none !important;
+}
 .bond .bond__glyph { color: var(--invasion-ink) !important; }
 .bond :is(.bond__icon, .bond__glyph) { opacity: .46; }
 .bond.is-active:not(.is-disabled) .bond__core {

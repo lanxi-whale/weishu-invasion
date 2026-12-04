@@ -170,6 +170,7 @@ export class FieldRunner {
         b.step();
       } catch (e) {
         this.crashes++;
+        f.failed = true;
         this.m.reportError(`field ${f.fieldId} step`, e);
         this._forceField(f, 'timeout');
       }

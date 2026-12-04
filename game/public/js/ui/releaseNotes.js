@@ -47,6 +47,7 @@ export function ReleaseMarkdown({ text }) {
 }
 
 export function ReleaseNotesHost() {
+  const version = globalThis.window?.__SP_CAMP__?.releaseVersion ?? APP_VERSION;
   const safe = useStore((s) => ['title', 'lobby'].includes(selectRoute(s)) && !s.ui.restoring);
   const serial = useStore((s) => s.serial, Object.is, request);
   const [sections, setSections] = useState([]);
@@ -60,7 +61,7 @@ export function ReleaseNotesHost() {
     const manual = serial !== handled.current;
     if (!manual && attempted.current) return undefined;
     let seen = false;
-    try { seen = localStorage.getItem(RELEASE_SEEN_PREFIX + APP_VERSION) === '1'; } catch { /* private mode: once per page */ }
+    try { seen = localStorage.getItem(RELEASE_SEEN_PREFIX + version) === '1'; } catch { /* private mode: once per page */ }
     // 4v4：从阵营选择直接进对局时不弹更新说明（新阵营第一次进来时没必要挡一下）
     if (!manual && (seen || globalThis.__SP_AUTO_ENTER__ || globalThis.__SP_AUTO_ENTER_DONE__ || globalThis.__SP_NO_NOTES__)) return undefined;
     let cancelled = false;
@@ -68,7 +69,7 @@ export function ReleaseNotesHost() {
       if (!res.ok) throw new Error(`CHANGELOG: ${res.status}`);
       return res.text();
     }).then((text) => {
-      const entries = releaseSections(text, APP_VERSION);
+      const entries = releaseSections(text, version);
       if (!entries.length) throw new Error('Missing current release');
       if (cancelled) return;
       setSections(entries); setIndex(0); setFailed(false); setOpen(true);
@@ -79,10 +80,10 @@ export function ReleaseNotesHost() {
       if (manual) { setFailed(true); setOpen(true); }
     });
     return () => { cancelled = true; };
-  }, [safe, serial]);
+  }, [safe, serial, version]);
   const close = () => {
     if (!failed && sections.length) {
-      try { localStorage.setItem(RELEASE_SEEN_PREFIX + APP_VERSION, '1'); } catch { /* private mode */ }
+      try { localStorage.setItem(RELEASE_SEEN_PREFIX + version, '1'); } catch { /* private mode */ }
     }
     setOpen(false);
   };

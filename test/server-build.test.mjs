@@ -22,6 +22,12 @@ test('the launcher distinguishes editor and bridge updates from live wave and ba
     assert.notEqual(next, previous, file);
     previous = next;
   }
+  write('package.json', JSON.stringify({ version: '2.1.0' }));
+  const release = computeServerBuild(root);
+  assert.notEqual(release, previous);
+  write('package.json', JSON.stringify({ version: '2.1.1' }));
+  previous = computeServerBuild(root);
+  assert.notEqual(previous, release);
   write('bridge/wave.json', 'new wave');
   write('data/balance.local.json', 'saved settings');
   assert.equal(computeServerBuild(root), previous);

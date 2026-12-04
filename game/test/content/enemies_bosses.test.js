@@ -15,10 +15,14 @@ import { spawnYanyou } from '../../server/sim/content/tokens.js';
 import { attackWindup } from '../../server/sim/ai.js';
 
 const E = JSON.parse(fs.readFileSync(new URL('../../data/enemies.json', import.meta.url), 'utf8'));
+const extraEnemies = JSON.parse(fs.readFileSync(new URL('../../data/versions/act3autochess-v3_1/enemies.json', import.meta.url), 'utf8'));
 const W = JSON.parse(fs.readFileSync(new URL('../../data/waves.json', import.meta.url), 'utf8'));
-const { KITS, STATS_ONLY, EROSION, EROSION_BURST } = enemiesMod;
+const { STATS_ONLY, EROSION, EROSION_BURST } = enemiesMod;
+const KITS = { ...enemiesMod.KITS, ...Object.fromEntries(Object.entries(enemiesMod.NATIVE_INVASION_KITS)
+  .filter(([key]) => E[key] || extraEnemies[key])) };
 const { BOSS_KITS, PART_TRANSFER, BLADE_TRANSFER, DRONE_LINK_BASE, droneLinkBase } = bossesMod;
 const { HUSK_REBIRTH, TRANSLATOR_CHANGE } = enemiesMod;
+const nativeDefinition = key => E[key] ?? extraEnemies[key];
 
 const BIG = [];
 for (let dr = -4; dr <= 4; dr++) for (let dc = -12; dc <= 12; dc++) BIG.push([dr, dc]);
@@ -41,7 +45,7 @@ function arena(o = {}) {
   const { chess = {}, kits = {}, enemies = [], ...rest } = o;
   return makeBattle({
     content: 'generic', extraContent: [enemiesMod, bossesMod], seed: 7, autoFinish: false, timeLimit: 600,
-    defs: { chess: { ...CHESS, ...chess } }, kits: { ...KITSIN, ...kits }, enemies, captureNoisy: !!o.captureNoisy, ...rest,
+    defs: { chess: { ...CHESS, ...chess }, enemies: { ...extraEnemies, ...E } }, kits: { ...KITSIN, ...kits }, enemies, captureNoisy: !!o.captureNoisy, ...rest,
   });
 }
 const pool = (hp) => ({ hp, maxHp: hp, damage(pid, a) { this.hp = Math.max(0, this.hp - a); } });
@@ -63,7 +67,7 @@ test('every enemy key is authored (enemies.js / bosses.js) or listed as stats-on
     const n = (KITS[k] ? 1 : 0) + (BOSS_KITS[k] ? 1 : 0) + (STATS_ONLY[k] ? 1 : 0);
     assert.equal(n, 1, `${k} ${E[k].name}`);
   }
-  for (const k of [...Object.keys(KITS), ...Object.keys(BOSS_KITS), ...Object.keys(STATS_ONLY)]) assert.ok(E[k], `unknown key ${k}`);
+  for (const k of [...Object.keys(KITS), ...Object.keys(BOSS_KITS), ...Object.keys(STATS_ONLY)]) assert.ok(nativeDefinition(k), `unknown key ${k}`);
 });
 
 test('stats-only enemies attach no ability and fight with their data stats', () => {
@@ -84,11 +88,12 @@ const SILENCE_BY_TEMPLATE = new Set(['enemy_1267_nhpbr', 'enemy_1267_nhpbr_2']);
 test('沉默: exactly the abilities whose handbook line is SILENCE-flagged can be silenced (every authored enemy), plus 萨卡兹枯朽战士 / 组长\'s death fog', () => {
   const h = arena();
   h.step();
-  for (const key of [...Object.keys(KITS), ...Object.keys(BOSS_KITS)]) {
+  for (const key of [...Object.keys(enemiesMod.KITS).filter(id => E[id]), ...Object.keys(BOSS_KITS)]) {
     const e = put(h, key, [10, 7]);
-    const data = E[key].abilities.some((a) => a.format === 'SILENCE') || SILENCE_BY_TEMPLATE.has(key);
+    const record = nativeDefinition(key);
+    const data = record.abilities.some((a) => a.format === 'SILENCE') || SILENCE_BY_TEMPLATE.has(key);
     const kit = !!(e.mem.ab && e.mem.ab.list.some((a) => a && (a.sil || a.silAware)));
-    assert.equal(kit, data, `${nm(key)}: ${E[key].abilities.map((a) => `[${a.format}]${a.text}`).join(' / ')}`);
+    assert.equal(kit, data, `${nm(key)}: ${record.abilities.map((a) => `[${a.format}]${a.text}`).join(' / ')}`);
     h.b.kill(e, null);
     if (e.alive) { for (const a of e.mem.ab.list) a.state = 'form2'; h.b.kill(e, null); }
   }
