@@ -23,6 +23,8 @@
 
 | 版本 | 文件 | 说明 |
 |---|---|---|
+| **v2.3.1**（最新） | [夸克网盘](https://pan.quark.cn/s/b28cd78f48ac?pwd=mEcy)（提取码 `mEcy`） | **整合包**：本体+素材+运行环境（2.02 GB） |
+| v2.3.1 | [Releases](../../releases/tag/v2.3.1) | 本体 115MB / 素材 1.91GB / **只换图标的 489KB 补丁** / 更新日志 / 发行校验 |
 | **v1.2.0** | [夸克网盘](https://pan.quark.cn/s/db3b63a84f84?pwd=duGc)（提取码 `duGc`） | **整合包**：本体+素材+运行环境，一份解压就能玩 |
 | **v2.0.0 测试版** | [Releases](../../releases/tag/v2.0.0-test) | **怪物羁绊大改 + 每个怪物新增特质**（整合包分两卷 + 设计修订稿 xlsx） |
 | v1.2.0 | [4v4-windows-v1.2.0.zip](../../releases/download/v1.2.0/4v4-windows-v1.2.0.zip) | 本体（100 MB），素材另下 |
