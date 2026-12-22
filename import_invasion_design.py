@@ -275,6 +275,79 @@ def apply_main_bond_classification(design):
             bond["kind"] = "minor"
 
 
+def apply_faction_update(design):
+    """Keep the original workbook keys and the add-on roster stable."""
+    bonds, traits = design["bonds"], design["traits"]
+    names = {
+        "relief": "骑士团", "rhine": "哥伦比亚", "ranging": "校射",
+        "court": "萨卡兹", "bloodline": "鲜血王庭", "slug": "源石虫", "souls": "死魂灵",
+        "airstrike": "无人机", "ensemble": "巫王余响", "budding": "变异生物",
+        "convoy": "鸭爵金币", "carnival": "狂欢节", "theater": "蓝卡坞",
+        "jailbreak": "曼斯菲尔德", "pursuit": "追猎", "escort": "盾援", "rebirth": "遗泽",
+    }
+    for key, name in names.items():
+        bonds["mon_v2_" + key]["name"] = name
+    # The four film units can still reach both camera stages without the troupe spectator.
+    theater = bonds["mon_v2_theater"]
+    theater["members"].remove("enemy_2009_csaudc")
+    theater["thresholds"][1] = theater["stages"][1]["threshold"] = 4
+    bonds["mon_v2_pathfinder"]["members"].remove("enemy_1406_chghmr")
+    # The LT guards now share the electric field with the four Rhine Lab units.
+    guards = ("enemy_1328_cbjedi", "enemy_1329_cbshld")
+    arena = bonds["mon_v2_relief"]
+    for guard in guards:
+        arena["members"].remove(guard)
+    arena["thresholds"][1] = arena["stages"][1]["threshold"] = 3
+    arena["stages"][1]["desc"] = arena["stages"][1]["desc"].replace("触发换防", "触发「骑士团」")
+    arena["example"] = ("锋盔骑士团学徒独自入场时给自己加盾。护盾被击破时，附近生命比例最低的沸血骑士团精锐会获得鼓舞和治疗，"
+                        "若正在被阻挡，还能触发接替决斗。三种骑士上阵时，学徒会再获得一层护盾。")
+    bonds["mon_v2_rhine"]["example"] = ("弧光镜卫承伤获得护盾，护盾被击破后在脚下留下电场。"
+                                       "弧光锋卫持盾普攻降低目标法术抗性，让电场造成更多伤害。")
+    additions = {
+        "rhine": guards,
+        "dublinn": ("enemy_1172_dugago",),     # 守墓石像
+        "bloodline": ("enemy_1360_dfello",),   # 新生血裔
+        "decay": ("enemy_1270_nhstlk",),       # 逐腐兽
+        "delegation": ("enemy_1388_wingnt",),  # “投石机”
+        "hounds": ("enemy_1165_duhond",),      # 深池侦察犬
+        "shieldline": ("enemy_1026_aghost", "enemy_1000_gopro_2"),  # 幽灵组长、猎狗pro
+        "ranging": ("enemy_1406_chghmr",),     # 战线推进者
+        "pursuit": ("enemy_2009_csaudc", "enemy_1403_gunsho", "enemy_1402_tgshd_2"),
+        "escort": ("enemy_10124_uashld_2",),   # 集团军中坚盾卫
+    }
+    for key, members in additions.items():
+        bonds["mon_v2_" + key]["members"].extend(members)
+    for key, bond in bonds.items():
+        unique(bond["members"], key)
+        require(set(bond["members"]) <= traits.keys(), f"unknown recruit for {key}")
+        require(bond["thresholds"][-1] <= len(bond["members"]), f"unreachable tier for {key}")
+    for enemy, trait in traits.items():
+        trait["bonds"] = [key for key, bond in bonds.items() if enemy in bond["members"]]
+        require(any(bonds[key]["kind"] != "addon" for key in trait["bonds"]), f"missing pool bond for {enemy}")
+        trait["link"] = trait["link"].replace("押运护盾", "「鸭爵金币」的护盾")
+    # Keep suggested partners in the same draw after the transfers.
+    traits["enemy_1328_cbjedi"].update(partner="enemy_1329_cbshld",
+        link="锋卫持盾时普攻降低目标的法术抗性，镜卫破盾后留下的电场能对该目标造成更多伤害。")
+    traits["enemy_1329_cbshld"].update(partner="enemy_1328_cbjedi",
+        link="镜卫承伤获得护盾，破盾后在脚下留下电场。让锋卫在附近持盾攻击，降低电场内目标的法术抗性。")
+    traits["enemy_1104_lfkght"].update(partner="enemy_1103_wdkght_2",
+        link="学徒先行入场给自己加盾，破盾时可鼓舞附近低血的沸血骑士，使其在受阻挡时反击。")
+    traits["enemy_1103_wdkght_2"].update(partner="enemy_1104_lfkght",
+        link="让沸血骑士在学徒身边接敌。学徒破盾时若鼓舞到被阻挡的沸血骑士，可触发接替决斗。")
+    traits["enemy_1252_lysytb_2"]["link"] = "复制体给动力装甲补盾，护盾被击破后可再次触发过载并刷新电场。"
+    traits["enemy_1254_lypa_2"]["link"] = "复制体补的护盾被击破时，动力装甲能发动过载，并在脚下留下持续伤害的电场。"
+    traits["enemy_2009_csaudc"].update(partner="enemy_1403_gunsho",
+        link="看客被阻挡时给干员施加破绽，速射轻弩手可以追击该目标，并用直击波及另一名干员。")
+    traits["enemy_10094_crstf"].update(partner="enemy_10097_crshd",
+        link="设计师被阻挡时施加破绽，收音师即使位于摄影区域内，也能对相邻干员造成伤害。")
+    traits["enemy_1213_mtrsnp"].update(partner="enemy_1219_mtrbty",
+        link="信使打空弹匣后标记目标，狙击手用带弹普攻追击，忽略部分防御并补回弹药。")
+    traits["enemy_1406_chghmr"].update(partner="enemy_10162_mnctpt",
+        link="推进者普攻阻挡者时可校准其地块，自制投石机随后攻击该格，溅射周围干员。")
+    final_stage = bonds["mon_v2_bloodline"]["stages"][-1]
+    final_stage["desc"] = final_stage["desc"].replace("受伤原生血裔", "受伤的鲜血王庭原生成员")
+
+
 def validate_cards(design):
     for name in CHESS_DIR.glob("**/chess.json"):
         chess = json.loads(name.read_bytes())
@@ -299,6 +372,7 @@ def main():
     apply_monster_membership_update(design)
     apply_addon_update(design)
     apply_main_bond_classification(design)
+    apply_faction_update(design)
     validate_cards(design)
     design_hash = json.dumps(design, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     final = { "version": design.pop("version"), "revision": sha256(design_hash.encode("utf-8")).hexdigest(), **design }

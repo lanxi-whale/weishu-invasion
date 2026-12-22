@@ -28,7 +28,7 @@ function Test-Servers {
     $assignment = [regex]::Match($script, '(?m)^window\.__SP_CAMP__ = (\{.+\});\r?$')
     if (!$assignment.Success) { return $false }
     $config = ConvertFrom-Json -InputObject $assignment.Groups[1].Value
-    if (!$config.versionDataSnapshot -or $config.camp -ne 'ops' -or $config.front -ne $opsPort -or $config.ports.monster -ne $monPort) { return $false }
+    if (!$config.versionDataSnapshot -or !$config.serverBuild -or $config.camp -ne 'ops' -or $config.front -ne $opsPort -or $config.ports.monster -ne $monPort) { return $false }
 
     $opsVersions = $opsHealth.versions.enabled -join ','
     $monVersions = $monHealth.versions.enabled -join ','
@@ -40,6 +40,7 @@ import { computeBuildTag as opsBuild } from './game_ops/server/http/buildTag.js'
 import { computeBuildTag as monsterBuild } from './game/server/http/buildTag.js';
 import { versionDataDir as opsDataDir } from './game_ops/server/data.js';
 import { versionDataDir as monsterDataDir } from './game/server/data.js';
+import { computeServerBuild } from './bridge/server-build.js';
 
 function localBuild(folder, versions, buildTag, dataDir) {
   const servedVersionDirs = versions.split(',').map(id => dataDir(id)).filter(Boolean);
@@ -50,13 +51,14 @@ const [, , opsVersions, monsterVersions] = process.argv;
 console.log(JSON.stringify({
   ops: localBuild('game_ops', opsVersions, opsBuild, opsDataDir),
   monster: localBuild('game', monsterVersions, monsterBuild, monsterDataDir),
+  server: computeServerBuild(),
 }));
 '@ | & $nodePath --input-type=module - $opsVersions $monVersions
       if ($LASTEXITCODE -ne 0) { return $false }
       $expectedBuilds[$versionKey] = ConvertFrom-Json -InputObject $tags
     }
     $expected = $expectedBuilds[$versionKey]
-    return $expected.ops -and $expected.monster -and $opsHealth.build -eq $expected.ops -and $monHealth.build -eq $expected.monster
+    return $expected.ops -and $expected.monster -and $opsHealth.build -eq $expected.ops -and $monHealth.build -eq $expected.monster -and $config.serverBuild -eq $expected.server
   } catch { return $false }
 }
 

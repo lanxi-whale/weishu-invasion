@@ -1,18 +1,7 @@
-# 依赖与构建产物
-node_modules/
-__pycache__/
-*.pyc
-.cache/
-
-# 大素材（走 Releases）
-game/public/assets/
-
-# 本地客户端数据、备份、演示、运维副本
+# Extracted official tables, schemas, build outputs and local rollback copies.
 local-client-data/
-_backup_*/
-demo/
-
-# 内部交接文档，不进公开仓库
-交接文档.md
-交接-*.md
-*.lock
+data/round_scaling.local.json
+data/round_scaling.local.json.*.tmp
+data/balance.local.json
+data/balance.local.json.*.tmp
+__pycache__/

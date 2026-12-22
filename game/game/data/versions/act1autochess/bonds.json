@@ -1,0 +1,958 @@
+{
+ "mon_main_yan": {
+  "bondId": "mon_main_yan",
+  "name": "炎",
+  "identifier": 900,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 900,
+  "powerIdList": [
+   "monpow_yan"
+  ],
+  "iconId": "icon_main_yan",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   7
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【炎】怪物羁绊 · 池内 8 只\n【4 种】每回合前 6 个由本席炎怪倒下后产生的器物获得移速 +30%，持续 6 秒。生成时使附近 2 格内同席炎怪造成的伤害 +15%，持续 4 秒。\n【7 种】器物上限提高到 10 个，移速 +45%，持续 8 秒。附近炎怪造成的伤害 +25%，持续 6 秒。重复获得增伤时刷新持续时间。",
+  "monTier": "main"
+ },
+ "mon_main_seaborn": {
+  "bondId": "mon_main_seaborn",
+  "name": "海嗣",
+  "identifier": 901,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 901,
+  "powerIdList": [
+   "monpow_seaborn"
+  ],
+  "iconId": "icon_main_seaborn",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   7
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【海嗣】怪物羁绊 · 池内 10 只\n【4 种】本席所有海嗣造成伤害时，附加相当于自身攻击力 10% 的神经损伤。海嗣引发神经爆发时，真实伤害和眩晕时长各提高 20%。\n【7 种】海嗣被击倒时分裂出 1 个沿原路线行进的子体。子体无法再次分裂。神经爆发伤害和眩晕时长的加成提高至 50%，附加的神经损伤仍为攻击力的 10%。",
+  "monTier": "main"
+ },
+ "mon_main_slug": {
+  "bondId": "mon_main_slug",
+  "name": "源石虫",
+  "identifier": 902,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 902,
+  "powerIdList": [
+   "monpow_slug"
+  ],
+  "iconId": "icon_main_slug",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   7
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【源石虫】怪物羁绊 · 池内 8 种\n在场 4 种不同的【源石虫】时，每个【源石虫】单位增加 3 只怪物。\n在场 7 种不同的【源石虫】时，每个【源石虫】单位增加 6 只怪物。\n只生效最高档，不叠加。",
+  "monTier": "main"
+ },
+ "mon_main_court": {
+  "bondId": "mon_main_court",
+  "name": "萨卡兹",
+  "identifier": 903,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 903,
+  "powerIdList": [
+   "monpow_court"
+  ],
+  "iconId": "icon_main_court",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   7
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【萨卡兹】怪物羁绊 · 池内 8 只\n【4 种】本席萨卡兹首次命中每名干员时标记该干员 5 秒。受到本席萨卡兹的物理和法术伤害 +12%。每名干员每回合触发一次。\n【7 种】标记期间受到的伤害加成提高到 22%。",
+  "monTier": "main"
+ },
+ "mon_main_decay": {
+  "bondId": "mon_main_decay",
+  "name": "萨卡兹·枯朽",
+  "identifier": 904,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 904,
+  "powerIdList": [
+   "monpow_decay"
+  ],
+  "iconId": "icon_main_decay",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   7
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【萨卡兹·枯朽】怪物羁绊 · 池内 19 只\n【4 种】本席枯朽怪及其重生造物身处源石污染区或邻近另一只同席大君之触、大君之赐时，普攻附带攻击力 12% 的凋亡损伤。\n【7 种】附加凋亡损伤提高到攻击力的 22%。",
+  "monTier": "main"
+ },
+ "mon_main_reunion": {
+  "bondId": "mon_main_reunion",
+  "name": "整合运动",
+  "identifier": 905,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 905,
+  "powerIdList": [
+   "monpow_reunion"
+  ],
+  "iconId": "icon_main_reunion",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   7
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【整合运动】怪物羁绊 · 池内 15 只\n【4 种】同席整合运动的近战怪与远程怪相距 2 格以内时，近战怪受到的伤害 −12%，远程怪攻击力 +12%。\n【7 种】近战怪受到的伤害 −20%，远程怪攻击力 +20%。",
+  "monTier": "main"
+ },
+ "mon_main_drone": {
+  "bondId": "mon_main_drone",
+  "name": "无人机",
+  "identifier": 906,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 906,
+  "powerIdList": [
+   "monpow_drone"
+  ],
+  "iconId": "icon_main_drone",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   7
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【无人机】怪物羁绊 · 池内 7 只\n【4 种】本席每个红门每回合首架无人机获得 20% 最大生命的护盾，持续 6 秒。有护盾时，能选中它的远程干员在无人机中优先攻击它。\n【7 种】护盾提高到 35% 最大生命。",
+  "monTier": "main"
+ },
+ "mon_main_witchking": {
+  "bondId": "mon_main_witchking",
+  "name": "巫王乐团",
+  "identifier": 907,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 907,
+  "powerIdList": [
+   "monpow_witchking"
+  ],
+  "iconId": "icon_main_witchking",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   6
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【巫王乐团】怪物羁绊 · 池内 6 只\n【4 种】本席首只乐团怪入场 4 秒后，圆号手和鼓手进入激昂变奏，管乐家进入沉郁变奏，持续 5 秒。每席每回合最多发动一次，每次变奏中同一干员最多受到一次变奏眩晕。\n【6 种】变奏持续 7 秒，每席每回合最多发动两次。同一场战斗内，第二次变奏在首次开始 12 秒后发动。",
+  "monTier": "main"
+ },
+ "mon_main_phantasm": {
+  "bondId": "mon_main_phantasm",
+  "name": "假想敌",
+  "identifier": 908,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 908,
+  "powerIdList": [
+   "monpow_phantasm"
+  ],
+  "iconId": "icon_main_phantasm",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   7
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【假想敌】怪物羁绊 · 池内 11 只\n【4 种】干员受到某种本席假想敌的寄生、毒雾、降攻速、减阻挡或禁疗影响时，另一种本席假想敌命中该干员额外造成攻击力 25% 的法术伤害。每名干员每 6 秒触发一次。\n【7 种】附加法术伤害提高到攻击力的 45%。",
+  "monTier": "main"
+ },
+ "mon_main_infection": {
+  "bondId": "mon_main_infection",
+  "name": "感染",
+  "identifier": 909,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 909,
+  "powerIdList": [
+   "monpow_infection"
+  ],
+  "iconId": "icon_main_infection",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   7
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【感染】怪物羁绊 · 池内 10 只\n【4 种】感染怪倒下时，在所在格及上下左右留下 4 秒污染，每秒造成死者攻击力 12% 的法术伤害。每名干员每次只结算伤害最高的一处。\n【7 种】每秒伤害提高到死者攻击力的 22%。",
+  "monTier": "main"
+ },
+ "mon_main_abyss": {
+  "bondId": "mon_main_abyss",
+  "name": "深池",
+  "identifier": 910,
+  "isCore": true,
+  "bondType": "SEASON",
+  "bondOrder": 910,
+  "powerIdList": [
+   "monpow_abyss"
+  ],
+  "iconId": "icon_main_abyss",
+  "activeCount": 4,
+  "thresholds": [
+   4,
+   7
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【深池】怪物羁绊 · 池内 9 只\n【4 种】1 格内每有一种其他同席深池怪，自身防御力 +12%，最多计算两种。\n【7 种】每种提供的防御力提高到 +20%。",
+  "monTier": "main"
+ },
+ "mon_minor_snow": {
+  "bondId": "mon_minor_snow",
+  "name": "雪怪",
+  "identifier": 911,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 911,
+  "powerIdList": [
+   "monpow_snow"
+  ],
+  "iconId": "icon_minor_snow",
+  "activeCount": 2,
+  "thresholds": [
+   2
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【雪怪】怪物羁绊 · 池内 2 只\n【2 种】本席每种雪怪首次命中每名干员时，施加持续 3 秒的寒冷。两种雪怪连续命中可触发冻结。",
+  "monTier": "minor"
+ },
+ "mon_minor_special": {
+  "bondId": "mon_minor_special",
+  "name": "特殊",
+  "identifier": 912,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 912,
+  "powerIdList": [
+   "monpow_special"
+  ],
+  "iconId": "icon_minor_special",
+  "activeCount": 2,
+  "thresholds": [
+   2,
+   4
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【特殊】怪物羁绊 · 池内 4 只\n【2 种】特殊怪物全属性在回合加成结算后再乘算，提升 100%。每只被干员方击倒的特殊怪物按等阶给击倒者发放资金，三阶 1、四阶 2、六阶 4。\n【4 种】特殊怪物全属性加成提升至 160%，击倒资金仍按等阶发放。",
+  "monTier": "minor"
+ },
+ "mon_minor_carnival": {
+  "bondId": "mon_minor_carnival",
+  "name": "狂欢",
+  "identifier": 913,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 913,
+  "powerIdList": [
+   "monpow_carnival"
+  ],
+  "iconId": "icon_minor_carnival",
+  "activeCount": 2,
+  "thresholds": [
+   2
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【狂欢】怪物羁绊 · 池内 3 只\n【2 种】狂欢怪首次退出隐匿或节日气球被击倒时，附近 2 格内同席怪物攻速 +20，持续 4 秒。每席每 8 秒触发一次。",
+  "monTier": "minor"
+ },
+ "mon_minor_sankta": {
+  "bondId": "mon_minor_sankta",
+  "name": "萨科塔",
+  "identifier": 914,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 914,
+  "powerIdList": [
+   "monpow_sankta"
+  ],
+  "iconId": "icon_minor_sankta",
+  "activeCount": 2,
+  "thresholds": [
+   2,
+   4
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【萨科塔】怪物羁绊 · 池内 4 只\n【2 种】自身首次解除恐惧或首次消耗弹药时，移速 +15%，攻速 +15，持续 4 秒。\n【4 种】移速加成提高到 +25%，攻速加成提高到 +25。",
+  "monTier": "minor"
+ },
+ "mon_minor_theater": {
+  "bondId": "mon_minor_theater",
+  "name": "剧场",
+  "identifier": 915,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 915,
+  "powerIdList": [
+   "monpow_theater"
+  ],
+  "iconId": "icon_minor_theater",
+  "activeCount": 2,
+  "thresholds": [
+   2,
+   4
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【剧场】怪物羁绊 · 池内 5 只\n【2 种】本席首只剧场怪命中干员或被其阻挡时，在干员所在格及上下左右生成摄影区，持续 5 秒。区内干员受到本席剧场怪的神经损伤 +15%。\n【4 种】摄影区持续 8 秒，区内神经损伤加成提高到 +25%。",
+  "monTier": "minor"
+ },
+ "mon_minor_prisoner": {
+  "bondId": "mon_minor_prisoner",
+  "name": "囚犯",
+  "identifier": 916,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 916,
+  "powerIdList": [
+   "monpow_prisoner"
+  ],
+  "iconId": "icon_minor_prisoner",
+  "activeCount": 2,
+  "thresholds": [
+   2,
+   4
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【囚犯】怪物羁绊 · 池内 4 只\n【2 种】囚犯解放所需的攻击次数 −1，最少 1 次。\n【4 种】所需次数 −2，最少 1 次。解放时回复 25% 已损失生命。",
+  "monTier": "minor"
+ },
+ "mon_minor_arc": {
+  "bondId": "mon_minor_arc",
+  "name": "弧光",
+  "identifier": 917,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 917,
+  "powerIdList": [
+   "monpow_arc"
+  ],
+  "iconId": "icon_minor_arc",
+  "activeCount": 2,
+  "thresholds": [
+   2
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【弧光】怪物羁绊 · 池内 2 只\n【2 种】入场后前 3 次受击时受到的伤害 −20%，这些攻击附带的推拉距离 −25%。",
+  "monTier": "minor"
+ },
+ "mon_minor_visitor": {
+  "bondId": "mon_minor_visitor",
+  "name": "访问团",
+  "identifier": 918,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 918,
+  "powerIdList": [
+   "monpow_visitor"
+  ],
+  "iconId": "icon_minor_visitor",
+  "activeCount": 2,
+  "thresholds": [
+   2,
+   4
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【访问团】怪物羁绊 · 池内 4 只\n【2 种】本席首只访问团怪倒下时，在其所在格及上下左右留下封冻区，持续 4 秒。本席访问团在区内防御力 +15%。\n【4 种】封冻区持续 6 秒，区内防御力 +25%，法术抗性 +8。",
+  "monTier": "minor"
+ },
+ "mon_minor_rhine": {
+  "bondId": "mon_minor_rhine",
+  "name": "莱茵生命",
+  "identifier": 919,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 919,
+  "powerIdList": [
+   "monpow_rhine"
+  ],
+  "iconId": "icon_minor_rhine",
+  "activeCount": 2,
+  "thresholds": [
+   2,
+   4
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【莱茵生命】怪物羁绊 · 池内 4 只\n【2 种】每只莱茵生命怪首次实际受到物理或法术伤害后，对该类伤害获得 20% 减伤，持续 6 秒。\n【4 种】减伤提高到 35%，持续 8 秒。",
+  "monTier": "minor"
+ },
+ "mon_minor_knight": {
+  "bondId": "mon_minor_knight",
+  "name": "骑士团",
+  "identifier": 920,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 920,
+  "powerIdList": [
+   "monpow_knight"
+  ],
+  "iconId": "icon_minor_knight",
+  "activeCount": 2,
+  "thresholds": [
+   2
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【骑士团】怪物羁绊 · 池内 3 只\n【2 种】本席首只骑士团怪倒下时，其余在场骑士回复 15% 最大生命，并在 4 秒内优先攻击可选目标中攻击力最高的干员。",
+  "monTier": "minor"
+ },
+ "mon_minor_water": {
+  "bondId": "mon_minor_water",
+  "name": "水",
+  "identifier": 921,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 921,
+  "powerIdList": [
+   "monpow_water"
+  ],
+  "iconId": "icon_minor_water",
+  "activeCount": 2,
+  "thresholds": [
+   2,
+   4
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【水】怪物羁绊 · 池内 7 只\n【2 种】水羁绊成员的普攻附带攻击力 8% 的侵蚀损伤。\n【4 种】侵蚀损伤提高到攻击力的 15%。本席水怪触发侵蚀爆发时，目标附近 2 格内同席水怪移速 +20%，持续 4 秒。",
+  "monTier": "minor"
+ },
+ "mon_minor_pathfinder": {
+  "bondId": "mon_minor_pathfinder",
+  "name": "寻路者",
+  "identifier": 922,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 922,
+  "powerIdList": [
+   "monpow_pathfinder"
+  ],
+  "iconId": "icon_minor_pathfinder",
+  "activeCount": 2,
+  "thresholds": [
+   2,
+   4
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 10,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【寻路者】怪物羁绊 · 池内 4 只\n【2 种】每只寻路者首次耗尽弹药后，4 秒后补 1 发。战线推进者首次被阻挡后的首击伤害 +15%。\n【4 种】弹药补充缩短到 2 秒，战线推进者首击伤害提高到 +25%。",
+  "monTier": "minor"
+ },
+ "mon_sub_special": {
+  "bondId": "mon_sub_special",
+  "name": "特异",
+  "identifier": 923,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 923,
+  "powerIdList": [
+   "monpow_special"
+  ],
+  "iconId": "icon_sub_special",
+  "activeCount": 3,
+  "thresholds": [
+   3,
+   6
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 0,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【特异】怪物羁绊 · 池内 24 只\n【3 种】首次受到眩晕、冻结或束缚时，控制持续时间 −25%。\n【6 种】控制持续时间 −45%。",
+  "monTier": "sub"
+ },
+ "mon_sub_fly": {
+  "bondId": "mon_sub_fly",
+  "name": "飞行",
+  "identifier": 924,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 924,
+  "powerIdList": [
+   "monpow_fly"
+  ],
+  "iconId": "icon_sub_fly",
+  "activeCount": 3,
+  "thresholds": [
+   3,
+   6
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 0,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【飞行】怪物羁绊 · 池内 18 只\n【3 种】连续 3 秒未受击时获得移速 +15%，受击后重新计时。\n【6 种】移速加成提高到 +25%。",
+  "monTier": "sub"
+ },
+ "mon_sub_times": {
+  "bondId": "mon_sub_times",
+  "name": "频次",
+  "identifier": 925,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 925,
+  "powerIdList": [
+   "monpow_times"
+  ],
+  "iconId": "icon_sub_times",
+  "activeCount": 3,
+  "thresholds": [
+   3,
+   6
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 0,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【频次】怪物羁绊 · 池内 7 只\n【3 种】自身及原生的器物或傀儡按受击次数结算时，需要多承受 1 次有效伤害。\n【6 种】需要多承受 2 次有效伤害。",
+  "monTier": "sub"
+ },
+ "mon_sub_element": {
+  "bondId": "mon_sub_element",
+  "name": "元素",
+  "identifier": 926,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 926,
+  "powerIdList": [
+   "monpow_element"
+  ],
+  "iconId": "icon_sub_element",
+  "activeCount": 3,
+  "thresholds": [
+   3,
+   6
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 0,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【元素】怪物羁绊 · 池内 13 只\n【3 种】原生能力施加的元素损伤 +15%。\n【6 种】元素损伤加成提高到 +25%。",
+  "monTier": "sub"
+ },
+ "mon_sub_dot": {
+  "bondId": "mon_sub_dot",
+  "name": "持续",
+  "identifier": 927,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 927,
+  "powerIdList": [
+   "monpow_dot"
+  ],
+  "iconId": "icon_sub_dot",
+  "activeCount": 3,
+  "thresholds": [
+   3,
+   6
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 0,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【持续】怪物羁绊 · 池内 7 只\n【3 种】原生持续伤害每次结算的伤害 +15%。\n【6 种】持续伤害加成提高到 +30%。",
+  "monTier": "sub"
+ },
+ "mon_sub_invisible": {
+  "bondId": "mon_sub_invisible",
+  "name": "隐匿",
+  "identifier": 928,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 928,
+  "powerIdList": [
+   "monpow_invisible"
+  ],
+  "iconId": "icon_sub_invisible",
+  "activeCount": 3,
+  "thresholds": [
+   3,
+   6
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 0,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【隐匿】怪物羁绊 · 池内 11 只\n【3 种】每次进入或退出隐匿时，对周围八格内的所有敌方单位各造成攻击力 100% 的伤害。入场时自带隐匿也触发，伤害类型沿用普攻。\n【6 种】每次触发的伤害提高到攻击力的 150%。",
+  "monTier": "sub"
+ },
+ "mon_sub_reflection": {
+  "bondId": "mon_sub_reflection",
+  "name": "折射",
+  "identifier": 929,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 929,
+  "powerIdList": [
+   "monpow_reflection"
+  ],
+  "iconId": "icon_sub_reflection",
+  "activeCount": 3,
+  "thresholds": [
+   3,
+   6
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 0,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【折射】怪物羁绊 · 池内 11 只\n【3 种】折射生效期间，首次受到法术伤害会使攻击者攻速 −15，持续 3 秒。同一干员每 6 秒最多触发一次，攻速降低效果取最高值。\n【6 种】攻速降低幅度提高到 −25。",
+  "monTier": "sub"
+ },
+ "mon_sub_critic": {
+  "bondId": "mon_sub_critic",
+  "name": "致命",
+  "identifier": 930,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 930,
+  "powerIdList": [
+   "monpow_critic"
+  ],
+  "iconId": "icon_sub_critic",
+  "activeCount": 3,
+  "thresholds": [
+   3,
+   6
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 0,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【致命】怪物羁绊 · 池内 25 只\n【3 种】对生命低于 35% 的干员造成的物理和法术伤害 +15%。\n【6 种】伤害加成提高到 +25%。",
+  "monTier": "sub"
+ },
+ "mon_sub_reborn": {
+  "bondId": "mon_sub_reborn",
+  "name": "复苏",
+  "identifier": 931,
+  "isCore": false,
+  "bondType": "SEASON",
+  "bondOrder": 931,
+  "powerIdList": [
+   "monpow_reborn"
+  ],
+  "iconId": "icon_sub_reborn",
+  "activeCount": 3,
+  "thresholds": [
+   3,
+   6
+  ],
+  "maxCount": null,
+  "thresholdTemplate": "count_threshold_upward",
+  "countMode": "BOARD",
+  "countsHand": false,
+  "countsGoldenOnly": false,
+  "activeType": "BATTLE",
+  "isActiveInDeck": false,
+  "noStack": false,
+  "weight": 0,
+  "maxInactiveBondCount": -1,
+  "layerMilestones": [],
+  "desc": "【复苏】怪物羁绊 · 池内 19 只\n【3 种】原生重生的单位和分裂、死亡召唤产生的子怪，每秒回复 4% 最大生命，持续 5 秒。\n【6 种】每秒回复量提高到 7% 最大生命。",
+  "monTier": "sub"
+ }
+}

@@ -5,6 +5,9 @@
 - bonds.json   → data/bonds.json   （主/小/副 三档羁绊）
 - 立绘         → data/assets.json  （chars[<enemyId>] = 怪物图标的 URL）
 
+新版羁绊与特质由 import_invasion_design.py 生成，并在服务启动时覆盖同一批官方棋子。
+本脚本保存旧版生成入口，供旧规则与对局回放读取。
+
 用法： python gen_game_monsters.py [--dry | --refresh-bond main_slug | --refresh-bond-effects | --refresh-tiers | --refresh-star-stats | --refresh-independent-variants]
 """
 import json, os, sys, shutil

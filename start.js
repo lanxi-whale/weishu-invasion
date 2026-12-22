@@ -13,7 +13,17 @@
 
 import http from 'node:http';
 import net from 'node:net';
+import { fileURLToPath } from 'node:url';
+import packageInfo from './package.json' with { type: 'json' };
+import { findPortableArt } from './bridge/portable-art.js';
+import { createBalanceAdmin } from './bridge/balance-admin.js';
+import { createRoundScalingStore } from './bridge/round-scaling.js';
+import { computeServerBuild } from './bridge/server-build.js';
+import { compileInvasionData, compileInvasionDefenseData } from './bridge/invasion-design.js';
 
+process.env.SP_INVASION_RULES ||= 'invasion-v2';
+const { version } = packageInfo;
+const revised = process.env.SP_INVASION_RULES === 'invasion-v2';
 const OPS_PORT = Number(process.env.OPS_PORT || 3100);
 const MON_PORT = Number(process.env.MON_PORT || 3101);
 const MON_HOST = (process.env.MON_HOST || 'monster.localhost').toLowerCase();
@@ -24,17 +34,19 @@ process.env.OPS_MODE = '1';
 process.env.SP_COMBAT = 'server';
 
 const ports = { ops: OPS_PORT, monster: MON_PORT };
+const installRoot = fileURLToPath(new URL('./', import.meta.url));
+const serverBuild = computeServerBuild(installRoot);
 const log = (...a) => console.log(...a);
-
-const { startServer: startOps } = await import('./game_ops/server/index.js');
-const { startServer: startMonster } = await import('./game/server/index.js');
-const { connectCampLobbies } = await import('./bridge/camp-lobby.js');
-const { createInvasionReportHandler } = await import('./bridge/invasion-report.js');
 
 const servers = [];
 
-async function boot(label, fn, port, camp) {
-  const srv = await fn({ port, camp: { camp, ports, front: OPS_PORT, monHost: MON_HOST, versionDataSnapshot: true, invasionReport: true } });
+async function boot(label, fn, port, camp, options = {}) {
+  const artRoot = findPortableArt(installRoot, camp === 'ops' ? 'game_ops' : 'game');
+  log(artRoot ? `[4v4] ${label}素材目录：${artRoot}` : `[4v4] ${label}未找到完整素材包，将使用本体内可用的素材。`);
+  const srv = await fn({ ...options, artRoot, port, camp: {
+    camp, ports, front: OPS_PORT, monHost: MON_HOST, versionDataSnapshot: true, invasionReport: true, serverBuild,
+    releaseVersion: version,
+  } });
   servers.push(srv);
   log(`[4v4] ${label}  :${srv.port}`);
   return srv;
@@ -77,8 +89,7 @@ function proxyUpgrade(req, socket, head) {
 }
 
 /** 把对外那台（ops）的 request / upgrade 监听换成「按 Host 分流」 */
-function installFrontRouter(front, back) {
-  const serveInvasionReport = createInvasionReportHandler(back.versions);
+function installFrontRouter(front, back, serveInvasionReport) {
   const httpHandlers = front.server.listeners('request');
   const backHttpHandlers = back.server.listeners('request');
   const upHandlers = front.server.listeners('upgrade');
@@ -116,16 +127,30 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 
 try {
-  log('[4v4] 启动服务器（两套玩法，一个端口）…');
-  const ops = await boot('盟约阵营（干员方）', startOps, OPS_PORT, 'ops');
-  const mon = await boot('侵略阵营', startMonster, MON_PORT, 'monster');
+  log(`[4v4] 卫戍协议：侵略 v${version} 启动服务器（两套玩法，一个端口）…`);
+  const { startServer: startOps } = await import('./game_ops/server/index.js');
+  const { startServer: startMonster } = await import('./game/server/index.js');
+  const { connectCampLobbies } = await import('./bridge/camp-lobby.js');
+  const { createInvasionReportHandler } = await import('./bridge/invasion-report.js');
+  const ops = await boot('盟约阵营（干员方）', startOps, OPS_PORT, 'ops', { roundScaling: createRoundScalingStore(), balanceAdmin: createBalanceAdmin(undefined, { revised }),
+    ...(revised && { transformData: compileInvasionDefenseData }),
+  });
+  const mon = await boot('侵略阵营', startMonster, MON_PORT, 'monster', revised ? { transformData: compileInvasionData } : {});
   connectCampLobbies(ops.lobby, mon.lobby);
-  installFrontRouter(ops, mon);
+  installFrontRouter(ops, mon, createInvasionReportHandler(mon.versions, ops.versions));
   log('');
-  log(`[4v4] 就绪：http://localhost:${OPS_PORT}/`);
+  log(`[4v4] 就绪：http://localhost:${ops.port}/`);
+  const scalingUrl = ops.studio?.pageUrl(`http://localhost:${ops.port}`, 'round-scaling.html');
+  if (scalingUrl) {
+    log(`[4v4] 游戏数值后台 ${scalingUrl}`);
+    log(`[4v4] 后台登录密钥 ${ops.studio.balanceKey}`);
+  }
   log(`[4v4] 阵营选择里选「侵略阵营」会进同一端口的 http://${MON_HOST}:${OPS_PORT}/`);
 } catch (e) {
-  log('[4v4] 启动失败：', e && e.message ? e.message : e);
+  console.error('[4v4] 启动失败', e?.stack ?? e);
+  if (e?.code === 'ERR_MODULE_NOT_FOUND' || e?.code === 'MODULE_NOT_FOUND') {
+    console.error(`[4v4] 如使用便携版，请将「卫戍协议：侵略v${version}-本体.zip」完整解压到新文件夹，再运行「启动游戏.bat」。`);
+  }
   await Promise.all(servers.map((s) => s.close().catch(() => {})));
   process.exit(1);
 }
