@@ -1458,3 +1458,7 @@ Commercial Packaging includes both `sell_char_count_gain_equip_owner_bond` (seco
 `sell_char_count_gain_equip_owner_original` (first period), using the same `pack:<uid>` counter and each record's
 `params.count`. The watched field's effects feed both the sidebar and 本局信息 during prep and combat; fields with
 multiple owners carry no inferred strategy progress. See [0.3.4 §37.13](history/0.3.4.md).
+
+### 4v4 monster preparation
+
+The attacking seat receives `gates.rows` and `gates.cards` in its own preparation view. Row order, first departures and millisecond ties come from the same post-command spawn list as combat. A card's `invasionTraining` stores a directly usable stat bonus. The defending client receives the locked battle snapshot, without the opponent's private preparation view. See [the local match rules](design/match.md).

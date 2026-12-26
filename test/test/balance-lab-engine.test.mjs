@@ -9,6 +9,7 @@ import { createBalanceLab } from '../bridge/balance-lab.js';
 import { gateEntryTime } from '../game/server/match/monsterWave.js';
 import { getVersionData } from '../game_ops/server/data.js';
 import { DIY_TIERS, diyPool, diyRecord, diySlotIds } from '../game_ops/shared/diy.js';
+import { LOBBY_DEFAULT_VERSION } from '../game_ops/shared/versions.js';
 import { KITTED_CHARS } from '../game_ops/server/sim/content/kits/index.js';
 
 const mapId = 'act3autochess_m01';
@@ -283,7 +284,7 @@ test('saved alliance aura and per-gate invasion shield use native hooks and attr
   const old = balances.read();
   balances.save({ ...old.overrides,
     operators: { char_193_frostl: { atk: 700 } },
-    allianceBonds: { 'act3autochess@V3_1/skillfulShip': { threshold1: 1, 'buff0.base_attack_speed': 37 } },
+    allianceBonds: { [LOBBY_DEFAULT_VERSION + '/skillfulShip']: { threshold1: 1, 'buff0.base_attack_speed': 37 } },
     invasionBonds: { mon_main_drone: { threshold1: 1, shieldPct1: 49 } },
   }, old.revision);
   const drone = 'chess_mon_enemy_1005_yokai';
@@ -316,10 +317,10 @@ test('starting bond stacks use active formation tiers for both camps and change 
   const { lab, balances } = fixture(t);
   const before = balances.read();
   balances.save({ ...before.overrides,
-    allianceBonds: { 'act3autochess@V3_1/yanShip': { descriptionTemplate: '炎队测试，每层攻击 {buff0.atk_per_stack|pct}%。' } },
+    allianceBonds: { [LOBBY_DEFAULT_VERSION + '/yanShip']: { descriptionTemplate: '炎队测试，每层攻击 {buff0.atk_per_stack|pct}%。' } },
     invasionBonds: { mon_main_drone: { threshold1: 1, shieldPct1: 49 } },
   }, before.revision);
-  const operators = ['chess_char_1_14_a', 'chess_char_3_20_a', 'chess_char_4_07_a'].map((id, i) => ({ id, row: 9 + i, col: 3 }));
+  const operators = ['chess_char_1_14_a', 'chess_char_3_27_a', 'chess_char_4_07_a'].map((id, i) => ({ id, row: 9 + i, col: 3 }));
   const formation = { ...setup, operators, monsters: [{ id: 'chess_mon_enemy_1005_yokai', row: 9, col: 10 }] };
   const normal = lab.create(formation);
   const boosted = lab.create({ ...formation, operatorLayers: { yanShip: 10 } });

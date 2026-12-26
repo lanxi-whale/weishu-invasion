@@ -123,9 +123,10 @@ h1{font-size:17px;letter-spacing:.16em;font-weight:700}
       <div class="chip" data-rank="BOSS">首领</div>
       <div class="chip" data-rank="ELITE">精英</div>
       <div class="chip" data-rank="NORMAL">普通</div>
-      <input class="search" id="search" placeholder="搜索名称 / 特性 / 阵营">
+      <input class="search" id="search" placeholder="搜索名称 / 特质 / 职能 / 阵营">
     </div>
     <div class="filters" id="recruitFilters"></div>
+    <div class="filters" id="roleFilters"></div>
     <div class="list" id="list"></div>
   </section>
 
@@ -302,6 +303,17 @@ document.getElementById("btnNewFac").onclick = () => {
   renderFacs(); render();
 };
 
+let curRole = "ALL";
+const roleBar = document.getElementById("roleFilters");
+roleBar.innerHTML = '<button type="button" class="chip on" data-role="ALL">全部职能</button>' +
+  ["输出","防护","控制","辅助","续航","削弱","突进"].map(role => `<button type="button" class="chip" data-role="${role}">${role}</button>`).join("");
+roleBar.addEventListener("click", event => {
+  const chip = event.target.closest("[data-role]");
+  if (!chip) return;
+  curRole = chip.dataset.role;
+  for (const el of roleBar.children) el.classList.toggle("on", el === chip);
+  render();
+});
 let curRank = "ALL", curRecruit = "ALL", keyword = "", curId = null;
 document.querySelectorAll(".filters.ranks .chip").forEach(c => {
   c.onclick = () => {
@@ -336,12 +348,13 @@ function pool() {
   items.sort((a, b) => (order[a.rank] - order[b.rank]) || ((b.hp || 0) - (a.hp || 0)));
   if (curRank !== "ALL") items = items.filter(i => i.rank === curRank);
   if (curRecruit === "recruitable") items = items.filter(i => i.recruit);
+  if (curRole !== "ALL") items = items.filter(i => i.recruit && i.trait?.role === curRole);
   if (keyword) {
     items = items.filter(i =>
       i.name.toLowerCase().includes(keyword) ||
       facsOf(i).join("").includes(keyword) ||
       addonsOf(i).join("").includes(keyword) ||
-      i.trait?.name.includes(keyword) ||
+      i.trait?.name.includes(keyword) || i.trait?.desc?.includes(keyword) || i.trait?.role?.includes(keyword) ||
       i.tags.join("").includes(keyword));
   }
   return items;
@@ -362,6 +375,7 @@ function render() {
       <div>
         <div class="nm">${i.name}
           <span class="tag ${RANK_CLS[i.rank]}">${RANK_CN[i.rank]}</span>
+          ${i.recruit && i.trait?.role ? `<span class="tag">${i.trait.role}</span>` : ""}
           ${fs.map(f => `<span class="tag fac">${f}</span>`).join("")}
           ${addonsOf(i).map(f => `<span class="tag minor">${f}</span>`).join("")}
         </div>
@@ -450,13 +464,16 @@ document.addEventListener("click", e => { if (!menu.contains(e.target)) menu.sty
 document.addEventListener("contextmenu", e => { if (!e.target.closest(".row")) menu.style.display = "none"; });
 
 const termDefinitions = {
-  破绽: "每层持续 4 秒，各层独立到期。同时达到 8 层时立即强制击倒。",
-  余火: "覆盖一格，每秒对格内干员造成造火者攻击力一定比例的法术伤害。同席同格只保留一处。",
+  接力: "以各卡首只入门顺序确定搭档。同卡其余本体共享加成，不占新卡位。",
+  同刻: "不同卡的首只在同一毫秒入门。",
+  成长: "本张卡每回合最多成长一次。合成保留最高值，售出后清空。",
+  对门同位: "上、下门分别按来源卡排序，另一门相同卡序为同位。",
+  余火: "由另一张卡命中带火种的干员，引爆火种并波及附近干员。",
 };
 
 function descriptionHtml(text) {
   return String(text ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
-    .replace(/破绽|余火/g, term => `<span class="desc-term" role="term" title="${termDefinitions[term]}">${term}</span>`);
+    .replace(/接力|同刻|成长|对门同位|余火/g, term => `<span class="desc-term" role="term" title="${termDefinitions[term]}">${term}</span>`);
 }
 
 function bondEffects(names, bonds) {
@@ -504,7 +521,7 @@ function formHtml(item, label, accent) {
     </div>
     <div class="sect"><h3>原生能力</h3><div class="desc">${item.desc || "—"}</div></div>
     ${item.summonOnly ? '<p class="dfac">仅由战斗召唤</p>' : ''}
-    ${item.trait && item.recruit ? `<div class="sect"><h3>特质 · ${item.trait.name}</h3><div class="desc">${descriptionHtml(item.trait.desc)}
+    ${item.trait && item.recruit ? `<div class="sect"><h3>${item.trait.role} · ${item.trait.name}</h3><div class="desc">${descriptionHtml(item.trait.desc).replaceAll("\n","<br>")}
       ${item.trait.growth ? `<p>${descriptionHtml(item.trait.growth.trigger)}</p>${item.trait.growth.upgrades.map((text, i) =>
         `<p>${item.trait.growth.thresholds[i]} 点 · ${descriptionHtml(text)}</p>`).join("")}` : ''}</div></div>` : ''}
   </div>`;

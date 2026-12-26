@@ -1,0 +1,164 @@
+import { useLayoutEffect, useRef, useState } from '../../vendor/hooks.module.js';
+import { html, Icon } from './components.js';
+import { Img } from './gameComponents.js';
+import { enemyIconUrl, chessAvatarUrl } from './assetUrls.js';
+import { data } from '../data.js';
+import { t } from '../../../shared/i18n.js';
+
+const clock = ms => Number((ms / 1000).toFixed(3)) + 's';
+const padded = value => String(value).padStart(2, '0');
+const label = gate => gate === 'upper' ? t('上方红门') : t('下方红门');
+
+// Pack each lane independently. Only a real simultaneous group introduces a
+// shared row: an early swarm must not push the opposite opening off a phone.
+function gateRows(rows) {
+  const lanes = { upper: [], lower: [] };
+  const groups = new Map();
+  for (const entry of rows) {
+    if (!groups.has(entry.ms)) groups.set(entry.ms, []);
+    groups.get(entry.ms).push(entry);
+  }
+  const line = { upper: 0, lower: 0 };
+  for (const group of groups.values()) {
+    if (group.some(row => row.gate !== group[0].gate)) {
+      line.upper = line.lower = Math.max(line.upper, line.lower);
+    }
+    for (const entry of group) lanes[entry.gate].push({ ...entry, line: ++line[entry.gate] });
+  }
+  return { lanes, size: Math.max(line.upper, line.lower) };
+}
+
+function GateFocus({ focus, byId, clear, onDetails, onJump }) {
+  const { plan, rec, trait, lastTraining } = byId.get(focus.uid);
+  const info = trait?.lesson;
+  const stat = plan.stats;
+  const links = (list, out) => list.map((item, i) => {
+    const target = byId.get(item.uid);
+    const dest = item.uid !== focus.uid && target?.first;
+    const badge = dest && (dest.gate === 'upper' ? 'A' : 'B') + '#' + padded(dest.rank);
+    const Tag = dest ? 'button' : 'div';
+    return html`<${Tag} key=${i} class=${'gate-link' + (item.replaced ? ' is-replaced' : '')}
+        type=${dest ? 'button' : null} data-jump=${dest ? item.uid : null}
+        title=${dest ? [label(dest.gate), badge, target.rec?.name, clock(dest.ms)].join(' · ') : null}
+        onClick=${dest ? () => onJump(dest) : null}>
+      <span class="gate-link__way">${out ? '→' : item.uid === focus.uid ? '◆' : '←'}</span>
+      <span class="gate-link__copy">${dest && html`<span class="gate-link__dest">${badge}</span>`}
+        <b>${target?.rec?.name} · ${item.name}</b><br />${item.text}${item.replaced ? ' · ' + t('同类取最高') : ''}</span>
+    <//>`;
+  });
+  return html`<section class="gate-axes__peek" aria-label=${rec.name}>
+    <header><div><small>${label(plan.gate)} · #${padded(focus.rank)} · ${clock(focus.ms)} · ${t('卡序')} ${plan.index}</small><h3>${rec.name}</h3></div>
+      <button type="button" data-close onClick=${clear} aria-label=${t('关闭')}>×</button></header>
+    <div class="gate-peek__scroll">
+      <div class="gate-peek__role"><b>${trait?.role}</b> ${trait?.name}</div>
+      <p>${trait?.action}</p><p>${trait?.relay}</p>
+      <div class="gate-peek__stats">${[[t('生命上限'),stat.maxHp],[t('攻击'),stat.atk],[t('防御'),stat.def],[t('法抗'),stat.res],[t('攻速'),stat.aspd]].map(
+        ([key,n]) => html`<div key=${key}>${key}<strong>${Math.round(n || 0)}</strong></div>`)}</div>
+      ${info && html`<div class="gate-peek__grow"><div>${info.label} +${plan.trained}${info.unit} / ${info.cap}${info.unit}
+        <b>${plan.rate ? t('本回合') + ' +' + plan.rate + info.unit : t('已达上限')}</b></div>
+        <div class="gate-meter"><div style=${{ width: (plan.trained / info.cap * 100) + '%' }}></div></div>
+        <p>${info.condition} · ${t('每卡每回合一次')}</p>
+        ${lastTraining > 0 && html`<p class="gate-peek__last">${t('上回合成长')} · ${info.label} +${lastTraining}${info.unit}</p>`}
+      </div>`}
+      ${plan.active.length ? html`<div class="gate-peek__tags">${plan.active.map(a=>html`<span key=${a.id}>${a.name}</span>`)}</div>` : null}
+      ${links(plan.incoming, false)}${links(plan.outgoing, true)}
+      ${!plan.relayed ? html`<p class="gate-peek__hint">${t('本卡接力未触发，可调整站位')}</p>` : null}
+      <button type="button" class="gate-peek__details" onClick=${() => { clear(); onDetails(focus.uid); }}>${t('查看详情')} ↗</button>
+    </div>
+  </section>`;
+}
+
+export function RedGateAxes({ gates, board, getChess, selected, onDetails }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [picked, choose] = useState(null);
+  const [help, showHelp] = useState(false);
+  const host = useRef(null);
+  const { cards, rows } = gates;
+  const { lanes, size } = gateRows(rows);
+  const first = new Map(rows.filter(row => row.first).map(row => [row.uid, row]));
+  const byId = new Map(board.filter(p => cards[p.uid]).map(p => {
+    const rec = getChess(p.id), plan = cards[p.uid];
+    return [p.uid, { rec, plan, first: first.get(p.uid), trait: rec?.invasionTraitView, golden: p.golden, lastTraining: p.lastTraining }];
+  }));
+  const focus = picked && rows.find(r => r.uid === picked.uid && r.copy === picked.copy);
+  const highlight = focus?.uid ?? selected;
+  const source = byId.get(highlight);
+  const linked = new Set([...(source?.plan.incoming ?? []), ...(source?.plan.outgoing ?? [])].filter(item=>!item.replaced).map(item=>item.uid));
+  const clear = () => { choose(null); showHelp(false); };
+  // Show the exact recipient's first body, including when two cards share a name.
+  // Scroll the rail alone so the board and shop stay put.
+  const jump = row => {
+    choose(row);
+    const rail = host.current?.querySelector('.gate-axes__scroll');
+    const entry = rail?.querySelector('.gate-axes__entry.is-first[data-uid="' + row.uid + '"]');
+    if (!entry) return;
+    entry.focus({ preventScroll: true });
+    const box = entry.getBoundingClientRect(), view = rail.getBoundingClientRect();
+    if (box.top < view.top || box.bottom > view.bottom) {
+      rail.scrollTop += (box.top + box.bottom - view.top - view.bottom) / 2;
+    }
+  };
+  useLayoutEffect(() => {
+    if (!picked && !help) return undefined;
+    const close = ev => { if (!host.current?.contains(ev.target) || ev.key === 'Escape') clear(); };
+    const key = ev => { if (ev.key === 'Escape') close(ev); };
+    document.addEventListener('pointerdown', close, true);
+    document.addEventListener('keydown', key, true);
+    return () => {
+      document.removeEventListener('pointerdown', close, true);
+      document.removeEventListener('keydown', key, true);
+    };
+  }, [picked,help]);
+  const m = data.get('assets');
+  const gateName = gate => gate === 'upper' ? t('上门') : t('下门');
+  return html`<aside class=${'gate-axes' + (collapsed ? ' is-folded' : '')} ref=${host} aria-label=${t('红门顺序')}
+      onPointerDown=${ev=>ev.stopPropagation()} onWheel=${ev=>ev.stopPropagation()}>
+    <div class="gate-axes__head">
+      <button type="button" class="gate-axes__toggle" aria-expanded=${!collapsed} title=${t('红门顺序')}
+        onClick=${() => {clear();setCollapsed(!collapsed);}}><span class="gate-symbol" aria-hidden="true"></span>
+        <b>${t('红门顺序')}</b><span class="gate-count">${padded(rows.length)}</span>
+        <${Icon} name=${collapsed ? 'chevronLeft' : 'chevronRight'} /></button>
+      ${!collapsed && html`<button type="button" class="gate-axes__help" aria-label=${t('接力规则')}
+        aria-expanded=${help} onClick=${()=>{choose(null);showHelp(!help);}}>?</button>`}
+    </div>
+    ${!collapsed && html`
+      <div class="gate-axes__gates">${['upper','lower'].map((gate,i)=>html`<div key=${gate}><span>${i ? 'B' : 'A'}</span>
+        ${gateName(gate)}<b>${lanes[gate].length}</b></div>`)}</div>
+      <div class="gate-axes__scroll">
+        <div class="gate-axes__grid" style=${{ '--arrivals': Math.max(1,size) }}>
+          ${['upper','lower'].map(gate=>html`<div key=${gate} class="gate-axes__lane" aria-label=${label(gate)}>
+            ${lanes[gate].map((row,index)=>{
+              const card = byId.get(row.uid);
+              if (!card?.rec) return null;
+              const { plan, rec, golden } = card;
+              const title = [label(gate), '#' + row.rank, rec.name, clock(row.ms), card.trait?.role].join(' · ');
+              const joint = lanes[gate === 'upper' ? 'lower' : 'upper'].some(r => r.line === row.line && r.ms === row.ms);
+              const tied = row.sync && lanes[gate][index-1]?.ms === row.ms;
+              const cls = ['gate-axes__entry', tied && 'is-tied', row.first && 'is-first',card.lastTraining && 'has-trained',joint && 'is-pair',row.sync && 'is-sync',
+                highlight === row.uid ? 'is-picked' : linked.has(row.uid) && 'is-linked', golden && 'is-gold'].filter(Boolean).join(' ');
+              return html`<button key=${row.uid + '-' + row.copy} type="button" style=${{gridRow:row.line}} class=${cls}
+                data-uid=${row.uid} aria-label=${title} title=${title} aria-pressed=${highlight === row.uid}
+                onClick=${()=>{showHelp(false);choose(row.uid===focus?.uid && row.copy===focus?.copy ? null : row);}}>
+                <span class="gate-rank">${padded(row.rank)}</span>
+                <span class="gate-face"><${Img} src=${enemyIconUrl(m,plan.enemyKey) || chessAvatarUrl(m,rec)}
+                  fallback=${html`<span>${rec.name.slice(0,1)}</span>`} /></span>
+                <span class="gate-when"><b>${rec.name}</b><small>${clock(row.ms)}${card.lastTraining && row.first ? html`<em>↑</em>` : null}</small></span>
+              </button>`;
+            })}
+          </div>`)}
+          ${!rows.length && html`<p class="gate-axes__empty">${t('部署怪物后显示顺序')}</p>`}
+        </div>
+      </div>
+      <footer><span>◆ ${t('首只')}</span><span>═ ${t('同刻')}</span></footer>
+      ${focus && source && html`<${GateFocus} key=${focus.uid} focus=${focus} byId=${byId} clear=${clear} onDetails=${onDetails} onJump=${jump} />`}
+      ${help && html`<section class="gate-axes__peek">
+        <header><h3>${t('接力规则')}</h3><button type="button" data-close onClick=${clear} aria-label=${t('关闭')}>×</button></header>
+        <div class="gate-peek__scroll">
+          <p>${t('时间轴按实际进门顺序排列。每张卡只用首只确定前后位，金色连线表示同刻。')}</p>
+          <p>${t('前后位指同门相邻的不同卡，对门同位按各门卡序配对。接力在出发前锁定，不会循环传递。')}</p>
+          <p>${t('已激活的主、小羁绊成员互传特质时，可借双方的附加羁绊再送一项加成。优先使用传递者的首个已激活附加羁绊。')}</p>
+          <p>${t('每卡每回合至多成长一次，合成保留最高值，出售后清空。↑ 表示上回合成长，点头像查看加成。')}</p>
+        </div></section>`}
+    `}
+  </aside>`;
+}

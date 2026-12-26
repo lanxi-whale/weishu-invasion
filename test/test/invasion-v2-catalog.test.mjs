@@ -102,7 +102,8 @@ test('bestiary filters by revised add-ons, displays all stages and ignores archi
     }));
   });
   await page.goto(new URL('../怪物图鉴/index.html', import.meta.url).href);
-  const { invasionDesign } = await overlay();
+  const { redGateDesign } = await import('../bridge/red-gate-design.js');
+  const invasionDesign = redGateDesign((await overlay()).invasionDesign);
   const bonds = Object.values(invasionDesign.bonds);
   const names = kind => bonds.filter(b => b.kind === kind).map(b => b.name);
   assert.deepEqual(await page.$$eval('#facList [data-fac]', rows => rows.map(r => r.dataset.fac)), ['ALL', ...names('main'), '无阵营']);
@@ -119,7 +120,7 @@ test('bestiary filters by revised add-ons, displays all stages and ignores archi
   await page.click('#minorList [data-fac="特异"]');
   await page.click(card);
   assert.deepEqual(await page.$$eval(card + ' .tag.minor', tags => tags.map(t => t.textContent)), ['特异']);
-  assert.match(await page.$eval('#detail', detail => detail.textContent), /7 种.*30%/s);
+  assert.match(await page.$eval('#detail', detail => detail.textContent), /7 种.*25%.*主小接力/s);
   await page.click('#minorList [data-fac="致命"]');
   assert.equal(await page.$(card), null);
   assert.ok(await page.$('.row[data-id="enemy_1403_gunsho"]'));
@@ -128,7 +129,7 @@ test('bestiary filters by revised add-ons, displays all stages and ignores archi
   assert.ok(rushMembers.includes('enemy_1072_dlancer') && rushMembers.includes('enemy_1413_mmstck'));
   await page.click('#list [data-id="enemy_1072_dlancer"]');
   assert.match(await page.$eval('#detail', e => e.textContent), /主 羁 绊.*冲阵.*3 种/s);
-  assert.match(await page.$eval('#detail [role="term"]', e => e.title), /4 秒.*8 层.*击倒/);
+  assert.match(await page.$eval('#detail [role="term"]', e => e.title), /入门顺序|同一毫秒|卡序|成长|回合/);
   await page.click('#smallList [data-fac="无人机"]');
   assert.ok(await page.$('#list [data-id="enemy_1407_hummbd"]'));
   for (const name of ['蓝卡坞', '追猎', '骑士团', '哥伦比亚', '校射', '寻路者', '盾援']) {
@@ -138,7 +139,13 @@ test('bestiary filters by revised add-ons, displays all stages and ignores archi
   }
   await page.click('#smallList [data-fac="余火"]');
   await page.click('#list [data-id]');
-  assert.match(await page.$eval('#detail [role="term"]', e => e.title), /每秒.*法术伤害/);
+  assert.match(await page.$eval('#detail', e=>e.textContent), /火种.*法术伤害/s);
+  await page.click('#facList [data-fac="ALL"]');
+  for (const role of ['输出','辅助','防护','控制','削弱','续航','突进']) {
+    await page.click('#roleFilters [data-role="' + role + '"]');
+    const members = Object.entries(invasionDesign.traits).filter(([,t])=>t.role===role).map(([id])=>id).sort();
+    assert.deepEqual(await page.$$eval('#list [data-id]', rows=>rows.map(r=>r.dataset.id).sort()), members);
+  }
 });
 
 test('the official enemy IDs cover the 187 revised monster traits, 40 bonds and 80 stages', async () => {

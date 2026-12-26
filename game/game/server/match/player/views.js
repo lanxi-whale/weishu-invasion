@@ -13,6 +13,7 @@ import { bandProgressView } from '../bandProgress.js';
 import { commandView, commandDraftView } from '../bandCommands.js';
 import { invasionCommandView } from '../invasionCommands.js';
 import { applyInvasionOrders } from '../invasionWave.js';
+import { gateTimeline } from '../gateFormation.js';
 import { invasionGrowthPoints } from '../invasionGrowth.js';
 
 import { syncMatchEconomy } from '../../../../bridge/balance-economy.js';
@@ -53,6 +54,8 @@ export class PlayerViews {
       // 皮肤: the prep board / hand / temp views carry it too, so a piece shows its appearance before it is deployed and
       // the deploy wheel's preview matches the model that will actually fight
       ...(skinId ? { skin: skinId } : {}),
+      ...(rec?.invasionTraitView?.lesson && p.invasionTraining ? { invasionTraining: { ...p.invasionTraining } } : {}),
+      ...(p.lastTraining && p.lastTraining.round === this.m.round - 1 ? { lastTraining: p.lastTraining.value } : {}),
       ...(rec?.invasionTraitView?.growth ? { invasionGrowth: invasionGrowthPoints(p, rec.invasionTraitView) } : {}),
       // Only an effect-resolved price. The table price stays on the chess record, so a default view omits this.
       ...(p.meta && typeof p.meta.sellPrice === 'number' && Number.isFinite(p.meta.sellPrice)
@@ -100,7 +103,9 @@ export class PlayerViews {
     const invasion = this.gd.config.monsterOnly && this.m.phase === PHASE.PREP;
     const invasionSpawns = invasion ? this.m._baseMonsterSpawns(this.m._monsterLineup(this.seat)) : [];
     const invasionCommand = invasion ? invasionCommandView(this, invasionSpawns) : null;
-    const invasionWave = invasion ? applyInvasionOrders(this.m, invasionSpawns).map(s => ({
+    const planned = invasion ? applyInvasionOrders(this.m, invasionSpawns) : [];
+    const redGates = invasion && this.gd.config.invasionRuleset === 'red-gates';
+    const invasionWave = invasion ? planned.map(s => ({
       uid: s.uid, enemyKey: s.enemyKey, gate: s.preview.gate, batch: s.batch, count: s.count, time: s.time, interval: s.interval,
     })) : null;
     // a boss round's prep: the partner's board on its half of the boss field (Match.bossMateView, item 51)
@@ -116,6 +121,13 @@ export class PlayerViews {
       bandId: this.bandId,
       ...(this.command ? { command: commandView(this), commandDraft: commandDraftView(this) } : {}),
       ...(invasion ? { invasionWave, invasionCommand } : {}),
+      ...(redGates && { gates: {
+        rows: gateTimeline(planned),
+        cards: Object.fromEntries(planned.map(s => [s.uid, {
+          ...s.invasionBonds.plan, trained: s.invasionBonds.trained, active: s.invasionBonds.active,
+          gate: s.preview.gate, enemyKey: s.enemyKey, stats: s.stats,
+        }])),
+      } }),
       ready: this.ready,
       canReady: this.alive && this.tempEmpty && !this.personalChoice && !this.commandDrafts.length && this.m.phase === PHASE.PREP,
       personalChoice: this.personalChoice ? {

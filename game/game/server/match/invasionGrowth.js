@@ -19,17 +19,19 @@ export function invasionGrowthPoints(piece, trait) {
 /** Lock the source cards that actually sent this wave, independent of previews and later board changes. */
 export function lockInvasionGrowthWave(match, spawns) {
   if (!match.gd?.config?.monsterOnly || match._invasionGrowthWave?.round === match.round) return;
-  const eligible = new Map();
+  const eligible = new Map(), rates = new Map();
   for (const spawn of spawns) {
     const meta = spawn?.invasionBonds;
     const uid = meta?.sourceUid;
     const seat = meta?.seat;
     const trait = meta?.trait;
     if (meta?.version !== REVISION || meta.offspring || typeof seat !== 'string' || spawn.sourcePlayerId !== seat
-      || !Number.isSafeInteger(uid) || uid <= 0 || typeof trait?.id !== 'string' || !trait.growth?.thresholds?.length) continue;
-    eligible.set(pieceKey(seat, uid), trait.id);
+      || !Number.isSafeInteger(uid) || uid <= 0 || typeof trait?.id !== 'string' || !(trait.lesson || trait.growth?.thresholds?.length)) continue;
+    const key = pieceKey(seat, uid);
+    eligible.set(key, trait.id);
+    if (trait.lesson) rates.set(key, Object.values(meta.tiers ?? {}).some(n => n > 0));
   }
-  match._invasionGrowthWave = { round: match.round, eligible, awarded: new Set() };
+  match._invasionGrowthWave = { round: match.round, eligible, rates, awarded: new Set() };
 }
 
 /** Apply evidence from the server's completed normal and joint battles once per source chess per wave. */
@@ -47,6 +49,16 @@ export function creditInvasionGrowth(match, credits) {
     const piece = player.find(uid)?.piece;
     if (piece?.kind !== 'chess' || piece.uid !== uid) continue;
     const trait = invasionTraitOf(player.gd, piece.id);
+    if (trait?.id === traitId && trait.lesson && wave.rates?.has(key)) {
+      const { stat, cap: limit, linked, base } = trait.lesson;
+      const value = piece.invasionTraining?.[stat] || 0;
+      if (value >= limit) continue;
+      piece.invasionTraining = { [stat]: Math.min(limit, value + (wave.rates.get(key) ? linked : base)) };
+      piece.lastTraining = { round: wave.round, value: piece.invasionTraining[stat] - value };
+      wave.awarded.add(key);
+      player.dirty();
+      continue;
+    }
     const cap = trait?.growth?.thresholds?.at(-1);
     if (trait?.id !== traitId || !Number.isSafeInteger(cap)) continue;
     const points = invasionGrowthPoints(piece, trait);

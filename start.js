@@ -11,6 +11,7 @@
 //
 // 端口可用环境变量覆盖：OPS_PORT / MON_PORT。
 
+import './bridge/invasion-default.js';
 import http from 'node:http';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
@@ -21,9 +22,8 @@ import { createRoundScalingStore } from './bridge/round-scaling.js';
 import { computeServerBuild } from './bridge/server-build.js';
 import { compileInvasionData, compileInvasionDefenseData } from './bridge/invasion-design.js';
 
-process.env.SP_INVASION_RULES ||= 'invasion-v2';
 const { version } = packageInfo;
-const revised = process.env.SP_INVASION_RULES === 'invasion-v2';
+const revised = ['invasion-v2', 'red-gates'].includes(process.env.SP_INVASION_RULES);
 const OPS_PORT = Number(process.env.OPS_PORT || 3100);
 const MON_PORT = Number(process.env.MON_PORT || 3101);
 const MON_HOST = (process.env.MON_HOST || 'monster.localhost').toLowerCase();

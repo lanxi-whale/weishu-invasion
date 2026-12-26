@@ -334,3 +334,39 @@ button.sw-eth:hover { border-color: #fff; }
   display: flex; place-items: unset; align-items: baseline; justify-content: flex-start; height: auto; gap: .1rem;
 }
 .dpanel .dsec__title .sw-sec__glyph { position: static; left: auto; top: auto; transform: none; flex: none; width: max(.28rem, 16px); height: max(.28rem, 16px); }
+
+.sw-detail button.sw-op { cursor:pointer; }
+.sw-detail button.sw-op[aria-pressed="true"] { outline:2px solid #ffb7a5; outline-offset:-2px; }
+.sw-op__role { position:absolute; bottom:0; right:0; left:0; padding:.02rem 0; background:#171313de; font-size:max(.126rem,9px); line-height:1.22; color:#ffcfbf; }
+.sw-detail .sw-gate-back { display:block; border:1px solid #cb8a78a8; padding:.03rem .1rem; background:#5f342b; color:#ffdfd1; font-size:.86em; margin-bottom:.08rem; cursor:pointer; }
+
+.sw-gate-unit { display:flex; flex:none; align-items:center; gap:.14rem; background:linear-gradient(115deg,#2c2221e8,#161b1aa6); border-left:3px solid #f0a58e; padding:.12rem; }
+.sw-gate-unit > img { width:max(.94rem,54px); height:max(.94rem,54px); object-fit:cover; border:1px solid #fff4; }
+.sw-gate-unit h3 { margin:0; font-size:max(.27rem,15px); line-height:1.2; color:#fff6ec; }
+.sw-gate-unit > b { margin-left:auto; flex:none; color:#ffccae; padding-right:.08rem; font-size:max(.18rem,11px); }
+.sw-detail--gates.is-inspecting .sw-facts { display:none; }
+.sw-detail--gates .sw-text__h:not(:first-child) { margin-top:.15rem; }
+.sw-detail--gates .sw-text { background:#18201fe6; padding:.14rem; border-top:1px solid #ffcfb966; }
+.sw-detail--gates .sw-hero { flex-direction:row; gap:.21rem; padding-left:.1rem; }
+.sw-detail--gates .sw-hero__box { width:max(.94rem,48px); height:max(.94rem,48px); }
+.sw-detail--gates .sw-hero__img { width:85%; height:85%; }
+.sw-detail--gates .sw-op { border:none; }
+.sw-detail--gates .sw-op:hover { outline:2px solid #ffb7a5; outline-offset:-2px; }
+.sw-detail--gates .sw-op__role { text-align:right; padding-right:.05rem; background:linear-gradient(90deg,#17131322,#171313e6); }
+
+.sw-detail--gates .sw-gate-filter {
+  min-width: 0;
+  max-width: 52%;
+  padding: .035rem .12rem;
+  border: 1px solid #d090785c;
+  border-radius: 0;
+  color: #ffcfbf;
+  background: #352826;
+  font: inherit;
+  font-size: max(.16rem, 11px);
+  line-height: 1.3;
+  cursor: pointer;
+  color-scheme: dark;
+}
+.sw-gate-filter:hover, .sw-gate-filter:focus-visible { border-color: #ffb59c; }
+.sw-detail--gates .sw-box__head { flex: none; }

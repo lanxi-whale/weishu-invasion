@@ -192,33 +192,61 @@ function EnemyThumb({ e, m, on = false, onClick = null, size = 'sm' }) {
 function BondPanel({ bond, m, notOwned, invasion = false }) {
   const off = new Set(Array.isArray(notOwned) ? notOwned : []);
   const ids = Array.isArray(bond.visibleMembers) && bond.visibleMembers.length ? bond.visibleMembers : (bond.members || []);
+  const [inspected, inspect] = useState(null);
+  const [role, setRole] = useState('');
   const members = invasion ? [...bond.monsters] : ids.map((id) => data.lookup('chess', id)).filter(Boolean);
   members.sort((a, b) => (b.tier - a.tier) || ((a.shopSortId ?? 0) - (b.shopSortId ?? 0)));
+  const roles = invasion ? [...new Set(members.map(c => c.trait?.role).filter(Boolean))] : [];
+  const isGate = roles.length > 0;
+  const visible = role ? members.filter(c => c.trait?.role === role) : members;
+  const focus = invasion && visible.find(c => c.chessId === inspected && c.trait?.role);
   const anyOff = members.some((c) => off.has(c.chessId));
   const steps = Array.isArray(bond.thresholds) ? bond.thresholds.filter((n) => Number.isFinite(n)) : [];
   const section = invasion ? INVASION_SECTIONS.find(s => s.id === bond.kind)?.name
     : (bond.isCore ? N_('核心盟约') : N_('附加盟约'));
-  return html`<div class="sw-detail" data-invasion-bond-kind=${invasion ? bond.kind : null}>
-    <${Hero} src=${bondIconUrl(m, bond.bondId)} glyph=${true} name=${bond.name}
-      fallback=${html`<span class="sw-hero__txt">${[...(bond.name || '?')][0]}</span>`} />
+  return html`<div class=${cx('sw-detail',isGate && 'sw-detail--gates',focus && 'is-inspecting')} data-invasion-bond-kind=${invasion ? bond.kind : null}>
+    ${focus ? html`<div class="sw-gate-unit">
+      <${Img} src=${enemyIconUrl(m, focus.iconKey)} fallback=${html`<span>${focus.name[0]}</span>`} />
+      <div><button type="button" class="sw-gate-back" onClick=${()=>inspect(null)}>‹ ${bond.name}</button>
+      <h3>${focus.name}</h3></div><b>${focus.trait.role}</b>
+    </div>` : html`<${Hero} src=${bondIconUrl(m, bond.bondId)} glyph=${true} name=${bond.name}
+      fallback=${html`<span class="sw-hero__txt">${[...(bond.name || '?')][0]}</span>`} />`}
     <div class="sw-facts">
       <span class="sw-pill">${invasion ? t('激活所需种类') : t('激活所需人数')}<b class="num">${bond.activeCount ?? steps[0] ?? '—'}</b></span>
       ${steps.length > 1 ? html`<span class="sw-pill sw-pill--ghost" title=${invasion ? undefined : t('达到这些人数时效果增强')}>${t('档位')}<b class="num">${steps.join(' / ')}</b></span>` : null}
       ${section ? html`<span class="sw-kind">${t(section)}</span>` : null}
     </div>
-    <div class="sw-text"><${RichText} invasion=${invasion} as="p" text=${bond.descRaw || bond.desc || ''} /></div>
+    <div class="sw-text" key=${focus?.chessId ?? 'bond'}>
+      ${focus ? html`<h4 class="sw-text__h">${focus.trait.name}</h4>
+        <${RichText} invasion="red-gates" as="p" text=${focus.trait.desc} />
+        ${focus.nativeAbility && html`<h4 class="sw-text__h">${t('原生机制')}</h4><${RichText} as="p" text=${focus.nativeAbility} />`}`
+        : html`<${RichText} invasion=${isGate ? 'red-gates' : invasion} as="p" text=${bond.descRaw || bond.desc || ''} />`}
+    </div>
     ${members.length ? html`<div class="sw-box">
       <div class="sw-box__head">
         <span class="sw-box__k">${invasion ? html`<${GIcon} name="skull" />` : html`<${Icon} name="user" />`}
-          ${invasion ? t('对应怪物') : t('对应干员')}<small class="num">${members.length}</small></span>
+          ${invasion ? t('对应怪物') : t('对应干员')}<small class="num">${role ? visible.length + ' / ' : ''}${members.length}</small></span>
+        ${isGate && html`<select class="sw-gate-filter" aria-label=${t('筛选怪物职能')} value=${role}
+            onChange=${ev => {
+              const next = ev.currentTarget.value;
+              if (next && focus?.trait?.role !== next) inspect(null);
+              setRole(next);
+            }}>
+          <option value="">${t('全部职能')}</option>
+          ${roles.map(key => html`<option key=${key} value=${key}>${key} · ${members.filter(c => c.trait?.role === key).length}</option>`)}
+        </select>`}
         ${anyOff ? html`<span class="sw-box__note"><span class="sw-box__swap" aria-hidden="true">⇄</span>${t('未持有的干员由替补干员上场')}</span>` : null}
       </div>
-      <div class="sw-ops">${members.map((c) => html`<span key=${c.chessId} class=${cx('sw-op', `sw-op--t${c.tier}`, off.has(c.chessId) && 'is-standin')}
+      <div class="sw-ops" key=${role}>${visible.map((c) => html`<${isGate ? 'button' : 'span'} key=${c.chessId}
+          type=${isGate ? 'button' : null} aria-pressed=${isGate ? focus?.chessId === c.chessId : null}
+          onClick=${isGate ? () => inspect(focus?.chessId === c.chessId ? null : c.chessId) : undefined}
+          class=${cx('sw-op', `sw-op--t${c.tier}`, off.has(c.chessId) && 'is-standin')}
           title=${c.name}>
         <${Img} src=${invasion ? enemyIconUrl(m, c.iconKey) : chessAvatarUrl(m, c)} fallback=${html`<span class="sw-op__txt">${[...(c.name || '?')][0]}</span>`} />
         <span class="sw-op__tier">${roman(c.tier)}</span>
+        ${isGate && html`<span class="sw-op__role">${c.trait?.role}</span>`}
         ${off.has(c.chessId) ? html`<span class="sw-op__sub">${t('替补')}</span>` : null}
-      </span>`)}</div>
+      <//>`)}</div>
     </div>` : null}
   </div>`;
 }

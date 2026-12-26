@@ -205,7 +205,7 @@ function decay(api, fields, nextTile) {
   } });
 }
 
-function souls(api) {
+export function installSoulCarriers(api, nativeOnly = false) {
   const { battle } = api;
   const soul = 'enemy_1428_lrsoul';
   const remnant = 'enemy_1429_lrwzrd';
@@ -220,14 +220,14 @@ function souls(api) {
     if ((state.soulCount ?? 0) >= 3 || !api.onField(enemy) || !api.onField(carrier)) return;
     state.soulCount = (state.soulCount ?? 0) + 1;
     state.soulHeld = true;
-    if (!boost.has(carrier) && api.take(enemy, '近魂引渡', { limit: 1 })) {
+    if (!nativeOnly && !boost.has(carrier) && api.take(enemy, '近魂引渡', { limit: 1 })) {
       boost.set(carrier, { enemy, until: battle.time + 6 });
     }
     api.emit('soulPickup', { enemy: carrier, soul: enemy });
     battle._remove(enemy, 'soulPickup');
   }
   api.onTrait(soul, {
-    spawn({ enemy }) { api.moveSpeed(enemy, enemy, 0.15, 4, '近魂引渡'); },
+    spawn({ enemy }) { if (!nativeOnly) api.moveSpeed(enemy, enemy, 0.15, 4, '近魂引渡'); },
     move({ enemy }) {
       const carrier = api.allies(enemy, { radius: 2, filter: u => carries(u) && close(enemy, u) })[0];
       if (carrier) borrow(enemy, carrier);
@@ -244,6 +244,7 @@ function souls(api) {
     state.soulCount = (state.soulCount ?? 0) - consumed;
     return consumed;
   };
+  if (nativeOnly) return;
   function shieldForShare(enemy) {
     if (!api.take(enemy, SOULS, { scope: 'seat', cooldown: api.value(enemy, SOULS, 'cooldown', 6) })) return;
     const mate = api.allies(enemy, { radius: api.value(enemy, SOULS, 'radius', 2), includeSelf: true }).sort(betterHealth)[0];
@@ -291,5 +292,5 @@ function souls(api) {
 export function installInvasionBloodline(api, fields, nextTile) {
   bloodline(api);
   decay(api, fields, nextTile);
-  souls(api);
+  installSoulCarriers(api);
 }

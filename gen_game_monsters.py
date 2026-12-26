@@ -52,6 +52,24 @@ vd = os.path.join(DATA, "versions")
 if os.path.isdir(vd):
     targets += [os.path.join(vd, d) for d in sorted(os.listdir(vd)) if os.path.isdir(os.path.join(vd, d))]
 
+# A mid-season operator refresh can omit the 4v4 pen entirely. Reuse the
+# published, individually tuned cards, without rerunning the old stat generator.
+if "--sync-v3-pen" in sys.argv:
+    source = os.path.join(vd, "act3autochess-v3_1")
+    target = os.path.join(vd, "act3autochess-v3_1_1")
+    for table, prefix in (("chess", "chess_mon_"), ("bonds", "mon_"), ("stages", "act3autochess_ops")):
+        file = os.path.join(target, table + ".json")
+        records = load(file)
+        overlay = {k:v for k,v in load(os.path.join(source, table + ".json")).items() if k.startswith(prefix)}
+        if not overlay:
+            raise ValueError("No monster " + table)
+        records.update(overlay)
+        dump_compact(file, records)
+        print(table, len(overlay))
+    file = os.path.join(target, "config.json")
+    dump_compact(file, {**load(file), "monsterOnly":True})
+    sys.exit(0)
+
 # Update just the removed records without rebuilding unrelated generated data.
 if "--prune-excluded" in sys.argv:
     for target in targets:

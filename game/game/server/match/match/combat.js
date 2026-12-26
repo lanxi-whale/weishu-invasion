@@ -115,6 +115,7 @@ export class MatchCombat {
         lineup.push({ r, c, chessId: piece.id, uid: piece.uid, sourcePlayerId: ps.playerId,
           stats: boostInvasionStats(ps, { ...(stats.get(piece.uid) ?? preparationStats(this.gd.chess(piece.id)?.stats)),
             ...enemyForms?.[piece.id] }),
+          ...(trait?.lesson && piece.invasionTraining && { training: piece.invasionTraining }),
           ...(trait?.growth ? { growthPoints: invasionGrowthPoints(piece, trait) } : {}),
           extraMembers: piece.invasionExtraMembers, strategy, disabledPoolBonds });
       }

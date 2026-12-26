@@ -17,6 +17,7 @@ import { preparationStats } from '../sim/spawnStats.js';
 import { MOVE_SCALE } from '../sim/constants.js';
 import { COMBAT_TIME_SCALE } from './gamedata.js';
 import { monsterSpawnInterval, sizeMonsterLineup } from './monsterUnits.js';
+import { planRedGates } from './gateFormation.js';
 import { scaleInvasionRound } from './monsterBonuses.js';
 
 const ALLIANCE_FIRST_SPAWN = 1.2;
@@ -133,11 +134,12 @@ export function waveFromLineup(base, lineup, gd = null, round = null, roundFacto
       invasionBonds: p.invasionBonds,
       mods: { hpMul: 1, atkMul: 1, speedMul: 1, slot: 'N' },
       actionIndex: 0,
-      preview: { gate: gi === 0 ? 'upper' : 'lower', start: [g.r, g.c], fly: false, elite: false, boss: false },
+      ...(p.invasionBonds.ruleset && { attackType: gd?.enemy?.(enemyKey)?.applyWay }),
+      preview: { gate: gi === 0 ? 'upper' : 'lower', start: [g.r, g.c], fly: gd?.enemy?.(enemyKey)?.stats?.motion === 'FLY', elite: false, boss: false },
       lineup: { r: p.r, c: p.c, batch: p.batch, ...(Number.isInteger(p.uid) ? { uid: p.uid } : {}) },
     });
   }
-  const scheduled = allianceSpawnSchedule(spawns, gd?.combatTimeScale);
+  const scheduled = allianceSpawnSchedule(planRedGates(spawns), gd?.combatTimeScale);
   const invasionVersion = gd?.raw?.invasionDesign?.version;
   return { ...base, pick: null, spawns: scheduled, routes, actions: [],
     ...(invasionVersion && { invasionVersion, invasionDigest: createHash('sha256').update(JSON.stringify(scheduled)).digest('hex') }),

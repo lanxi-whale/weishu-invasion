@@ -2,6 +2,8 @@
 """从当前侵略规则生成怪物图鉴、主羁绊、小羁绊和附加羁绊。"""
 
 import json
+import os
+import subprocess
 from pathlib import Path
 
 from rules import invasion_star_stats, native_star_base
@@ -18,7 +20,16 @@ TAG_CN = {
 
 enemies = json.loads((VERSION / "enemies.json").read_text(encoding="utf-8"))
 chess = json.loads((VERSION / "chess.json").read_text(encoding="utf-8"))
-design = json.loads((ROOT / "data" / "invasion-design-v2.json").read_text(encoding="utf-8"))
+# The server and the offline catalogue share a single set of authored values.
+script = """
+import { readFileSync } from 'node:fs';
+import { redGateDesign } from './bridge/red-gate-design.js';
+const previous = JSON.parse(readFileSync('./data/invasion-design-v2.json', 'utf8'));
+process.stdout.write(JSON.stringify(redGateDesign(previous)));
+"""
+design = json.loads(subprocess.check_output(
+    [os.getenv("SP_NODE", "node"), "--input-type=module", "-e", script], cwd=ROOT
+))
 bonds, traits = design["bonds"], design["traits"]
 summon_only = set(design["summonOnly"])
 icons = {path.name for path in (CATALOGUE / "icons").glob("*.png")}
@@ -118,7 +129,8 @@ payload = {
         "ELITE": sum(1 for i in items if i["rank"] == "ELITE"),
         "NORMAL": sum(1 for i in items if i["rank"] == "NORMAL"),
     },
-    "rulesVersion": design["version"],
+    "rulesVersion": design.get("ruleset", design["version"]),
+    "revision": design["revision"],
     "mainBonds": [{"key": b["id"], "name": b["name"], "stages": b["stages"]} for b in bonds.values() if b["kind"] == "main"],
     "minorBonds": [{"key": b["id"], "name": b["name"], "stages": b["stages"]} for b in bonds.values() if b["kind"] == "minor"],
     "subBonds": [{"key": b["id"], "name": b["name"], "stages": b["stages"]} for b in bonds.values() if b["kind"] == "addon"],

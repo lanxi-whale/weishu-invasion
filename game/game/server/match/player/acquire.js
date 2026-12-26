@@ -58,9 +58,9 @@ export class PlayerAcquire {
    * merges immediately when it completes a set, otherwise stows it (hand, overflow temp). Fires onGain (for the
    * elite when a merge happened, research 01 §7 "1+1+2"). Returns the owned piece (the elite after a merge) or null.
    * @param {string} chessId
-   * @param {{ source?: string, toTemp?: boolean, fromPool?: boolean, silent?: boolean, invasionGrowth?: number }} [opts]
+   * @param {{ source?: string, toTemp?: boolean, fromPool?: boolean, silent?: boolean, invasionGrowth?: number, invasionTraining?: Record<string, number> }} [opts]
    */
-  acquireChess(chessId, { source = 'grant', toTemp = false, fromPool = true, silent = false, invasionGrowth = 0 } = {}) {
+  acquireChess(chessId, { source = 'grant', toTemp = false, fromPool = true, silent = false, invasionGrowth = 0, invasionTraining = null } = {}) {
     const rec = this.gd.chess(chessId);
     // a DIY slot is only ever this player's own 自选 piece: a slot it has not filled has no body (甄选干员) to gain
     if (!rec || (rec.isDiy && !rec.diyFor) || this.m.bondChoice?.picked === null || this.m.chessExcluded(rec)) return null;
@@ -69,6 +69,10 @@ export class PlayerAcquire {
     // the shared pool, or this player's stock of a slotted 自选 piece (player/diy.js poolOf)
     const taken = fromPool ? this.poolOf(base).take(base, need, { overdraw: true }) : 0;
     const piece = this.newPiece('chess', chessId, { poolCopies: taken });
+    const lesson = invasionTraitOf(this.gd, chessId)?.lesson;
+    if (lesson && Number.isFinite(invasionTraining?.[lesson.stat]) && invasionTraining[lesson.stat] > 0) {
+      piece.invasionTraining = { [lesson.stat]: Math.min(lesson.cap, invasionTraining[lesson.stat]) };
+    }
     if (invasionGrowth > 0) {
       const points = invasionGrowthPoints({ invasionGrowth }, invasionTraitOf(this.gd, chessId));
       if (points > 0) piece.invasionGrowth = points;
@@ -132,6 +136,11 @@ export class PlayerAcquire {
     copies += this.poolOf(baseId).take(baseId, Math.max(0, this.gd.goldenCopies - copies), { overdraw: true });
     const elite = this.newPiece('chess', goldenId, { poolCopies: copies });
     const trait = invasionTraitOf(this.gd, goldenId);
+    if (trait?.lesson) {
+      const { stat, cap } = trait.lesson;
+      const best = Math.max(...consumed.map(({ piece }) => piece.invasionTraining?.[stat] || 0));
+      if (best > 0) elite.invasionTraining = { [stat]: Math.min(best, cap) };
+    }
     if (trait?.growth) {
       const points = Math.max(...consumed.map(({ piece }) => invasionGrowthPoints(piece, trait)));
       if (points > 0) elite.invasionGrowth = points;
@@ -214,7 +223,8 @@ export class PlayerAcquire {
     this.checkItemMerges();
     // The replacement follows the ordinary acquisition path.
     const sameSpecies = this.gd.baseIdOf(piece.id) === this.gd.baseIdOf(newId);
-    const np = this.acquireChess(newId, { source: 'transform', invasionGrowth: sameSpecies ? piece.invasionGrowth : 0 });
+    const np = this.acquireChess(newId, { source: 'transform', invasionGrowth: sameSpecies ? piece.invasionGrowth : 0,
+      invasionTraining: sameSpecies ? piece.invasionTraining : null });
     this.recompute();
     return np;
   }

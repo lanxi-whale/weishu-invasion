@@ -18,6 +18,7 @@ for (const camp of ['game', 'game_ops']) {
   const dirs = [data, ...fs.readdirSync(path.join(data, 'versions'), { withFileTypes: true })
     .filter((d) => d.isDirectory()).map((d) => path.join(data, 'versions', d.name))];
   for (const dir of dirs) {
+    if (process.argv.includes('--v3-pen') && path.basename(dir) !== 'act3autochess-v3_1_1') continue;
     const stageFile = path.join(dir, 'stages.json');
     const configFile = path.join(dir, 'config.json');
     if (!fs.existsSync(stageFile) || !fs.existsSync(configFile)) continue;
@@ -43,7 +44,7 @@ for (const camp of ['game', 'game_ops']) {
 const src = path.join(root, 'game/public/assets/local');
 const dst = path.join(root, 'game_ops/public/assets/local');
 const manifestFile = path.join(root, 'game/data/local-assets.json');
-if (fs.existsSync(manifestFile)) {
+if (!process.argv.includes('--v3-pen') && fs.existsSync(manifestFile)) {
   const manifest = read(manifestFile);
   const outFile = path.join(root, 'game_ops/data/local-assets.json');
   const target = fs.existsSync(outFile) ? read(outFile) : { version: 1, source: 'local-client', groups: {} };

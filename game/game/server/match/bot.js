@@ -1079,6 +1079,8 @@ function unitBase(m, piece, ctx) {
   const c = chessRec(m, piece.id, ctx.ps);
   if (!c) return 0;
   let v = power(c) + (piece.items ? piece.items.length * 5 : 0) + PLAN_UNIT_SHARE * planUnitWeight(m, ctx.ps, piece.id);
+  const lesson = c.invasionTraitView?.lesson;
+  if (lesson) v += 23 * Math.min(1, (piece.invasionTraining?.[lesson.stat] || 0) / lesson.cap);
   const growth = c.invasionTraitView?.growth;
   if (growth && Number.isInteger(piece.invasionGrowth)) {
     const points = Math.min(piece.invasionGrowth, growth.thresholds.at(-1));

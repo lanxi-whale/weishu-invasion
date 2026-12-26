@@ -16,7 +16,7 @@ const sources = [
 
 export function computeServerBuild(root = fileURLToPath(new URL('../', import.meta.url))) {
   const hash = createHash('sha256');
-  hash.update(process.env.SP_INVASION_RULES || 'invasion-v2').update('\0');
+  hash.update(process.env.SP_INVASION_RULES || 'red-gates').update('\0');
   for (const file of globSync(sources, { cwd: root }).sort()) {
     hash.update(file).update('\0').update(readFileSync(path.join(root, file))).update('\0');
   }

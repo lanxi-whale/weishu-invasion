@@ -1,3 +1,4 @@
+import { planRedGates } from './gateFormation.js';
 import { currentInvasionOrder } from './invasionCommands.js';
 import { MONSTER_GATES } from './monsterWave.js';
 
@@ -110,5 +111,5 @@ export function applyInvasionOrders(match, spawns) {
     else if (kind === 'batchAdvance' && target) result.push(...advanceBatch(units, target));
     else result.push(...markCombatSpawns(units, kind, target, match.round));
   }
-  return result.sort((a, b) => a.time - b.time);
+  return planRedGates(result.sort((a, b) => a.time - b.time));
 }

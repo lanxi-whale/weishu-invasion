@@ -93,6 +93,7 @@ import { useFieldView } from '../ui/fieldHost.js';
 import { TopBar, liveLp, ownLeaks, uniteRemaining, tempInfo, tempReadyReason } from '../ui/hud.js';
 import { BondStrip, BondPopup } from '../ui/bondStrip.js';
 import { TeamPanel } from '../ui/teamPanel.js';
+import { RedGateAxes } from '../ui/redGateAxes.js';
 import { DuelPanel, duelBattleOwner, duelScoutField } from '../ui/duelPanel.js';
 import { ShopBar } from '../ui/shopBar.js';
 import { regLook } from '../ui/regHud.js';
@@ -2088,6 +2089,10 @@ function MatchScreen() {
         self=${Number.isFinite(priv?.lp) ? { lp: priv.lp, pending: liveLpNow.pending, unite: liveLpNow.unite, left: liveLpNow.left } : null}
         observe=${cc ? { canObserve: (p) => observeTarget(p, pub, myId, { observing: watchingOther, ownDone: localDone }), observing: watchingOther, onBack: backHome } : null}
         badges=${teamBadges} />`}
+
+      ${showPrep && phase === PHASE.PREP && gd.config?.monsterOnly && priv?.gates && alive && !spectator && !watchingOther
+        ? html`<${RedGateAxes} gates=${priv.gates} board=${priv.board} getChess=${id => gd.chess(id)} selected=${sel?.uid}
+          onDetails=${uid => setDetail({ kind: 'piece', uid, tap: ++cardTap.current })} />` : null}
 
       <div class="gm__effects"><${EffectsList} effects=${viewedEffects} bandId=${effectBandId}
         command=${showPrep && strategyCommand && !spectator ? html`<${BandCommand} command=${strategyCommand} priv=${priv} view=${view} editable=${editable} />` : null} /></div>

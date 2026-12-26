@@ -237,7 +237,9 @@ export function inspectUnit(unit, meta, data, battle) {
     ...(unit.side === 'enemy' && { nativeAbility: unit.def.raw?.desc ?? '' }),
     ...(unit.invasionBonds?.version && { invasion: {
       uid: unit.invasionBonds.sourceUid, species: unit.invasionBonds.species, gate: unit.invasionBonds.gate,
-      tiers: unit.invasionBonds.tiers, growthPoints: unit.invasionBonds.growthPoints, trait: unit.invasionBonds.trait,
+      tiers: unit.invasionBonds.tiers, growthPoints: unit.invasionBonds.growthPoints,
+      ...(unit.invasionBonds.ruleset && { trained: unit.invasionBonds.trained, plan: unit.invasionBonds.plan }),
+      trait: meta?.record?.trait || unit.invasionBonds.trait,
     } }),
     ...(unit.kind === 'op' && { items: [...(unit.items || [])] }),
     attackRange: attackRange(unit, battle),

@@ -3,6 +3,11 @@
 import { N_ } from '../../../shared/i18n.js';
 
 const definitions = {
+  gateEmber: N_('由另一张卡命中带火种的干员，引爆火种并波及附近干员。'),
+  adjacent: N_('按同一红门各卡首只的进门次序，取相邻的另一张卡。'),
+  opposite: N_('两门分别按每张卡的首只排序，选择另一门序号相同的卡。'),
+  relay: N_('出发前确定传递关系，同名临时加成取最高值。'),
+  together: N_('以进门时间相同的不同来源卡为准。'),
   resist: N_('缩短眩晕、寒冷、冻结等异常状态的持续时间，默认缩短一半。'),
   tremble: N_('被阻挡后无法进行普通攻击。'),
   element: N_('累积对应类型的元素损伤，达到阈值时触发该类型的爆发效果。'),
@@ -44,10 +49,15 @@ const invasion = { ...common, 污染区: 'pollution', 破绽: 'mark', 鼓舞: 'e
   护盾: 'barrier', 寒冷: 'cold', 冻结: 'frozen', 隐匿: 'invisible', 眩晕: 'stun', 晕眩: 'stun' };
 // All labels are literal Chinese terms. Prefer the full name over any shorter alias.
 const pattern = entries => new RegExp(Object.keys(entries).sort((a, b) => b.length - a.length).join('|'), 'gu');
+const redGates = { ...common, 余火: 'gateEmber', 火种: 'gateEmber', 前位: 'adjacent', 后位: 'adjacent',
+  对门同位: 'opposite', 接力: 'relay', 同刻: 'together', 护盾: 'barrier', 寒冷: 'cold', 冻结: 'frozen',
+  隐匿: 'invisible', 眩晕: 'stun', 晕眩: 'stun' };
+const gatePattern = pattern(redGates);
 const commonPattern = pattern(common), invasionPattern = pattern(invasion);
 
 export function descriptionSegments(segments, invasionText = false) {
-  const names = invasionText ? invasion : common;
+  const names = invasionText === 'red-gates' ? redGates : invasionText ? invasion : common;
+  const matcher = invasionText === 'red-gates' ? gatePattern : invasionText ? invasionPattern : commonPattern;
   return segments.flatMap(segment => {
     if (segment.br) return segment;
     if (segment.term) {
@@ -56,7 +66,7 @@ export function descriptionSegments(segments, invasionText = false) {
     }
     const parts = [];
     let start = 0;
-    for (const match of segment.text.matchAll(invasionText ? invasionPattern : commonPattern)) {
+    for (const match of segment.text.matchAll(matcher)) {
       if (match.index > start) parts.push({ ...segment, text: segment.text.slice(start, match.index) });
       parts.push({ ...segment, text: match[0], definition: definitions[names[match[0]]] });
       start = match.index + match[0].length;

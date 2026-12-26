@@ -476,11 +476,15 @@ export function ChessDetail({ chess, piece, unit, snapHp, editable, onSell, bond
   // (`fr` is the body the unit fights with — a stand-in's record for a 补位 chess; `chess` is only the range's fallback)
   const invasionTrait = c.invasionTraitView;
   const growth = invasionTrait?.growth;
+  const training = invasionTrait?.lesson;
+  const ownBonus = training && (piece?.invasionTraining?.[training.stat] ?? unit?.invasionBonds?.trained ?? 0);
   const points = piece?.invasionGrowth ?? unit?.invasionBonds?.growthPoints ?? 0;
   const next = growth?.thresholds.find(n => points < n);
   const growthStage = growth?.thresholds.filter(n => points >= n).length ?? 0;
   blocks.invasionTrait = invasionTrait && html`<${Section} key="invasionTrait" title=${t('特质')} class="dsec--talent">
-    <b>${invasionTrait.name}</b><${RichText} invasion as="p" text=${invasionTrait.desc} class="dtext" />
+    <b>${training ? invasionTrait.role + ' · ' : ''}${invasionTrait.name}</b>
+    ${training && html`<p class="dtext t-gold">${t('本局成长')} · ${training.label} +${ownBonus}${training.unit} / ${training.cap}${training.unit}</p>`}
+    <${RichText} invasion=${training ? 'red-gates' : true} as="p" text=${invasionTrait.desc} class="dtext" />
     ${growth && html`<p class="dtext">${t('成长点数 {points}/{cap}', { points, cap: growth.thresholds.at(-1) })} · ${next == null
       ? t('已达上限') : t('下一阶段 {next} 点', { next })}</p>
       <${RichText} invasion as="p" class="dtext" text=${growth.trigger} />

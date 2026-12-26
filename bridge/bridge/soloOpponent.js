@@ -21,7 +21,7 @@ export class SoloOpponent {
     this.scheduler = new VirtualScheduler();
     const version = owner.version || undefined;
     let data = (camp === 'ops' ? opsData : monsterData)(version);
-    if (process.env.SP_INVASION_RULES === 'invasion-v2') {
+    if (['invasion-v2', 'red-gates'].includes(process.env.SP_INVASION_RULES)) {
       data = camp === 'monster' ? compileInvasionData(data) : compileInvasionDefenseData(data);
     }
     this.match = new Type({

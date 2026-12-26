@@ -1,9 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { deepFreeze, getVersionData } from '../game/server/data.js';
 
-export const invasionDesign = deepFreeze(JSON.parse(readFileSync(
+import { redGateDesign } from './red-gate-design.js';
+
+const prior = deepFreeze(JSON.parse(readFileSync(
   new URL('../data/invasion-design-v2.json', import.meta.url), 'utf8',
 )));
+
+export const invasionDesign = process.env.SP_INVASION_RULES === 'red-gates' ? deepFreeze(redGateDesign(prior)) : prior;
 
 const chessPrefix = 'chess_mon_';
 const legacyIcons = {
@@ -82,7 +86,7 @@ export function compileInvasionData(raw) {
   if (raw?.config?.monsterOnly !== true || raw.invasionDesign?.revision === invasionDesign.revision) return raw;
   if (rewritten.has(raw)) return rewritten.get(raw);
 
-  const config = { ...raw.config, invasionRulesVersion: invasionDesign.version };
+  const config = { ...raw.config, invasionRulesVersion: invasionDesign.version, ...(invasionDesign.ruleset && { invasionRuleset: invasionDesign.ruleset }) };
   const chess = Object.fromEntries(Object.entries(raw.chess).filter(([id]) => !id.startsWith(chessPrefix)));
   for (const [enemyKey, design] of Object.entries(invasionDesign.traits)) {
     const id = chessPrefix + enemyKey;
@@ -96,7 +100,9 @@ export function compileInvasionData(raw) {
         ...record,
         bonds: design.bonds,
         invasionTrait: design.id,
-        invasionTraitView: { name: design.name, desc: design.desc, ...(design.growth && { growth: design.growth }) },
+        invasionTraitView: { name: design.name, desc: design.desc, ...(design.growth && { growth: design.growth }),
+          ...(design.lesson && { role: design.role, lesson: design.lesson, relay: design.supportText,
+            action: design.skillText, training: design.growthText }) },
       };
     }
   }

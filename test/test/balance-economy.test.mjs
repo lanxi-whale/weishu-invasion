@@ -61,9 +61,10 @@ test('the editor lists each camp’s native recruitment tiers, upgrade steps and
     const values = id => catalog[section].find(entry => entry.id === id).fields.map(f => f.value);
     assert.deepEqual(values('upgrade'), [5, 8, 11, 12, 13]);
     assert.deepEqual(values('recruit'), section === 'monsterEconomy' ? [2, 2, 3, 3, 4, 4] : [2, 3, 3, 3, 4, 4]);
+    // The editor follows V3_1_1 (round eight cap). The older V3_1 live fixtures below retain their own economy.
     assert.deepEqual(values('income'), section === 'operatorEconomy'
-      ? [6, 7, 8, 9, 10, 11, 12, 13, 14, 14, 14, 14, 14, 14]
-      : [4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 12, 12, 12, 12]);
+      ? [6, 7, 8, 9, 10, 11, 12, 13, 13, 13, 13, 13, 13, 13]
+      : [4, 5, 6, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11]);
     assert.deepEqual(overrides[section], {});
     for (const value of [-1, 1.5, 0.00000001]) assert.throws(() => save(section, 'income', { round1: value }), { code: 'BALANCE_INVALID' });
   }

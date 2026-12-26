@@ -3,6 +3,7 @@ import { GameData as AllianceGameData, itemKey } from '../game_ops/server/match/
 import { diyGameData } from '../game_ops/server/match/player/diy.js';
 import { GameData as InvasionGameData } from '../game/server/match/gamedata.js';
 import { computeBonds as allianceBonds, pieceBonds } from '../game_ops/server/match/bondsMeta.js';
+import { planRedGates } from '../game/server/match/gateFormation.js';
 import { computeBonds as invasionBonds } from '../game/server/match/bondsMeta.js';
 import { canPlace } from '../game_ops/server/match/board.js';
 import { applyOpsWave, operatorGateRoute } from '../game_ops/server/match/waves.js';
@@ -85,7 +86,7 @@ function formation(input, data) {
     const deploy = new Map([...tiles].map(([k, t]) => [k, t.deploy]));
     const used = pen ? new Set() : occupied;
     return entries.flatMap((piece, inputIndex) => {
-      const { id, row, col, dir = 'RIGHT', advanced = false, growthPoints = 0 } = piece ?? {};
+      const { id, row, col, dir = 'RIGHT', advanced = false, growthPoints = 0, trainingValue = 0 } = piece ?? {};
       const record = roster.get(id);
       const species = isMonster && typeof id === 'string' && id.startsWith('chess_mon_') ? id.slice('chess_mon_'.length).replace(/_b$/, '') : null;
       if (!record && input.invasionVersion === 'legacy' && data.invasion.invasionDesign?.summonOnly.includes(species)) {
@@ -103,11 +104,16 @@ function formation(input, data) {
       const skills = advanced ? record.advancedSkills : record.skills;
       const skillIndex = piece.skillIndex === undefined ? skills?.find(s => s.isDefault)?.index : piece.skillIndex;
       if (skillIndex !== undefined && !skills?.some(s => s.index === skillIndex)) throw fault('该单位无法装备所选技能。');
+      const lesson = record.trait?.lesson;
+      if (!Number.isInteger(trainingValue) || trainingValue < 0 || trainingValue > (lesson?.cap ?? 0)) {
+        throw fault('个体成长值超出该棋子的属性上限。');
+      }
       const growthCap = record.trait?.growth?.thresholds.at(-1) ?? 0;
       if (!Number.isInteger(growthPoints) || growthPoints < 0 || growthPoints > growthCap) throw fault('成长点数超出该棋子可设置的范围。');
       used.add(key);
       return [{ record, advanced, chessId: advanced ? record.advancedId : id, uid: inputIndex + 1,
-        inputIndex, row, col, dir, skillIndex, growthPoints, items: readItems(piece.items, data, isMonster, advanced), steps: [] }];
+        inputIndex, row, col, dir, skillIndex, growthPoints, ...(lesson && { training: { [lesson.stat]: trainingValue } }),
+        items: readItems(piece.items, data, isMonster, advanced), steps: [] }];
     });
   };
   return { map, round, seed, separateBoards, retired, operatorLayers: readOperatorLayers(input.operatorLayers, data.alliance.bonds),
@@ -207,6 +213,18 @@ function prepareMonsters(data, setup, settings, factors, defenseSource) {
     p.enemyKey = key;
     // blockCnt on a real enemy is its blocking weight, not the number of enemies it can block.
     p.spawnStats = { ...stats, blockCnt: stats.blockWeight };
+  }
+  if (gd.config.invasionRuleset === 'red-gates') {
+    const planned = planRedGates(ranked.map(p => ({
+      uid: p.uid, time: gateEntryTime(p.dist, p.spawnStats.moveSpeed), stats: p.spawnStats,
+      sourcePlayerId: ATTACKER, preview: { fly: p.record.flying }, attackType: gd.enemy(p.enemyKey)?.applyWay,
+      invasionBonds: p.invasionBonds,
+    })));
+    ranked.forEach((p, index) => {
+      p.spawnStats = planned[index].stats;
+      p.invasionBonds = planned[index].invasionBonds;
+      p.steps.push({ key: 'redGate', label: '个体成长与红门接力', source: p.record.name, stats: p.spawnStats });
+    });
   }
   return { ranked, bonds: activeBonds(gd, input.bonds, false) };
 }

@@ -227,7 +227,8 @@ test('the authenticated editor renders the official battlefields, deploys both c
   const errors = [], calls = [];
   const sceneAssets = new Set();
   page.on('response', res => {
-    const path = new URL(res.url()).pathname;
+    // Indexed and freshly extracted installations use the same assets with different URL prefixes.
+    const path = new URL(res.url()).pathname.replace(/^\/assets\/~[0-9a-f]{16}\//, '/assets/');
     if (res.ok() && path.startsWith('/assets/local/scene/')) sceneAssets.add(path);
   });
   page.on('pageerror', e => errors.push(e.message));

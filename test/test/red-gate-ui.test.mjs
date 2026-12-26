@@ -1,0 +1,113 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import '../bridge/invasion-default.js';
+import { compileInvasionData } from '../bridge/invasion-design.js';
+import { startServer } from '../game/server/index.js';
+import { GameData } from '../game/server/match/gamedata.js';
+import { MatchCombat } from '../game/server/match/match/combat.js';
+import { gateTimeline } from '../game/server/match/gateFormation.js';
+import { applyInvasionOrders } from '../game/server/match/invasionWave.js';
+const version = 'act3autochess@V3_1_1';
+
+test('private monster formation is available from the actual published default season', {timeout:45000}, async t => {
+  const server=await startServer({port:0,host:'127.0.0.1',quiet:true,transformData:compileInvasionData});
+  t.after(()=>server.close());
+  const base='http://127.0.0.1:'+server.port;
+  for(const id of server.versions.ids){
+    const data=server.versions.data(id);
+    assert.equal(data.config.invasionRuleset,'red-gates',id);
+    assert.equal(data.config.monsterOnly,true,id);
+    assert.equal(Object.keys(data.invasionDesign.traits).length,187);
+    assert.ok(data.stages.act3autochess_ops01,id);
+  }
+  const prefix=server.versions.csOf(version).slice(0,16);
+  const json=await (await fetch(base+'/cs/'+prefix+'/index.json')).json();
+  assert.equal((await (await fetch(base+json.data.config.url)).json()).monsterOnly,true);
+  assert.equal((await (await fetch(base+json.data.invasionDesign.url)).json()).ruleset,'red-gates');
+  assert.equal((await fetch(base+'/js/ui/redGateAxes.js')).status,200);
+  assert.equal((await fetch(base+'/css/screens/red-gates.css')).status,200);
+});
+
+test('the running client shows two usable, ordered and collapsible gates at desktop and phone sizes', {
+  skip:!existsSync(process.env.CHROME_PATH||''),timeout:65000,
+},async t=>{
+  const server=await startServer({port:0,host:'127.0.0.1',quiet:true,transformData:compileInvasionData});
+  t.after(()=>server.close());
+  const base='http://127.0.0.1:'+server.port;
+  const gd=new GameData(server.versions.data(version),'mode_multi_normal');
+  const m=Object.assign(Object.create(MatchCombat.prototype),{gd,round:6,players:new Map(),disabledBonds:[]});
+  const line=['1195_sfyin','1007_slime','1199_sfjin','1197_sfshu','1021_bslime','1305_mhslim','1213_mtrsnp','1040_bombd',
+    '10054_cjhot','10031_cnvsld'].map((k,i)=>({uid:i+1,chessId:'chess_mon_enemy_'+k,r:i<5?16:13,c:8+i%5,sourcePlayerId:'one', training:i===0?{def:20}:{}}));
+  const sp=applyInvasionOrders(m,m._baseMonsterSpawns(line));
+  const props={gates:{rows:gateTimeline(sp),cards:Object.fromEntries(sp.map(s=>[s.uid,{...s.invasionBonds.plan,
+    gate:s.preview.gate,stats:s.stats,trained:s.invasionBonds.trained,active:s.invasionBonds.active,enemyKey:s.enemyKey}]))},
+    board:line.map(c=>({uid:c.uid,id:c.chessId,lastTraining:c.uid===1?20:0})), records:Object.fromEntries(line.map(c=>[c.chessId,gd.chess(c.chessId)]))};
+  const {default:puppeteer}=await import('../game_ops/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js');
+  const browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-first-run','--disable-gpu']});
+  t.after(()=>browser.close());
+  const page=await browser.newPage(), errors=[];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror',e=>errors.push(String(e)));
+  // Mount the production component and styles in isolation from the intro film.
+  await page.setRequestInterception(true);
+  page.on('request',r=>r.url().endsWith('/js/main.js') ? r.respond({contentType:'text/javascript',body:''}) : r.continue());
+  await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+  await page.evaluate(async props=>{
+    const {render,h}=await import('/vendor/preact.module.js');
+    const {RedGateAxes}=await import('/js/ui/redGateAxes.js');
+    const {data}=await import('/js/data.js');
+    await data.load('assets');
+    const shell=document.createElement('div');
+    shell.innerHTML='<div class="gm gm--prep screen"><div class="gm__hud"></div></div>';
+    shell.style.cssText='position:fixed;inset:0;z-index:9999;background:linear-gradient(20deg,#1b1917,#6f5c52)';
+    document.body.append(shell);
+    document.documentElement.style.fontSize='min(5.208333vw,9.259259vh)';
+    render(h(RedGateAxes,{...props,getChess:id=>props.records[id],onDetails:uid=>shell.dataset.peek=String(uid)}),shell.firstElementChild.firstElementChild);
+  },props);
+  for(const [width,height] of [[1600,900],[1280,720],[844,390]]){
+    await page.setViewport({width,height});
+    await page.waitForSelector('.gate-axes__entry');
+    await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
+    const list=await page.$$eval('.gate-axes__lane',lanes=>lanes.map(el=>[...el.querySelectorAll('button')].map(btn=>Number(btn.dataset.uid))));
+    assert.deepEqual(list,['upper','lower'].map(g=>props.gates.rows.filter(c=>c.gate===g).map(c=>c.uid)));
+    await page.click('.gate-axes__entry[data-uid="1"]');
+    await page.waitForSelector('.gate-axes__peek',{timeout:1800});
+    const bounds=await page.evaluate(()=>['.gate-axes','.gate-axes__peek'].map(q=>{
+      const el=document.querySelector(q),{left,top,right,bottom}=el.getBoundingClientRect();
+      return left>=0 && right<=innerWidth && top>=0 && bottom<=innerHeight && el.scrollWidth<=el.clientWidth+1;
+    }));
+    if(process.env.GATE_SHOTS) await page.screenshot({path:join(process.env.GATE_SHOTS,'axes-'+width+'.png')});
+    assert.deepEqual(bounds,[true,true]);
+    assert.match(await page.$eval('.gate-axes__peek',el=>el.innerText),/成双落印/);
+    assert.match(await page.$eval('.gate-axes__peek',el=>el.innerText),/上回合成长.*20/);
+    assert.match(await page.$eval('.gate-peek__grow',el=>el.innerText),/防御 \+20 \/ 210/);
+    const jump = await page.$eval('button.gate-link[data-jump]', el => ({
+      uid: Number(el.dataset.jump), badge: el.querySelector('.gate-link__dest').innerText,
+    }));
+    const dest = props.gates.rows.find(r => r.uid === jump.uid && r.first);
+    assert.notEqual(dest.uid, 1);
+    assert.equal(jump.badge, (dest.gate === 'upper' ? 'A' : 'B') + '#' + String(dest.rank).padStart(2,'0'));
+    await page.click('button.gate-link[data-jump]');
+    await page.waitForFunction(id => document.querySelector('.gate-axes__entry.is-picked.is-first')?.dataset.uid === String(id), {}, jump.uid);
+    const inRail = await page.$eval('.gate-axes__entry.is-picked.is-first',el=>{
+      const rail=el.closest('.gate-axes__scroll').getBoundingClientRect();
+      const bounds=el.getBoundingClientRect();
+      return bounds.bottom<=rail.bottom+1 && bounds.top>=rail.top-1;
+    });
+    assert.ok(inRail);
+    await page.click('button.gate-link[data-jump="1"]');
+    await page.waitForFunction(() => document.querySelector('.gate-axes__entry.is-picked.is-first')?.dataset.uid === '1');
+    await page.click('.gate-axes__peek [data-close]');
+    await page.click('.gate-axes__help');
+    await page.waitForSelector('.gate-axes__peek');
+    assert.match(await page.$eval('.gate-axes__peek',el=>el.innerText),/卡序/);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.gate-axes__peek',{hidden:true});
+    await page.click('.gate-axes__toggle');
+    await page.waitForSelector('.gate-axes__lane',{hidden:true});
+    await page.click('.gate-axes__toggle');
+  }
+  assert.deepEqual(errors,[]);
+});

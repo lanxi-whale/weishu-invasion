@@ -79,6 +79,7 @@ const revisedParameters = {
 };
 
 const parameterLabels = {
+  gatePct: '红门效果系数',
   approachRadius: '接近干员距离', controlReductionPct: '控制时长缩减', attackSpeedReduction: '降低攻速',
   slowSeconds: '攻速降低时长', hitCount: '器物有效受击次数', attackCount: '开始增幅的攻击次数',
   elementPct: '元素损伤加成', encourageSeconds: '鼓舞时长', resReduction: '降低法抗', resSeconds: '法抗降低时长',
@@ -215,7 +216,7 @@ export function invasionEffectSnapshot(id, tier, patch) {
       const field = levels.length > 1 ? key + tier : key;
       return [key, invasionBondSetting(id, field, patch) ?? levels[levels.length > 1 ? tier - 1 : 0]];
     }));
-    if (id === 'mon_v2_rush') values.encourageFollower = Number(tier > 1);
+    if (id === 'mon_v2_rush' && !invasionDesign.ruleset) values.encourageFollower = Number(tier > 1);
     return values;
   }
   if (!tier || !patch) return null;

@@ -1,0 +1,142 @@
+/* Twin departure tracks in the preparation HUD. All rows share one scroll rail. */
+.gate-axes {
+  --gate-accent: #ff9584;
+  --gate-h: max(.47rem, 32px);
+  --gate-type: max(.135rem, 10px);
+  --gate-stroke: #ceb4a446;
+  position: absolute;
+  right: .97rem;
+  top: 2.36rem;
+  width: clamp(179px, 3.14rem, 420px);
+  max-height: calc(100% - 6.86rem);
+  display: flex;
+  flex-direction: column;
+  color: #f5ebdf;
+  font-size: var(--gate-type);
+  line-height: 1.26;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(106deg,#1d1716f7,#171615eb);
+  border: 1px solid #e4cabe57;
+  box-shadow: 0 4px 16px #10040355;
+  isolation: isolate;
+  text-shadow: none;
+  --face: calc(var(--gate-h) * .69);
+}
+.gm.is-collapsed .gm__hud .gate-axes { max-height: calc(100% - 4.65rem); }
+.gm.has-readywhy .gate-axes { margin-top: .26rem; margin-bottom: .26rem; }
+.gm.is-dragging .gate-axes, .gm.is-dragging .gate-axes * { pointer-events: none; }
+.gm.is-dragging .gate-axes { opacity: .46; }
+.gm__hud:has(.band-command) .gate-axes { top: 3.21rem; max-height: calc(100% - 7.65rem); }
+.gm__hud:has(.gate-axes) .effect__progress { top: -24%; right: 0; transform: none; }
+.gate-axes button { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; font: inherit; color: inherit; touch-action: manipulation; }
+.gate-axes button:focus-visible { outline: 2px solid #ffdc8f; outline-offset: -2px; }
+.gate-axes__head { display: flex; flex: none; align-items: stretch; border-top: 2px solid var(--gate-accent); background: linear-gradient(103deg,#933a32,#4b2522); }
+.gate-axes .gate-axes__toggle { display: flex; align-items: center; gap: .085rem; flex: 1; padding: .066rem .105rem; min-height: max(24px,.38rem); }
+.gate-axes__toggle b { font-weight: 800; letter-spacing: .08em; white-space: nowrap; }
+.gate-axes__toggle .icon { width: 1.05em; height: 1.05em; opacity: .82; }
+.gate-axes__toggle:hover,.gate-axes__help:hover,.gate-axes__peek button:hover { background: #fff2; }
+.gate-count { margin-left: auto; font-size: .93em; color: #f6c5b9; font-weight: 700; }
+.gate-symbol { display: inline-block; position: relative; width: 1.06em; height: 1em; border: .17em solid; border-bottom: 0; }
+.gate-symbol::after { content: ""; position: absolute; left: 50%; top: 39%; width: .34em; height: .34em; border-right: .14em solid; border-bottom: .14em solid; transform: translateX(-50%) rotate(45deg); }
+.gate-axes .gate-axes__help { width: max(.36rem, 24px); background: #23070638; font-weight: bold; }
+.gate-axes.is-folded { width: auto; }
+.gate-axes.is-folded .gate-axes__toggle b { display: none; }
+.gate-axes__gates,.gate-axes__grid,.gate-axes footer { display: grid; grid-template-columns: 1fr 1fr; }
+.gate-axes__gates { flex: none; font-weight: 700; border-bottom: 1px solid var(--gate-stroke); background: #0004; }
+.gate-axes__gates > div { display: flex; align-items: center; gap: .07rem; padding: .057rem .095rem; white-space: nowrap; }
+.gate-axes__gates > div+div { border-left: 1px solid var(--gate-stroke); }
+.gate-axes__gates span { color: #ff9e8d; font-weight: 900; font-size: .91em; }
+.gate-axes__gates b { margin-left: auto; color: #c8b6ac; font-size: .85em; }
+.gate-axes__scroll,.gate-peek__scroll { overflow: hidden auto; min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #976258 #171313; }
+.gate-axes__grid { position: relative; min-height: var(--gate-h); }
+.gate-axes__lane {
+  min-width: 0; display: grid; align-items: center; position: relative;
+  grid-template-rows: repeat(var(--arrivals),var(--gate-h)); grid-template-columns: 100%;
+  background: repeating-linear-gradient(180deg, transparent 0 calc(var(--gate-h) - 1px), #ffffff08 calc(var(--gate-h) - 1px) var(--gate-h));
+}
+.gate-axes__lane::before { content:""; position:absolute; top:0; bottom:0; left: 1.09em; width: 1px; background: #b27262a6; }
+.gate-axes__lane + .gate-axes__lane { border-left: 1px solid var(--gate-stroke); }
+.gate-axes .gate-axes__entry {
+  display: flex; align-items: center; text-align: left; width: 100%; min-width: 0; height: calc(var(--gate-h) - 2px);
+  padding-right: .036rem; border: 1px solid transparent; position: relative; color: #d6c9bf;
+}
+.gate-axes__entry.is-first { background: linear-gradient(90deg,#8c473845,#52292429); color: #fff5e9; }
+.gate-axes__entry:hover { background: #a6524347; }
+.gate-axes .gate-axes__entry.is-linked { background: #a88d3829; border-color: #ffcf7380; }
+.gate-axes .gate-axes__entry.is-picked { background: #913c34bf; color: white; border-color: #ffaf93; }
+.gate-rank { display: grid; place-content: center; position: relative; flex: none; width: 2.18em; font-family: Consolas,monospace; line-height: 1.22; background: #241c1a; }
+.is-first .gate-rank { color: #ff9f89; font-weight: 800; }
+.is-first .gate-rank::after { content:""; position: absolute; left: 50%; top: -.42em; height: .4em; width: .4em; background: var(--gate-accent); transform: translateX(-50%) rotate(45deg); }
+.gate-face { flex: none; display: grid; place-content: center; position: relative; width: var(--face); height: var(--face); background: #413735; border: 1px solid #b6978555; }
+.gate-face img { width: calc(var(--face) - 2px); height: calc(var(--face) - 2px); object-fit: cover; }
+.is-gold .gate-face { border-color: #ffe497; }
+.gate-when { display: block; min-width: 0; flex: 1; padding-left: .055rem; }
+.gate-when b,.gate-when small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.16; }
+.gate-when b { font-size: .96em; }
+.gate-axes__head .gate-axes__help { border-left: 1px solid #ffffff21; }
+.gate-when small { margin-top: .012rem; color:#c9b9af; font-family:Consolas,monospace; font-size: max(9px,.89em); }
+.is-sync .gate-when small { color: #ffda8d; }
+.gate-axes__lane:first-child .is-pair::after { content:""; position:absolute; top:50%; right:-.43em; z-index:2; width:.9em; height:4px; border-block:1px solid #ffda8d; background: #30201d; }
+.gate-axes footer { flex: none; border-top: 1px solid var(--gate-stroke); padding: .052rem .02rem; font-size: max(.115rem,9px); color: #efac9d; text-align: center; }
+.gate-axes footer span+span { color:#ffda8d; }
+.gate-axes__empty { position:absolute; inset:0; display:grid; place-content:center; background:#211d1b; color:#c8b6ac; }
+.gate-axes__peek {
+  position: absolute; top: -1px; right: calc(100% + .1rem); width: clamp(212px,3.42rem,450px);
+  display: flex; flex-direction: column; max-height: calc(100dvh - 5.8rem); top: -1rem; font-size: max(.15rem,11px); line-height: 1.45;
+  background: #191616fa; border:1px solid #d3b4a884; border-top: 2px solid #ffa085; box-shadow: 0 .1rem .26rem #0a05055c;
+}
+.gm__hud:has(.band-command) .gate-axes__peek { max-height: calc(100dvh - 5.8rem); top: -1.74rem; z-index: 6; }
+.gm.has-readywhy .gm__hud .gate-axes { max-height: calc(100% - 8.02rem); }
+.gm__hud:has(.gate-axes__peek) .gate-axes { z-index: 6; }
+.gm__hud:has(.gate-axes__peek) .gate-axes__scroll { scrollbar-gutter: stable; }
+.gate-axes__peek header { flex: none; display:flex; align-items:center; justify-content:space-between; padding: .08rem .12rem; background:linear-gradient(100deg,#6d302b,#321d1a); }
+.gate-axes__peek header button { font-size:1.52em; width:1.4em; line-height:1.4; }
+.gate-axes__peek header small { color:#f3c9bc; }
+.gate-axes__peek h3 { font-size: 1.25em; line-height: 1.25; margin: 0; }
+.gate-peek__scroll { padding:.11rem .13rem; }
+.gate-peek__scroll p { margin:.045rem 0; color:#dfd1c9; }
+.gate-peek__role { font-weight: 700; }
+.gate-peek__role b,.gate-peek__tags span { display:inline-block; font-size:.9em; color:#ffbdab; border:1px solid #cc786761; background:#8f3d3426; padding:0 .04rem; margin-right:.04rem; }
+.gate-peek__stats { display:grid; grid-template-columns:1.3fr repeat(4,1fr); gap:2px; margin:.09rem 0; }
+.gate-peek__stats div { background:#ffffff08; padding:.05rem; font-size:.86em; color:#b9aca3; }
+.gate-peek__stats strong { display:block; font-size:1.15em; color:white; }
+.gate-peek__grow { margin-bottom:.08rem; color:#ffda8d; }
+.gate-peek__grow b { float:right; }
+.gate-meter { background:#42362d; height:3px; margin-top:.035rem; }
+.gate-meter div { height:100%; background:#ffda8d; }
+.gate-axes .gate-link { width:100%; text-align:left; line-height:1.45; display:flex; gap:.08rem; font-size:.92em; color:#e0d0c6; padding:.055rem 0; border-top:1px solid #ffffff17; margin-top:.06rem; }
+.gate-link__way,.gate-link b { color:#ffc2ab; }
+.gate-link__copy { min-width:0; overflow-wrap:anywhere; }
+.gate-link__dest {
+  display:inline-block; margin-right:.06rem; padding:0 .06rem; color:#ffda8d;
+  background:#b6813429; border:1px solid #c9954c70; font:700 .94em/1.25 Consolas,monospace;
+}
+.gate-axes button.gate-link:focus-visible { outline:1px solid #ffda8d; outline-offset:-1px; }
+.gate-axes .gate-axes__entry.is-tied::before {
+  content:""; position:absolute; top:-.52em; left:.94em; z-index:2; width:.3em; height:1em;
+  border-inline:1px solid #ffda8d; background:#30201d; pointer-events:none;
+}
+.gate-axes .gate-link.is-replaced,.gate-link.is-replaced b { color:#baaaa2; }
+.gate-peek__scroll p.gate-peek__last,.gate-when em { color:#a0eac5; }
+.gate-when em { font-style:normal; padding-left: .25em; font-weight: 800; }
+.gate-peek__scroll .gate-peek__hint { color:#d2ab84; }
+.gate-axes .gate-peek__details { display:block; width:100%; padding:.055rem; border:1px solid #ffbba962; margin-top:.08rem; }
+@media (max-width: 1024px), (max-height: 540px) {
+  .gate-axes { right:max(.94rem,42px); width:172px; --gate-h:31px; }
+  .gate-axes__peek { width:min(222px,39vw); }
+  .gate-axes__head .icon { display:none; }
+  .gate-axes footer { display:none; }
+  .gate-axes__head .gate-axes__toggle { min-height: 20px; }
+  .gate-axes__gates > div { padding:2px 4px; }
+  .gate-axes .gate-axes__entry { padding-right: 2px; }
+  .gate-when small { font-size:9px; }
+  .gate-axes__peek { font-size:11px; }
+  .gate-axes__peek header button { width:24px; height:24px; }
+}
+
+@media (max-height: 540px) {
+  .gm__hud:has(.band-command) .gate-axes { max-height: calc(100% - 3.21rem - max(3.1rem, 34vh)); }
+  .gm__hud .gate-axes { max-height: calc(100% - 2.4rem - max(3.1rem, 34vh)); }
+  .gm__hud .gate-axes__peek { max-height: 65vh; }
+  .gm__hud:has(.band-command) .gate-axes__peek { max-height: 65vh; }
+}

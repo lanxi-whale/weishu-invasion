@@ -55,11 +55,21 @@ export function sizeMonsterLineup(lineup, gd = null, overrides = gd?.invasionBon
       const trait = invasionTraitOf(gd, unit.chessId);
       if (trait) {
         const thresholds = trait.growth?.thresholds;
+        if (trait.lesson) {
+          const { stat, cap } = trait.lesson;
+          const trained = unit.training?.[stat];
+          const active = Object.keys(tiers).map(id => design.bonds[id]).filter(Boolean)
+            .map(b => ({ type: b.kind, id: b.id.slice('mon_v2_'.length), name: b.name }));
+          Object.assign(invasionBonds, { ruleset: design.ruleset, active,
+            trained: Number.isFinite(trained) ? Math.max(0, Math.min(cap, trained)) : 0 });
+        }
         const growthPoints = thresholds && Number.isSafeInteger(unit.growthPoints)
           ? Math.max(0, Math.min(thresholds.at(-1), unit.growthPoints)) : 0;
         Object.assign(invasionBonds, {
-          version: design.version, revision: design.revision, sourceUid: unit.uid, star, growthPoints,
-          trait: { id: trait.id, name: trait.name, ...(thresholds ? { growth: { thresholds } } : {}) },
+          version: design.version, revision: design.revision, sourceUid: unit.uid, star, ...(trait.lesson ? {} : { growthPoints }),
+          trait: { id: trait.id, name: trait.name, ...(trait.lesson && {
+            role: trait.role, lesson: trait.lesson, relay: trait.relay, skill: trait.skill,
+          }), ...(thresholds ? { growth: { thresholds } } : {}) },
         });
       }
     }

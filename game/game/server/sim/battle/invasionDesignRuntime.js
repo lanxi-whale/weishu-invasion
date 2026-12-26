@@ -1,3 +1,4 @@
+import { installRedGateRuntime } from './redGateRuntime.js';
 import { installInvasionAddonOffense } from './invasionDesignAddonOffense.js';
 import { installInvasionAddonSupport } from './invasionDesignAddonSupport.js';
 import { installInvasionAddonDefense } from './invasionDesignAddonDefense.js';
@@ -75,7 +76,7 @@ function scopeKey(unit, scope, target) {
 }
 
 // Installed only for a revised invasion wave; ordinary enemy/legacy events never dispatch into this state.
-export function installInvasionDesign(battle) {
+export function installInvasionDesign(battle, ruleset = null) {
   if (battle._invasionDesign) return battle._invasionDesign;
   const listeners = new Map();
   const traitSpecies = new Set(), bondIds = new Set();
@@ -311,6 +312,13 @@ export function installInvasionDesign(battle) {
     credit(unit) {
       const info = invasionMeta(unit);
       const { sourceUid: uid, trait } = info ?? {};
+      if (trait?.lesson) {
+        const key = pieceKey(unit);
+        if (!native(unit) || !Number.isSafeInteger(uid) || !info.plan?.rate || growth.has(key)) return false;
+        growth.set(key, { seat: seat(unit), uid, traitId: trait.id });
+        api.note(unit, trait.name, { growth: info.plan.rate, stat: trait.lesson.stat });
+        return true;
+      }
       const limits = trait?.growth?.thresholds;
       if (!Number.isSafeInteger(uid) || typeof trait?.id !== 'string' || !limits?.length
         || (info.growthPoints ?? 0) >= limits.at(-1)) return false;
@@ -374,7 +382,9 @@ export function installInvasionDesign(battle) {
     const { source, credit, target, dmg, amount } = event;
     if (!(amount > 0) || !nativeHit(dmg)) return;
     const normal = dmg?.isAttack === true && !dmg.isSkill && dmg.attackType === 'NORMAL';
-    const enemy = source ?? credit;
+    // The native mortar deliberately deals sourceless splash damage. Only
+    // successful impacts carry attackOwner. Do not change native aggro or credit.
+    const enemy = source ?? credit ?? (ruleset === 'red-gates' ? dmg?.attackOwner : null);
     if (invasionMeta(enemy) && target?.kind === 'op') dispatch('hit', { ...event, enemy, normal, tags: dmg.tags });
     if (invasionMeta(target)) dispatch('hurt', { ...event, enemy: target, normal, tags: dmg.tags });
   });
@@ -446,6 +456,10 @@ export function installInvasionDesign(battle) {
     const p = point(a), q = point(b);
     return hypot(p.x - q.x, p.y - q.y);
   };
+  if (ruleset === 'red-gates') {
+    installRedGateRuntime(api);
+    return api;
+  }
   installInvasionRushTraits(api);
   installInvasionEmberTraits(api);
   installInvasionFormations(api);

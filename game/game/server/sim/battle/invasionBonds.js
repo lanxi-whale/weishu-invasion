@@ -10,7 +10,7 @@ export function invasionOffspringBonds(parent, kind) {
   if (!original) return null;
   if (invasionMeta(parent)) {
     const { version, seat, species, gate, sourceUid, growthPoints } = original;
-    return { version, seat, species, gate, sourceUid, growthPoints, members: [], tiers: {}, offspring: true, offspringKind: kind };
+    return { version, seat, species, gate, sourceUid, ...(original.ruleset ? { ruleset: original.ruleset } : { growthPoints }), members: [], tiers: {}, offspring: true, offspringKind: kind };
   }
   const members = (original.members ?? []).filter(id => inheritedBonds.has(id));
   const tiers = Object.fromEntries(Object.entries(original.tiers ?? {}).filter(([id]) => inheritedBonds.has(id)));
@@ -21,7 +21,7 @@ export function invasionOffspringBonds(parent, kind) {
 
 export function installInvasionBonds(battle, enemy) {
   if (invasionMeta(enemy)) {
-    installInvasionDesign(battle);
+    installInvasionDesign(battle, enemy.invasionBonds.ruleset);
     return;
   }
   if (battle._invasionBondUses || !Object.keys(enemy.invasionBonds?.tiers ?? {}).length) return;

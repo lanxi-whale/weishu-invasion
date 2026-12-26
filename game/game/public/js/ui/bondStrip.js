@@ -156,10 +156,12 @@ function BondScroller({ count, children }) {
  *   owner?: string|null }} props — owner: the watched teammate's name (null = your own bonds)
  */
 export function BondStrip({ bonds, layersDisabled = false, onOpen, openId = null, owner = null }) {
+  const monster = data.get('config')?.invasionRuleset === 'red-gates' && !owner;
+  if (monster) layersDisabled = false;
   const sorted = sortBonds(bonds, (id) => data.lookup('bonds', id));
   if (!sorted.length) {
     return html`<div class=${cx('bstrip', 'bstrip--empty', owner && 'is-other')} data-owner=${owner || null}>
-      ${owner ? html`<${OwnerTag} owner=${owner} />` : html`<${MicroLabel}>BONDS</${MicroLabel}>`}<span>${owner ? t('{owner} 尚未激活盟约', { owner }) : t('部署干员以激活盟约')}</span></div>`;
+      ${owner ? html`<${OwnerTag} owner=${owner} />` : html`<${MicroLabel}>BONDS</${MicroLabel}>`}<span>${owner ? t('{owner} 尚未激活盟约', { owner }) : monster ? t('部署不同怪物以激活羁绊') : t('部署干员以激活盟约')}</span></div>`;
   }
   const m = data.get('assets');
   const shown = sorted;
@@ -271,20 +273,20 @@ export function BondPopup({ bondId, entry, priv, banned = [], onClose, onMember,
     </header>
     ${coreAbsent ? html`<p class="bpop__off" role="note">${briefingBondTip(b.name, 'off', 0, true)}</p>` : modeOff ? html`<p class="bpop__off" role="note">${kind ? t('本局禁用') : t('本模式下该盟约不会激活（其干员仍可能因所属的其他盟约出现）')}</p>` : null}
     <div class="bpop__tiers">
-      ${th.map((n, i) => html`<span key=${i} class=${cx('bpop__tier', i < tier && 'is-on')}><b class="num">${maxCount != null && maxCount !== n ? n + '–' + maxCount : n}</b><small>${maxCount != null && maxCount === n ? t('名及以下') : tc('bond-threshold', '名')}</small></span>`)}
+      ${th.map((n, i) => html`<span key=${i} class=${cx('bpop__tier', i < tier && 'is-on')}><b class="num">${maxCount != null && maxCount !== n ? n + '–' + maxCount : n}</b><small>${maxCount != null && maxCount === n ? t('名及以下') : kind ? t('种') : tc('bond-threshold', '名')}</small></span>`)}
     </div>
     ${hasNow ? html`<section class="bpop__sec bpop__sec--now">
       <h4><span class="sw-sec__name"><i>[</i> ${t('当前效果')} <i>]</i></span> ${b.noStack ? null : html`<small class="num">${t('（{layers} 层）', { layers })}</small>`}</h4>
       ${currentStage ? html`<div>
         <strong>${currentStage.name}</strong>
-        <${RichText} invasion=${b.bondId?.startsWith('mon_v2_')} as="p" text=${currentStage.desc} class="bpop__desc" />
+        <${RichText} invasion=${data.get('config')?.invasionRuleset ?? b.bondId?.startsWith('mon_v2_')} as="p" text=${currentStage.desc} class="bpop__desc" />
       </div>` : entry?.tunedFields?.length
         ? entry.tunedFields.map(f => html`<p key=${f.label} class="bpop__desc">${f.label} <b class="num">${f.display}</b></p>`)
         : html`<${RichText} as="p" text=${formatBondEffect(b, layers)} class="bpop__desc" />`}
     </section>` : null}
     <section class="bpop__sec">
       <h4><span class="sw-sec__name"><i>[</i> ${t('盟约效果')} <i>]</i></span></h4>
-      <${RichText} invasion=${b.bondId?.startsWith('mon_v2_')} as="p" text=${entry?.description || b.descRaw || b.desc} class="bpop__desc" />
+      <${RichText} invasion=${data.get('config')?.invasionRuleset ?? b.bondId?.startsWith('mon_v2_')} as="p" text=${entry?.description || b.descRaw || b.desc} class="bpop__desc" />
     </section>
     <section class="bpop__sec">
       <h4><span class="sw-sec__name"><i>[</i> ${t('成员')} <i>]</i></span> <small>${memberHeadCount(members, countsHand)}/${members.length}</small></h4>

@@ -286,7 +286,7 @@ test('lost models, live LP, detail card order, static game data (user playtest #
   assert.deepEqual([...RETRY_DELAYS_MS], [600, 2000]);
   assert.match(DESIGN, /after 600 ms and 2 s \(`RETRY_DELAYS_MS`\)/);
   const panel = readFileSync(join(ROOT, 'public/js/ui/detailPanel.js'), 'utf8');
-  assert.match(panel, /CHESS_SECTIONS = Object\.freeze\(\['head', 'garrison', 'trait', 'stats', 'skill', 'module', 'equip', 'talents'/);
+  assert.match(panel, /CHESS_SECTIONS = Object\.freeze\(\['head', 'garrison', 'trait', 'invasionTrait', 'stats', 'skill', 'module', 'equip', 'talents'/);
   assert.match(DESIGN, /`detailPanel\.js CHESS_SECTIONS`\): header .* → \*\*特质\*\*/);
   assert.match(panel, /export function garrisonTypeIconKey\(garrison\)/);
   assert.match(DESIGN, /official `eventTypeIcon` \(`detailPanel\.js garrisonTypeIconKey`/);
@@ -839,7 +839,7 @@ test('突变细胞 after the WA merge (DESIGN §21.1): the carrier is destroyed,
   assert.equal(PlayerState.prototype.transformChess.length, 2, 'transformChess(piece, newId)');
   assert.equal(PlayerState.prototype._mergeChess.length, 2, '_mergeChess(baseId, incoming)');
   assert.ok(!/fromKey|returnItems/.test(PS), 'no fromKey / returnItems left in PlayerState');
-  assert.match(PS, /const np = this\.acquireChess\(newId, \{ source: 'transform' \}\);/);
+  assert.match(PS, /const np = this\.acquireChess\(newId, \{ source: 'transform', invasionGrowth: sameSpecies \? piece\.invasionGrowth : 0,\s+invasionTraining: sameSpecies \? piece\.invasionTraining : null \}\);/);
   assert.ok(!/fromKey/.test(doc('server/match/audit.js')), 'audit.js: no exception for a transformed carrier\'s tile');
 });
 

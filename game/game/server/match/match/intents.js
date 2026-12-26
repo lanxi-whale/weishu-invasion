@@ -4,6 +4,7 @@
 // and dropped).
 // Installed on Match.prototype by server/match/Match.js (a method container: never instantiated; `this` is the match).
 
+import { applyInvasionOrders } from '../invasionWave.js';
 import { unitStatsEntry } from '../../../shared/protocol.js';
 import { PHASE, ERR, EMOTES, EMOTE_COOLDOWN_MS, GEO } from '../../../shared/constants.js';
 import { deriveSeed } from '../../sim/rng.js';
@@ -121,7 +122,8 @@ export class MatchIntents {
   /** Invasion inspection uses the same prepared attributes as the outgoing wave. */
   _inspectionStatsOf(ps) {
     if (!this.gd.config?.monsterOnly || !ps.alive) return this._unitStatsOf(ps);
-    const spawns = this._baseMonsterSpawns(this._monsterLineup(ps.seat));
+    const base = this._baseMonsterSpawns(this._monsterLineup(ps.seat));
+    const spawns = this.gd.config.invasionRuleset === 'red-gates' ? applyInvasionOrders(this, base) : base;
     const byUid = new Map(spawns.map(spawn => [spawn.uid, spawn.stats]));
     const units = this._unitStatsCache?.get(ps)?.units ?? this._unitStatsOf(ps);
     return units.map((unit) => {

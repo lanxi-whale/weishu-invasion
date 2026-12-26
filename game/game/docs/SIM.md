@@ -2017,3 +2017,7 @@ Browser hosts (including the worker) and server live battles enable it; previews
 ### 侵略方附加羁绊
 
 新版怪物出场时安装附加羁绊模块。特异在真实控制期结束时检查，并在抗性、免疫及取消检查后缩短下一次控制。战斗伤害钩子区分元素损伤、周期伤害、真实扣血和护盾吸收。飞行跟踪同一校准格的续期，频次在器物出现时锁定棋子本回合的第一次触发机会。联防按原棋子或玩家标识恢复回合内的次数和冷却。两端使用相同的战斗模块。
+
+### 4v4 monster waves
+
+A snapshot with `invasionBonds.ruleset === 'red-gates'` selects `battle/redGateRuntime.js` and `battle/redGateTraits.js`. Formation stats are final when the wave arrives. Trigger evidence and once-per-source usage belong to a seat and a card UID. Secondary damage cannot start another personal trigger. A summoned body retains its parent identity for attribution only. Native soul collection still feeds the laser and orb abilities. See [the local match rules](design/match.md).
