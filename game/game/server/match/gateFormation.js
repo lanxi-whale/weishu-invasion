@@ -1,6 +1,6 @@
 // Resolve the actual post-command departure order. Stat transfers always read the
 // trained, round-scaled snapshot, never a previous transfer. This breaks all cycles.
-import { gateConversions } from '../../shared/redGateLinks.js';
+import { gateConversions, relayEffectText } from '../../shared/redGateLinks.js';
 const MS = s => Math.round(s * 1000);
 const uidOf = s => s.invasionBonds?.sourceUid ?? s.uid ?? s.lineup?.uid;
 const clamp = (value, hi) => Math.max(0, Math.min(value, hi));
@@ -9,38 +9,55 @@ const power = (c, key) => c?.meta.values?.['mon_v2_' + key]?.gatePct || 0;
 const statKey = { hp: 'maxHp', regen: 'hpRecoveryPerSec' };
 const label = { maxHp: '生命上限', atk: '攻击', def: '防御', res: '法抗', aspd: '攻速', hpRecoveryPerSec: '每秒回复' };
 const value = n => Math.round(n * 10) / 10;
-const giftText = {
-  crit: '首击追伤N%攻击·真实', melt: '首击降法抗N点4秒', cover: '入场减伤N%·5秒',
-  rangeShot: '首击每格追伤N%攻击·至多3格', surge: '走2格回复N%生命', shell: '入场盾N%·6秒',
-  rage: '半血攻击+N%·6秒', run: '起步加速N%·6秒', bounty: '首击收割N%已损生命',
-  venom: '首击余毒N%攻击×3', charge: '首击攻速+N·6秒', reunion: '合流盾N点·8秒',
-  air: '空袭追射N%攻击', hunt: '追迹移速+N%·至多3格', deposit: '四成血回复N%生命',
-  firework: '烟花降攻N%', ammo: '圣弹追击N%攻击', bridge: '渡桥物理减伤及回复N%',
-  wing: '掠翼盾N%·5秒', duel: '比武真伤N点',
-};
+// Times are integer milliseconds on the preparation clock. Bodies of one placed
+// unit always travel together, even if a commander marks just the first few.
+export const MEMBER_MS = 200;
+export const isGateUnit = s => s.invasionBonds?.ruleset === 'red-gates' && uidOf(s) != null;
+const ownerOf = s => s.invasionBonds?.seat ?? s.sourcePlayerId ?? null;
+const gateOf = s => s.preview?.gate ?? s.invasionBonds?.gate ?? s.gate;
+
+// Preserve input indices: the lab and planner both match stats back to cards by
+// position. Each owner's two lanes advance independently. Stable ties follow
+// the same order used for combat. Commander fragments share one start time.
+export function queueGateUnits(wave) {
+  const ordered = wave.filter(isGateUnit).sort((a,b) => MS(a.time) - MS(b.time));
+  if (!ordered.length) return wave;
+  const groups = new Map(), next = new Map(), scheduled = new Map();
+  for (const s of ordered) {
+    const lane = JSON.stringify([ownerOf(s), gateOf(s)]);
+    const key = JSON.stringify([lane,uidOf(s)]);
+    if (!groups.has(key)) groups.set(key, { lane, ready: MS(s.time), parts: [] });
+    groups.get(key).parts.push(s);
+  }
+  for (const { lane, ready, parts } of groups.values()) {
+    let ms = Math.max(ready, next.get(lane) ?? 0);
+    for (const s of parts) {
+      scheduled.set(s, { ...s, time: ms/1000, interval: MEMBER_MS/1000 });
+      ms += (s.count ?? 1) * MEMBER_MS;
+    }
+    next.set(lane,ms);
+  }
+  return wave.map(s => scheduled.get(s) ?? s);
+}
 
 export function gateTimeline(wave) {
-  const rows = [], simultaneous = new Map(), copies = new Map(), ranks = new Map();
-  for (const s of wave) {
-    const gate = s.preview?.gate ?? s.gate;
-    const uid = uidOf(s);
-    for (let i = 0; i < s.count; i++) {
-      const ms = MS(s.time + i * (s.interval || 0));
-      rows.push({ uid, gate, ms });
-      if (!simultaneous.has(ms)) simultaneous.set(ms, new Set());
-      simultaneous.get(ms).add(uid);
+  const rows = new Map(), ranks = new Map(), times = new Map();
+  for (const s of wave.slice().sort((a,b) => MS(a.time) - MS(b.time))) {
+    const gate = gateOf(s), uid = uidOf(s), ms = MS(s.time);
+    const owner = ownerOf(s), key = JSON.stringify([owner,gate,uid]);
+    if (!rows.has(key)) {
+      const lane = JSON.stringify([owner,gate]), instant = JSON.stringify([owner,ms]);
+      const rank = (ranks.get(lane) ?? 0) + 1;
+      ranks.set(lane, rank);
+      const row = { uid, gate, ms, rank, count: 0, sync: false };
+      rows.set(key,row);
+      const paired = times.get(instant);
+      if (paired && paired.gate !== gate) paired.sync = row.sync = true;
+      times.set(instant,row);
     }
+    rows.get(key).count += s.count ?? 1;
   }
-  // Stable ties follow the spawn array, just like the battle queue. Copies are
-  // individually visible, even when an order splits one card into several rows.
-  rows.sort((a, b) => a.ms - b.ms);
-  return rows.map(row => {
-    const { uid, gate, ms } = row;
-    const copy = 1 + (copies.get(uid) ?? 0), rank = 1 + (ranks.get(gate) ?? 0);
-    copies.set(uid, copy);
-    ranks.set(gate, rank);
-    return { ...row, rank, copy, first: copy === 1, sync: simultaneous.get(ms).size > 1 };
-  });
+  return [...rows.values()];
 }
 
 function cardOf(s) {
@@ -50,7 +67,7 @@ function cardOf(s) {
   const gain = lesson.unit === '%' ? (stats[key] || 0) * n / 100 : n;
   if (gain) stats[key] = (stats[key] || 0) + gain;
   const plan = {
-    incoming: [], outgoing: [], gifts: {},
+    incoming: [], outgoing: [], gifts: {}, count: 0,
     rate: Math.min(Math.max(0, lesson.cap - n), meta.active.length ? lesson.linked : lesson.base),
   };
   return { uid: uidOf(s), ms: MS(s.time), gate: meta.gate, meta, plan, stats, result: { ...stats },
@@ -78,7 +95,7 @@ function add(from, to, name, key, n) {
 function gift(from, to, name, kind, amount) {
   if (!to || !(amount > 0)) return false;
   if (!to.canAttack && ['crit','melt','charge','rage','bounty','venom','air','rangeShot','ammo'].includes(kind)) return false;
-  const links = describe(from, to, name, giftText[kind].replace('N', value(amount)));
+  const links = describe(from, to, name, relayEffectText(kind, value(amount)));
   const higher = amount > (to.plan.gifts[kind] || 0);
   const superseded = higher ? to.grants.get(kind) : links;
   if (superseded) for (const row of superseded) row.replaced = true;
@@ -153,7 +170,7 @@ function bondLayout(c, lane, other, all, i) {
     const donor = other.find(u => u.canAttack);
     if (donor) {
       plan.magazine = donor.stats.atk;
-      describe(donor, c, c.meta.trait.name, '追射可借用攻击' + value(plan.magazine));
+      describe(donor, c, c.meta.trait.name, '额外射击可用的攻击力 ' + value(plan.magazine));
     }
   }
   if (pct('yan') && next) {
@@ -168,7 +185,7 @@ function bondLayout(c, lane, other, all, i) {
   }
   if (pct('court') && own(prev, 'rush')) {
     plan.mercenary = prev.stats.atk / 10;
-    describe(prev, c, '萨卡兹×冲阵', '首击额外法伤+' + value(plan.mercenary));
+    describe(prev, c, '萨卡兹×冲阵', '第一次命中时，额外法术伤害+' + value(plan.mercenary));
   }
   if (pct('shieldline') && first('shieldline') && head !== tail) {
     gift(tail, head, '整合运动', 'reunion', tail.stats.maxHp * pct('shieldline') / 100);
@@ -224,6 +241,7 @@ function bondLayout(c, lane, other, all, i) {
 }
 
 export function planRedGates(spawns) {
+  spawns = queueGateUnits(spawns);
   const seats = new Map(), bySpawn = new Map();
   for (const s of spawns.slice().sort((a,b) => MS(a.time) - MS(b.time))) {
     const meta = s.invasionBonds;
@@ -231,7 +249,9 @@ export function planRedGates(spawns) {
     if (!seats.has(meta.seat)) seats.set(meta.seat, new Map());
     const cards = seats.get(meta.seat);
     if (!cards.has(uidOf(s))) cards.set(uidOf(s), cardOf(s));
-    bySpawn.set(s, cards.get(uidOf(s)));
+    const card = cards.get(uidOf(s));
+    card.plan.count += s.count ?? 1;
+    bySpawn.set(s,card);
   }
   if (!bySpawn.size) return spawns;
   for (const cards of seats.values()) {

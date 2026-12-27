@@ -1462,3 +1462,5 @@ multiple owners carry no inferred strategy progress. See [0.3.4 §37.13](history
 ### 4v4 monster preparation
 
 The attacking seat receives `gates.rows` and `gates.cards` in its own preparation view. Row order, first departures and millisecond ties come from the same post-command spawn list as combat. A card's `invasionTraining` stores a directly usable stat bonus. The defending client receives the locked battle snapshot, without the opponent's private preparation view. See [the local match rules](design/match.md).
+
+Each row is one deployed unit with a unique UID, gate, 1-based rank, group size in `count`, first arrival in `ms`, and an opposite-gate `sync` flag. The preview and march use one entry per UID. Chronological order is resolved independently for each gate after commands. Commander quotas may mark only part of a stack without changing its position or member interval.

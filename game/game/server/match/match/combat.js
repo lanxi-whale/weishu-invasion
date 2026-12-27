@@ -6,6 +6,7 @@
 import { waveFromLineup, rankLineup, enemyKeyOfChess, gateEntryTime, allianceSpawnSchedule, publishWave, MONSTER_GATES, OPS_STAGE_ID, OPS_RECT } from '../monsterWave.js';
 import { monsterSpawnInterval, sizeMonsterLineup } from '../monsterUnits.js';
 import { boostInvasionStats, scaleInvasionRound } from '../monsterBonuses.js';
+import { MEMBER_MS } from '../gateFormation.js';
 import { applyInvasionOrders } from '../invasionWave.js';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -147,7 +148,7 @@ export class MatchCombat {
       const mods = { hpMul: 1, atkMul: 1, speedMul: 1, slot: classOf(this.gd, enemyKey) };
       spawns.push({
         time: gateEntryTime(p.dist, stats.moveSpeed),
-        enemyKey, star: p.star, count: p.count, interval: monsterSpawnInterval, batch: p.batch,
+        enemyKey, star: p.star, count: p.count, interval: p.invasionBonds.ruleset === 'red-gates' ? MEMBER_MS / 1000 : monsterSpawnInterval, batch: p.batch,
         uid: p.uid, tier: rec?.tier ?? 0, attackType: enemy?.applyWay,
         // Per-piece stats include synthetic stars and preparation attribute bonuses.
         // Keep enemyKey for the official behaviour; never rederive stats from that key.

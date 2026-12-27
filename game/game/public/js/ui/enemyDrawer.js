@@ -69,11 +69,12 @@ function InvasionTab({ wave }) {
         <th scope="col">${t('单位')}</th><th scope="col">${t('红门')}</th>
         <th scope="col">${t('出场')}</th><th scope="col">${t('数量')}</th>
       </tr></thead>
-      <tbody>${wave.map(({ uid, enemyKey, gate, batch, count, time }) => html`
+      <tbody>${wave.map(({ uid, enemyKey, gate, batch, count, time, rank }) => html`
         <tr key=${`${uid}:${batch}:${time}`}>
           <th scope="row">${data.lookup('enemies', enemyKey)?.name || enemyKey}</th>
           <td>${gate === 'upper' ? t('上方红门') : t('下方红门')}</td>
-          <td>${t('第 {n} 批 · {s} 秒', { n: batch, s: Number(time.toFixed(2)) })}</td>
+          <td>${rank ? (gate === 'upper' ? 'A' : 'B') + String(rank).padStart(2,'0') + ' · ' + time + 's'
+            : t('第 {n} 批 · {s} 秒', { n: batch, s: Number(time.toFixed(2)) })}</td>
           <td class="num">×${count}</td>
         </tr>`)}</tbody>
     </table>` : html`<p class="edrawer__empty">${t('暂无出怪安排')}</p>`}

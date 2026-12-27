@@ -1,4 +1,4 @@
-﻿卫戍协议：侵略 v2.7.0　源码使用说明
+﻿卫戍协议：侵略 v2.7.1　源码使用说明
 
 目录
 game 是侵略方，game_ops 是盟约方。bridge 与 start.js 连接两个阵营，根目录的 test 包含 4v4 和数值后台的回归测试。两端的 docs、tools、依赖锁文件及本项目的数据生成脚本一并收录。
@@ -13,7 +13,7 @@ npm --prefix game_ops ci
 要让开发版使用本次发布的正式素材，请从解压后的整合包打开 4v4-Portable，在 game 和 game_ops 下各自复制 public/assets、public/fonts、data/local-assets.json、data/local-fx.json 到源码中对应的同名位置。
 
 生成发行包
-每版包含整合包、本体包和素材包。使用 package-portable.py 打包并检查三个文件，目录结构和命令见维护交接-v2.7.0.md。
+每版包含整合包、本体包和素材包。使用 package-portable.py 打包并检查三个文件，目录结构和命令见维护交接-v2.7.1.md。
 
 运行测试
 在源码根目录执行 node --test "test/*.test.mjs"。安装依赖时会自动生成前端所需的 public/vendor。
@@ -21,4 +21,8 @@ npm --prefix game_ops ci
 双红门测试
 node test/red-gate-scenarios.mjs
 node test/red-gate-scenarios.mjs --roster
-完整命令与快照历史差异见维护交接-v2.7.0.md。
+完整命令与快照历史差异见维护交接-v2.7.1.md。
+
+连续两轮战斗与逐项加成复测
+node test/red-gate-live-check.mjs
+node test/red-gate-measurements.mjs

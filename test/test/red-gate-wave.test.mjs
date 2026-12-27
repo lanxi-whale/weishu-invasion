@@ -9,6 +9,7 @@ import { GameData as AllianceData } from '../game_ops/server/match/gamedata.js';
 import { MatchCombat } from '../game/server/match/match/combat.js';
 import { applyOpsWave } from '../game_ops/server/match/waves.js';
 import { validInvasionWave } from '../bridge/duel.js';
+import { allianceSpawnSchedule } from '../game/server/match/monsterWave.js';
 import { applyInvasionOrders } from '../game/server/match/invasionWave.js';
 import { lockInvasionGrowthWave, creditInvasionGrowth } from '../game/server/match/invasionGrowth.js';
 import { planRedGates, gateTimeline } from '../game/server/match/gateFormation.js';
@@ -22,7 +23,7 @@ const unit = (s, id, player = 'one') => s.find(x => x.invasionBonds.sourceUid ==
 const yan = () => [lineup('1195_sfyin',1,7),lineup('1199_sfjin',2,8),lineup('1197_sfshu',3,10)];
 const freeze = v => { if (v && typeof v === 'object' && !Object.isFrozen(v)) { Object.freeze(v); Object.values(v).forEach(freeze); } return v; };
 
-test('both timelines interleave all copies, but a split command can never make a card its own relay', () => {
+test('a unit occupies one slot even when a commander targets only some of its creatures', () => {
   const m = match(), roster = yan().concat(lineup('1234_dsubrl',4,7,13));
   const raw = m._baseMonsterSpawns(roster);
   const a = unit(raw,1), b = unit(raw,2), c = unit(raw,3);
@@ -30,16 +31,56 @@ test('both timelines interleave all copies, but a split command can never make a
   raw.push({...a, count: 2, time: .55});
   const wave = planRedGates(freeze(raw));
   const timeline = gateTimeline(wave);
-  assert.deepEqual(timeline.slice(0,5).map(c => [c.gate,c.uid,c.ms]), [['lower',4,300],['upper',1,300],['lower',4,550],['upper',2,550],['upper',1,550]]);
-  assert.equal(timeline.length, raw.reduce((sum,s) => sum+s.count,0));
-  assert.equal(timeline.filter(c => c.uid===1 && c.first).length, 1);
-  assert.deepEqual(timeline.filter(c=>c.uid===1).map(c=>c.copy), [1,2,3]);
+  assert.deepEqual(timeline.map(r=>[r.gate,r.uid,r.rank,r.count,r.ms]),[
+    ['lower',4,1,2,300],['upper',1,1,3,300],['upper',2,2,2,900],['upper',3,3,2,1300],
+  ]);
+  assert.deepEqual(wave.filter(s=>s.uid===1).map(s=>s.time),[.3,.5]);
+  assert.ok(wave.every(s=>s.interval===.2));
+  assert.equal(unit(wave,2).invasionBonds.plan.prev,1);
+  assert.equal(unit(wave,1).invasionBonds.plan.mirror,4);
+  assert.equal(unit(wave,2).invasionBonds.plan.mirror,undefined);
   assert.ok(timeline.filter(c=>c.ms===300).every(c=>c.sync));
   assert.deepEqual(wave.filter(s=>s.uid===1).map(s=>s.invasionBonds.plan.next), [2,2]);
   assert.ok(Math.abs(unit(wave,3).stats.def - c.stats.def - (b.stats.def * 0.10 + b.stats.res + 36)) < 1e-8);
   assert.equal(unit(wave,1).stats.res, a.stats.res + 4);
   assert.equal(unit(wave,2).stats.atk, b.stats.atk + a.stats.res);
   assert.deepEqual(planRedGates(wave), wave);
+});
+
+test('200 ms real time inside a unit on BOTH clocks, with partial per-creature orders and duplicated species',()=>{
+  const m=match();
+  const raw=m._baseMonsterSpawns([lineup('1007_slime',1,8),lineup('1007_slime',2,9),lineup('1007_slime',3,8,13)]);
+  for(const s of raw){s.time=2;s.count=s.uid===1?4:2;}
+  m.players.set('one',{bandId:'band_jesica'});
+  const planned=applyInvasionOrders(m,freeze(raw));
+  const rows=gateTimeline(planned);
+  assert.equal(rows.length,3);
+  assert.deepEqual(rows.filter(r=>r.gate==='upper').map(r=>[r.uid,r.count,r.ms,r.sync]),[[1,4,2000,true],[2,2,2800,false]]);
+  assert.equal(unit(planned,1).invasionBonds.plan.next,2);
+  assert.equal(unit(planned,2).invasionBonds.plan.prev,1);
+  assert.equal(unit(planned,3).invasionBonds.plan.mirror,1);
+  assert.equal(unit(planned,1).invasionBonds.plan.gifts.run,undefined);
+  assert.equal(unit(planned,2).invasionBonds.plan.gifts.run,14);
+  assert.equal(planned.filter(s=>s.invasion?.kind==='saltErosion').reduce((n,s)=>n+s.count,0),2);
+  for(const scale of [1,2,3]){
+    const sent=allianceSpawnSchedule(planned,scale);
+    for(const uid of [1,2,3]){
+      const times=sent.filter(s=>s.uid===uid).flatMap(s=>Array.from({length:s.count},(_,i)=>Math.round((s.time+i*s.interval)*1000/scale)));
+      assert.deepEqual(times,times.map((_,i)=>times[0]+200*i));
+    }
+    assert.ok(unit(sent,2).time>unit(sent,1).time+.6*scale);
+    assert.equal(unit(sent,1).time,unit(sent,3).time);
+  }
+});
+
+test('batch advance moves the whole selected unit directly behind its partner without splitting it',()=>{
+  const m=match(),raw=m._baseMonsterSpawns(yan());
+  unit(raw,1).time=1;unit(raw,2).time=1.3;unit(raw,3).time=4;
+  unit(raw,3).count=5;
+  m.players.set('one',{m,bandId:'band_jenga',invasionOrder:{round:1,kind:'batchAdvance',target:{uid:1,otherUid:3}}});
+  const wave=applyInvasionOrders(m,freeze(raw));
+  assert.deepEqual(gateTimeline(wave).map(r=>[r.uid,r.count,r.ms]),[[1,2,1000],[3,5,1400],[2,2,2400]]);
+  assert.equal(unit(wave,1).invasionBonds.plan.next,3);
 });
 
 test('one player cannot grant another benefits despite an identical uid, time, or gate', () => {

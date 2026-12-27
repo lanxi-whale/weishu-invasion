@@ -1,4 +1,4 @@
-import { planRedGates } from './gateFormation.js';
+import { isGateUnit, planRedGates, queueGateUnits } from './gateFormation.js';
 import { currentInvasionOrder } from './invasionCommands.js';
 import { MONSTER_GATES } from './monsterWave.js';
 
@@ -29,6 +29,12 @@ function advanceBatch(spawns, target) {
   const first = spawns.find(s => s.uid === target.uid);
   const later = spawns.find(s => s.uid === target.otherUid);
   if (!first || !later || first.preview.gate !== later.preview.gate || first.batch >= later.batch || first.time >= later.time) return spawns;
+  if (isGateUnit(later)) {
+    // Same wave as the anchor, immediately behind it, including any extra bodies.
+    const result = spawns.filter(s => s !== later);
+    result.splice(result.indexOf(first) + 1, 0, { ...later, batch: first.batch, time: first.time });
+    return result;
+  }
   const moved = Math.min(later.count, 3);
   return spawns.flatMap(spawn => {
     if (spawn !== later) return [spawn];
@@ -109,7 +115,7 @@ export function applyInvasionOrders(match, spawns) {
     const target = order?.kind === kind ? order?.target : null;
     if (kind === 'gateSwap' && target) result.push(...units.map(s => s.uid === target.uid ? moveGate(s) : s));
     else if (kind === 'batchAdvance' && target) result.push(...advanceBatch(units, target));
-    else result.push(...markCombatSpawns(units, kind, target, match.round));
+    else result.push(...markCombatSpawns(queueGateUnits(units), kind, target, match.round));
   }
-  return planRedGates(result.sort((a, b) => a.time - b.time));
+  return planRedGates(result).sort((a,b) => a.time - b.time);
 }

@@ -26,7 +26,7 @@ export const MONSTER_LEADERS = [
       desc: '每逢偶数回合获得 1 次当回合免费刷新。当前已解锁的最高阶有库存时，这次刷新有 1 格从该阶卡池抽取。' } },
   { bandIds: ['band_transfer'], enemyKey: 'enemy_9037_aceel', name: '假想敌：鳍',
     strategy: { kind: 'gateSwap', title: '调换出口', active: true, targetType: 'piece', cost: 0,
-      desc: '免费选择一格怪物，让该格从另一道红门出场。出场时机保持原样，怪物沿新红门的路线行进。' } },
+      desc: '免费把一个单位换到另一道红门。整组一起换，按新队列的顺序出场。' } },
   { bandIds: ['band_dance'], enemyKey: 'enemy_9037_aceel_2', name: '假想敌：鳍',
     strategy: { kind: 'slipstream', title: '潜流穿阵', active: true, targetType: 'piece', unitType: 'ground', cost: 2, unlockRound: 4,
       desc: '第 4 回合解锁。消耗 2 资金选择一格地面怪物。该格最先出场的 1 只怪物首次被阻挡时脱离阻挡，并在之后 2 秒内无法被阻挡。第 8 回合起覆盖该格最先出场的 2 只。' } },
@@ -35,7 +35,7 @@ export const MONSTER_LEADERS = [
       desc: '每场单独作战中，你的怪物最先召唤或分裂出的 6 只子怪各获得相当于自身生命上限 50% 的护盾和 50% 的移动速度加成，两项均持续 12 秒。死亡召唤也计入。' } },
   { bandIds: ['band_jenga'], enemyKey: 'enemy_9035_acspider_2', name: '假想敌：茧',
     strategy: { kind: 'batchAdvance', title: '并批出击', active: true, targetType: 'pair', cost: 1,
-      desc: '消耗 1 资金，选择同一道红门、分属不同批次的两格怪物。后一格最多前 3 只提前到前一格的批次，仍按原间隔逐只出场。' } },
+      desc: '花 1 资金，选同一道门中不同批次的两个单位。后一个单位整组提前，紧跟前一个单位出场。' } },
   { bandIds: ['band_evolve'], enemyKey: 'enemy_9029_acfnc', name: '假想敌：械',
     strategy: { kind: 'upgrade', title: '二星改装',
       desc: '本局前两次将 1 至 4 阶怪物合成二星时，对应单位各额外多带 1 只怪物，效果随单位保留至售出。' } },
@@ -53,7 +53,7 @@ export const MONSTER_LEADERS = [
       desc: '第 5 回合起，每回合只要自己派出的 5 至 6 阶怪物有一只在单独作战中进入蓝门，下回合备战额外获得 2 资金。' } },
   { bandIds: [POMPEII_BAND_ID], enemyKey: 'enemy_1050_lslime', name: '庞培', fixedName: true,
     strategy: { kind: 'pompeii', title: '源石虫增员',
-      desc: '每个部署的【源石虫】单位额外出场 1 只怪物。开局生效，可与升星和源石虫羁绊的增员叠加。' } },
+      desc: '每个上场的【源石虫】单位多带 1 只怪。升星后也生效。' } },
 ];
 
 export function monsterLeaderFor(bandId) {

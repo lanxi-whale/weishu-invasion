@@ -93,6 +93,22 @@ function run(learned=0) {
     assert.ok(red.run(()=>rm.phase==='SETTLE'));
     assert.equal(rm.errorCount+bm.errorCount+battle.errorCount+replay.errorCount,0);
     assert.deepEqual(trace,replayTrace);
+    function checkSpawns(log,preview) {
+      for(const row of preview.rows) {
+        const bodies=log.spawns.filter(s=>s.uid===row.uid);
+        assert.equal(bodies.length,row.count);
+        for(let i=1;i<bodies.length;i++){
+          const wallSeconds=(bodies[i].time-bodies[i-1].time)/bm.gd.combatTimeScale;
+          assert.ok(Math.abs(wallSeconds-.2)<.000001);
+        }
+        const prev=preview.cards[row.uid].prev;
+        if(prev != null){
+          const preceding=log.spawns.filter(s=>s.uid===prev);
+          assert.ok(preceding.at(-1).time<bodies[0].time);
+        }
+      }
+    }
+    checkSpawns(trace,prepared);
     const source=board[3].uid;
     const first=trace.spawns.find(e=>e.uid===source);
     const charged=trace.charges.find(e=>e.id===first.id);
@@ -151,6 +167,7 @@ function run(learned=0) {
     assert.ok(red.run(()=>rm.phase==='SETTLE'));
     assert.equal(rm.errorCount+bm.errorCount+f3.battle.errorCount+replay3.errorCount,0);
     assert.deepEqual(log3,copy3);
+    checkSpawns(log3,view3);
     const unit=log3.spawns.find(s=>s.uid===board[5].uid);
     assert.equal(unit.atk,carried.stats.atk);
     assert.equal(unit.atk,round(baseline*(1+(learned+5)/100)));
@@ -167,7 +184,7 @@ function run(learned=0) {
     assert.ok(log3.damage.some(d=>d.uid===unit.uid && d.actual>0));
     assert.equal(board[5].invasionTraining.atk,learned+10);
     assert.deepEqual(snapshot().map(r=>r.learned),[{def:68},{hp:10},{hp:10},{hp:10},{atk:10},{atk:learned+10}]);
-    return { learned, preview:!!prepared, meta, trace, results, round3:{baseline,carried,trace:log3,results:snapshot()} };
+    return { learned, preview:!!prepared, timeScale:bm.gd.combatTimeScale,rows:prepared.rows,meta, trace, results, round3:{rows:view3.rows,baseline,carried,trace:log3,results:snapshot()} };
   } finally {
     rm.dispose();bm.dispose();removeDuel(duel);
   }

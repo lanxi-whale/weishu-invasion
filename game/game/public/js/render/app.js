@@ -1401,7 +1401,7 @@ export async function createFieldView(host, options = {}) {
     }
     return new Promise(resolve => setTimeout(() => {
       resolve(marchState === state ? { count: upper + lower, upper, lower } : null);
-    }, Math.max(0, startedAt + (lastEntry + 0.25) * 1000 - performance.now())));
+    }, Math.max(0, startedAt + (lastEntry + 0.2) * 1000 - performance.now())));
   }
 
   /** 取消准备：把走进红门的棋子重新摆回棋盘（marchState 清掉后按最近一次备战状态重绘）。 */

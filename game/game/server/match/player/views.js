@@ -105,7 +105,14 @@ export class PlayerViews {
     const invasionCommand = invasion ? invasionCommandView(this, invasionSpawns) : null;
     const planned = invasion ? applyInvasionOrders(this.m, invasionSpawns) : [];
     const redGates = invasion && this.gd.config.invasionRuleset === 'red-gates';
-    const invasionWave = invasion ? planned.map(s => ({
+    const rows = redGates ? gateTimeline(planned) : null;
+    // A command can target just the first bodies. The drawer, march and rail
+    // still represent the complete stack once, in its final queue position.
+    const invasionWave = rows ? rows.map(row => {
+      const { uid, gate, count, rank, ms } = row;
+      const { enemyKey, batch, interval } = planned.find(s => s.uid === uid);
+      return { uid, gate, count, rank, enemyKey, batch, interval, time: ms / 1000 };
+    }) : invasion ? planned.map(s => ({
       uid: s.uid, enemyKey: s.enemyKey, gate: s.preview.gate, batch: s.batch, count: s.count, time: s.time, interval: s.interval,
     })) : null;
     // a boss round's prep: the partner's board on its half of the boss field (Match.bossMateView, item 51)
@@ -122,7 +129,7 @@ export class PlayerViews {
       ...(this.command ? { command: commandView(this), commandDraft: commandDraftView(this) } : {}),
       ...(invasion ? { invasionWave, invasionCommand } : {}),
       ...(redGates && { gates: {
-        rows: gateTimeline(planned),
+        rows,
         cards: Object.fromEntries(planned.map(s => [s.uid, {
           ...s.invasionBonds.plan, trained: s.invasionBonds.trained, active: s.invasionBonds.active,
           gate: s.preview.gate, enemyKey: s.enemyKey, stats: s.stats,

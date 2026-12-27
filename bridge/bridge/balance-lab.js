@@ -216,11 +216,12 @@ function prepareMonsters(data, setup, settings, factors, defenseSource) {
   }
   if (gd.config.invasionRuleset === 'red-gates') {
     const planned = planRedGates(ranked.map(p => ({
-      uid: p.uid, time: gateEntryTime(p.dist, p.spawnStats.moveSpeed), stats: p.spawnStats,
+      uid: p.uid, count: p.count, time: gateEntryTime(p.dist, p.spawnStats.moveSpeed), stats: p.spawnStats,
       sourcePlayerId: ATTACKER, preview: { fly: p.record.flying }, attackType: gd.enemy(p.enemyKey)?.applyWay,
       invasionBonds: p.invasionBonds,
     })));
     ranked.forEach((p, index) => {
+      p.entryTime = planned[index].time;
       p.spawnStats = planned[index].stats;
       p.invasionBonds = planned[index].invasionBonds;
       p.steps.push({ key: 'redGate', label: '个体成长与红门接力', source: p.record.name, stats: p.spawnStats });
@@ -231,7 +232,7 @@ function prepareMonsters(data, setup, settings, factors, defenseSource) {
 
 function invasionWave(template, monsters, gd) {
   const arrivals = monsters.map(p => ({
-    uid: p.uid, batch: p.batch, time: gateEntryTime(p.dist, p.spawnStats.moveSpeed), count: p.count, interval: monsterSpawnInterval,
+    uid: p.uid, batch: p.batch, time: p.entryTime ?? gateEntryTime(p.dist, p.spawnStats.moveSpeed), count: p.count, interval: monsterSpawnInterval,
     preview: { gate: p.gateIndex ? 'lower' : 'upper', fly: p.record.flying }, enemyKey: p.enemyKey,
     stats: p.spawnStats, sourcePlayerId: ATTACKER, invasionBonds: p.invasionBonds,
   }));
@@ -282,7 +283,7 @@ function startSession(setup, data, settings, scaling) {
     const spawnPlan = wave.spawns.map(s => {
       const p = byUid.get(s.lineup.uid);
       return { inputIndex: p.inputIndex, gate: s.preview.gate, batch: s.lineup.batch, count: s.count,
-        from: [p.row, p.col], gatePos: MONSTER_GATES[p.gateIndex], entryTime: gateEntryTime(p.dist, p.spawnStats.moveSpeed),
+        from: [p.row, p.col], gatePos: MONSTER_GATES[p.gateIndex], entryTime: p.entryTime ?? gateEntryTime(p.dist, p.spawnStats.moveSpeed),
         time: s.time, interval: s.interval, start: s.pos,
         ...(s.invasionBonds.version && { rules: s.invasionBonds }) };
     });

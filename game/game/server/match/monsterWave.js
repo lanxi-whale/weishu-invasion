@@ -3,7 +3,7 @@
 // 规则（与 4v4/rules 一致）：
 //   * 每个棋子 → 一个 SpawnSpec，count 是该单位实际包含的怪物数量
 //   * 批次按距最近红门的距离划分。进门时间由该距离和当回合移速决定。
-//   * 盟约红门保持进门顺序，所有相邻怪物的进门间隔放大到 3 倍。
+//   * 盟约红门保持进门顺序，单位之间沿用原时间倍率。单位内部每隔 0.2 秒出一只。
 //
 // 4v4 合并服务器后：波次先写进程内的 globalThis.__SP_WAVE__（干员方在同一个进程里直接读，立即生效），
 // 同时仍然写 bridge/wave.json —— 两台分开起的时候也能用。
@@ -17,7 +17,7 @@ import { preparationStats } from '../sim/spawnStats.js';
 import { MOVE_SCALE } from '../sim/constants.js';
 import { COMBAT_TIME_SCALE } from './gamedata.js';
 import { monsterSpawnInterval, sizeMonsterLineup } from './monsterUnits.js';
-import { planRedGates } from './gateFormation.js';
+import { isGateUnit, MEMBER_MS, planRedGates } from './gateFormation.js';
 import { scaleInvasionRound } from './monsterBonuses.js';
 
 const ALLIANCE_FIRST_SPAWN = 1.2;
@@ -35,11 +35,22 @@ export function gateEntryTime(distance, moveSpeed) {
 export function allianceSpawnSchedule(entries, combatTimeScale = COMBAT_TIME_SCALE) {
   if (!entries.length) return [];
   const firstEntry = Math.min(...entries.map(entry => entry.time));
-  return entries.map(entry => ({
-    ...entry,
-    time: roundSeconds((ALLIANCE_FIRST_SPAWN + (entry.time - firstEntry) * ALLIANCE_INTERVAL_SCALE) * combatTimeScale),
-    interval: entry.interval * ALLIANCE_INTERVAL_SCALE * combatTimeScale,
-  })).sort((a, b) => a.time - b.time);
+  // Scale the leader's arrival only. A strategy may split a unit into several
+  // payloads. Their offsets must stay on the same 200 ms grid as the other bodies.
+  const starts = new Map();
+  return entries.slice().sort((a,b) => a.time - b.time).map(entry => {
+    const unit = isGateUnit(entry);
+    const meta = entry.invasionBonds;
+    let leader = entry.time;
+    if (unit) {
+      const key = JSON.stringify([meta.seat ?? entry.sourcePlayerId, meta.gate, meta.sourceUid ?? entry.uid ?? entry.lineup?.uid]);
+      if (!starts.has(key)) starts.set(key, entry.time);
+      leader = starts.get(key);
+    }
+    const start = ALLIANCE_FIRST_SPAWN + (leader - firstEntry) * ALLIANCE_INTERVAL_SCALE;
+    return { ...entry, time: roundSeconds((start + entry.time - leader) * combatTimeScale),
+      interval: (unit ? MEMBER_MS / 1000 : entry.interval * ALLIANCE_INTERVAL_SCALE) * combatTimeScale };
+  }).sort((a, b) => a.time - b.time);
 }
 
 /** 跨阵营的波次文件（分开起服务器时的通道） */

@@ -2021,3 +2021,5 @@ Browser hosts (including the worker) and server live battles enable it; previews
 ### 4v4 monster waves
 
 A snapshot with `invasionBonds.ruleset === 'red-gates'` selects `battle/redGateRuntime.js` and `battle/redGateTraits.js`. Formation stats are final when the wave arrives. Trigger evidence and once-per-source usage belong to a seat and a card UID. Secondary damage cannot start another personal trigger. A summoned body retains its parent identity for attribution only. Native soul collection still feeds the laser and orb abilities. See [the local match rules](design/match.md).
+
+With the red-gates rules, the gap between members of one unit is 200 real milliseconds, or 0.4 seconds on the default 2× simulation clock. The defender stretches the gap between unit leaders only. The locked `plan.count` covers all commander fragments. A group buff reaches live and later native members of the targeted unit on the same player's lane. A first-hit event still fires once per source unit.

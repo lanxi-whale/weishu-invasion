@@ -16,20 +16,18 @@ export function installRedGateRuntime(api) {
   const damage = (e, t, amount, type, name) => amount > 0 ? api.extra(e, t, 0, type, name, { amount }) : 0;
   const gifts = e => info(e).plan.gifts;
   const gateKey = (e, uid) => JSON.stringify([api.lane(e), uid]);
-  const waiting = new Map(), arrived = new Set(), sparks = new WeakMap();
+  const waiting = new Map(), arrived = new Map(), sparks = new WeakMap();
 
-  // Rear guards may never have spawned when the vanguard dies. Issue one order
-  // to the right source card; it expires if all its bodies are already gone.
-  function deliver(e, uid, fn) {
-    if (uid == null) return;
+  // A relay names a unit, never a body. Pay every live member now, then the
+  // rest as they enter, even if the first member has already left the field.
+  function deliver(e, uid, fn, includeSelf = false) {
+    if (uid == null || (!includeSelf && uid === info(e).sourceUid)) return;
     const key = gateKey(e, uid);
-    const bodies = api.allies(e, { filter: u => info(u).sourceUid === uid });
-    if (bodies.length) {
-      for (const unit of bodies) fn(unit);
-    } else if (!arrived.has(key)) {
-      if (!waiting.has(key)) waiting.set(key, []);
-      waiting.get(key).push(fn);
-    }
+    const bodies = api.allies(e, { includeSelf, filter: u => info(u).sourceUid === uid });
+    for (const unit of bodies) fn(unit);
+    if (arrived.get(key) === 0) return;
+    if (!waiting.has(key)) waiting.set(key, []);
+    waiting.get(key).push(fn);
   }
   function stopHunt(e) {
     if (gifts(e).hunt && e.findBuff('invasion-v2:猎犬')) battle.removeBuff(e, 'invasion-v2:猎犬');
@@ -42,9 +40,10 @@ export function installRedGateRuntime(api) {
     if (!eligible(e)) return;
     const g = gifts(e), plan = info(e).plan;
     const key = gateKey(e, info(e).sourceUid);
-    arrived.add(key);
+    const left = Math.max(0, (arrived.get(key) ?? plan.count ?? 1) - 1);
+    arrived.set(key,left);
     for (const apply of waiting.get(key) || []) apply(e);
-    waiting.delete(key);
+    if (!left) waiting.delete(key);
     if (plan.relayed) personalEvent(api, 'relay', ctx);
     if (g.shell) api.shield(e, e, '入场护盾', e.s.maxHp * g.shell / 100, 6);
     if (g.wing) api.shield(e, e, '飞行', e.s.maxHp * g.wing / 100, 5);
@@ -53,7 +52,7 @@ export function installRedGateRuntime(api) {
     if (g.run) api.moveSpeed(e, e, g.run / 100, 6, '起步加速');
     if (g.hunt) api.moveSpeed(e, e, g.hunt / 100, 120, '猎犬');
     if (g.bridge) api.buff(e, e, '引航', 4, { physTakenMul: 1 - g.bridge / 100 });
-    if (power(e, 'dublinn') && plan.next) api.entityState(e).coverUntil = battle.time + 8;
+    if (power(e, 'dublinn') && plan.next != null) api.entityState(e).coverUntil = battle.time + 8;
   });
 
   api.on('move', ctx => {
@@ -108,7 +107,7 @@ export function installRedGateRuntime(api) {
     personalEvent(api, 'blocked', ctx);
     contact(e, t, travel.blockedRun);
     if (gifts(e).duel && take(e, 'duel')) damage(e, t, gifts(e).duel, 'true', '骑士团');
-    if (plan.shot && take(e, 'shot')) {
+    if (plan.shot != null && take(e, 'shot')) {
       deliver(e, plan.shot, u => api.buff(e, u, '正反打', 6, { atkPct: power(e, 'theater') }));
     }
     const shackles = api.entityState(e).unlocked;
@@ -143,9 +142,9 @@ export function installRedGateRuntime(api) {
         } else api.moveSpeed(e, u, fraction, 120, '越狱暗号');
       });
     }
-    if (power(e, 'escort') && plan.prev && take(e, 'escort')) {
-      const u = api.allies(e, { filter: t => info(t).sourceUid === plan.prev }).sort((a,b) => a.hpRatio - b.hpRatio)[0];
-      if (u) api.shield(e, u, '盾援', e.s.maxHp * power(e, 'escort'), 6);
+    if (power(e, 'escort') && plan.prev != null && take(e, 'escort')) {
+      const amount = e.s.maxHp * power(e, 'escort');
+      deliver(e, plan.prev, u => api.shield(e, u, '盾援', amount, 6));
     }
     if (source?.kind !== 'op') return;
     if (plan.soul && take(e, 'soul')) {
@@ -184,13 +183,17 @@ export function installRedGateRuntime(api) {
     if (!take(e, 'firstHit')) return;
     if (power(e, 'court')) damage(e, t, e.s.res * 4 + e.s.atk * power(e, 'court') + (plan.mercenary || 0), 'arts', '萨卡兹');
     const distance = api.distance(e, t);
-    if (power(e, 'ranging') && plan.mirror) api.extra(e, t, Math.min(4, distance) * power(e, 'ranging'), 'phys', '校射');
+    if (power(e, 'ranging') && plan.mirror != null) api.extra(e, t, Math.min(4, distance) * power(e, 'ranging'), 'phys', '校射');
     if (power(e, 'addon_critic')) damage(e, t, t.s.def * power(e, 'addon_critic') * (healthy ? 2 : 1), 'true', '致命');
     if (g.air) api.extra(e, t, g.air / 100, 'phys', '无人机');
     if (g.ammo) api.extra(e, t, g.ammo / 100, 'phys', '萨科塔');
     if (g.crit) api.extra(e, t, g.crit / 100, 'true', '接力追击');
     if (g.melt) api.buff(e, t, '接力蚀法', 4, { resFlat: -g.melt });
-    if (g.charge) api.buff(e, e, '接力急袭', 6, { aspd: g.charge });
+    if (g.charge) {
+      // The first hit is one shared trigger. Every member of this receiving unit
+      // gets the speed, with no new trigger when its siblings hit.
+      deliver(e, info(e).sourceUid, u => api.buff(e, u, '接力急袭', 6, { aspd: g.charge }), true);
+    }
     if (g.rangeShot) api.extra(e, t, Math.min(3, distance) * g.rangeShot / 100, 'phys', '接力远射');
     if (g.bounty) damage(e, t, Math.min(e.s.atk * .8, (t.s.maxHp - t.hp) * g.bounty / 100), 'arts', '接力悬赏');
     const atk = e.s.atk;

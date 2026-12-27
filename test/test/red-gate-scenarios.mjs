@@ -71,14 +71,14 @@ function exerciseRoster() {
   return opts.monsters.map(m => {
     const key = m.id.slice('chess_mon_enemy_'.length);
     const trait = invasionDesign.traits['enemy_' + key];
-    const trials = [4, 1, 8, 3, 1].map((round, i) => {
-      const origin = [[13,8], [16,8], [13,10], [16,9], [13,8]][i];
+    const trials = [4, 1, 8, 3, 1, 1].map((round, i) => {
+      const origin = [[13,8], [16,8], [13,10], [16,9], [13,8], [16,9]][i];
       const row = origin[0], other = row === 13 ? 16 : 13;
-      // The fifth layout forces a real simultaneous pair in opposite gates and includes
-      // an escort fast enough for the bird's half-health aura, plus anti-air defenders.
-      const keys = i === 4 ? [key, '1041_lazerd', key, '1007_slime', '1005_yokai', '1019_jshoot']
+      // Keep the original five formations. The sixth provides a fast companion
+      // for the bird and a simultaneous, attacking partner for the mud unit.
+      const keys = i === 5 ? [key, '1007_slime', '1309_mhboar_2'] : i === 4 ? [key, '1041_lazerd', key, '1007_slime', '1005_yokai', '1019_jshoot']
         : [key, '1071_dftman', '1168_dumage', '1021_bslime', '1007_slime', '1195_sfyin'];
-      const tiles = i === 4 ? [origin, [13,9], [16,8], [16,9], [13,10], [16,10]]
+      const tiles = i === 5 ? [origin,[13,11],[16,8]] : i === 4 ? [origin, [13,9], [16,8], [16,9], [13,10], [16,10]]
         : i === 3 ? [origin, [16,8], [13,8], [13,9], [16,10], [13,10]]
         : [origin, [row,9], [row,11], [other,8], [other,10], [row,13]];
       const monsters = keys.map((k, n) => monster(k, tiles[n], !n && i === 2));

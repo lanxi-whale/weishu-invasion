@@ -3,11 +3,11 @@
 import { N_ } from '../../../shared/i18n.js';
 
 const definitions = {
-  gateEmber: N_('由另一张卡命中带火种的干员，引爆火种并波及附近干员。'),
-  adjacent: N_('按同一红门各卡首只的进门次序，取相邻的另一张卡。'),
-  opposite: N_('两门分别按每张卡的首只排序，选择另一门序号相同的卡。'),
-  relay: N_('出发前确定传递关系，同名临时加成取最高值。'),
-  together: N_('以进门时间相同的不同来源卡为准。'),
+  gateEmber: N_('你的另一个单位命中带火种的干员时，火种爆炸，伤到附近的干员。'),
+  adjacent: N_('按同一扇门的单位编号找。比如 A02 的上一个是 A01，下一个是 A03。同组怪只占一个号。'),
+  opposite: N_('找另一扇门排在同一号的单位。比如 A02 对应 B02，进门时间可以不同。'),
+  relay: N_('出发前定好谁帮谁。一个单位里的怪共享加成，同名临时效果只取最强的一个。'),
+  together: N_('两组的第一只怪同时进门，才算同时进门。'),
   resist: N_('缩短眩晕、寒冷、冻结等异常状态的持续时间，默认缩短一半。'),
   tremble: N_('被阻挡后无法进行普通攻击。'),
   element: N_('累积对应类型的元素损伤，达到阈值时触发该类型的爆发效果。'),
@@ -50,6 +50,7 @@ const invasion = { ...common, 污染区: 'pollution', 破绽: 'mark', 鼓舞: 'e
 // All labels are literal Chinese terms. Prefer the full name over any shorter alias.
 const pattern = entries => new RegExp(Object.keys(entries).sort((a, b) => b.length - a.length).join('|'), 'gu');
 const redGates = { ...common, 余火: 'gateEmber', 火种: 'gateEmber', 前位: 'adjacent', 后位: 'adjacent',
+  上一个单位: 'adjacent', 下一个单位: 'adjacent', 对门同号: 'opposite', 同时进门: 'together',
   对门同位: 'opposite', 接力: 'relay', 同刻: 'together', 护盾: 'barrier', 寒冷: 'cold', 冻结: 'frozen',
   隐匿: 'invisible', 眩晕: 'stun', 晕眩: 'stun' };
 const gatePattern = pattern(redGates);

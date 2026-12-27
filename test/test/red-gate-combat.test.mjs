@@ -48,6 +48,59 @@ test('a queued legacy boon awaits a later card and cannot jump gates or owners',
   assert.equal(outsider.s.atk,other.stats.atk);
   assert.equal(b.errorCount,0);
 });
+for (const Battle of [Blue,Red]) for (const already of [0,1,2]) {
+  test((Battle===Blue?'defense':'invasion')+' bequest to a whole unit, '+already+' bodies already present',()=>{
+    const {b,target}=field(Battle);
+    const [s,next,other]=entries([['10156_mncrer'],['1360_dfello',8],['1172_dugago',8,13]]);
+    const first=spawn(b,s), sibling=spawn(b,s);
+    const bodies=Array.from({length:already},()=>spawn(b,next));
+    b.kill(first,target);
+    assert.equal(sibling.s.atk,s.stats.atk);
+    const outsider=spawn(b,other);
+    for(let i=already;i<2;i++) bodies.push(spawn(b,next));
+    b.kill(sibling,target);
+    assert.ok(bodies.every(u=>u.s.atk===next.stats.atk+s.stats.atk*.16));
+    assert.equal(outsider.s.atk,other.stats.atk);
+    advance(b,8.15);
+    assert.ok(bodies.every(u=>u.s.atk===next.stats.atk));
+    assert.equal(b.errorCount,0);
+  });
+}
+for(const Battle of [Blue,Red]) {
+  test((Battle===Blue?'defense':'invasion')+' grants attack speed to the whole unit on its FIRST hit',()=>{
+    const {b,target}=field(Battle);
+    const waves=entries([['1195_sfyin'],['1007_slime',8],['1197_sfshu',8,13],['1199_sfjin',11],['1305_mhslim',10,13],['1021_bslime',9,13]]);
+    const s=waves[1];
+    const a=spawn(b,s);
+    const original=a.s.aspd;
+    hit(b,a,target);
+    const sibling=spawn(b,s);
+    const other=spawn(b,waves[0]);
+    assert.equal(sibling.s.aspd,original+12);
+    hit(b,sibling,target);
+    assert.equal(a.s.aspd,original+12);
+    assert.equal(sibling.s.aspd,original+12);
+    assert.equal(other.s.aspd,waves[0].stats.aspd);
+    advance(b,6.2);
+    assert.equal(a.s.aspd,original);
+    assert.equal(sibling.s.aspd,original);
+    assert.equal(b.errorCount,0);
+  });
+  test((Battle===Blue?'defense':'invasion')+' backward shield visits both members of the previous unit and no same-unit sibling',()=>{
+    const {b,target}=field(Battle);
+    const [front,back]=entries([['1071_dftman'],['1046_agent',8]]);
+    back.invasionBonds.values={mon_v2_escort:{gatePct:9}};
+    back.invasionBonds.tiers={mon_v2_escort:1};
+    const first=spawn(b,front),second=spawn(b,front);
+    const donor=spawn(b,back),sibling=spawn(b,back);
+    hit(b,target,donor);
+    hit(b,target,sibling);
+    assert.equal(donor.s.shield,0);
+    assert.equal(sibling.s.shield,0);
+    for (const e of [first,second]) assert.equal(e.s.shield,donor.s.maxHp*.09);
+    assert.equal(b.errorCount,0);
+  });
+}
 test('two independent monsters ignite an ember once, extras never trigger other traits',()=>{
   const {b,events,target}=field();
   const [one,two]=entries([['10065_ftzlc'],['10067_ftsjc',8],['1270_nhstlk',9]]);

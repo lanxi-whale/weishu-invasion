@@ -464,16 +464,18 @@ document.addEventListener("click", e => { if (!menu.contains(e.target)) menu.sty
 document.addEventListener("contextmenu", e => { if (!e.target.closest(".row")) menu.style.display = "none"; });
 
 const termDefinitions = {
-  接力: "以各卡首只入门顺序确定搭档。同卡其余本体共享加成，不占新卡位。",
-  同刻: "不同卡的首只在同一毫秒入门。",
+  接力: "按单位的入门顺序找对象。一格就是一个单位，里面的怪每隔0.2秒出一只。",
+  同时进门: "两组的第一只怪在同一毫秒进门。",
+  下一个单位: "按同一扇门的入门顺序找，例如 A01 的下一个单位是 A02。同组只排一个号。",
+  上一个单位: "按同一扇门的入门顺序找，例如 A02 的上一个单位是 A01。",
   成长: "本张卡每回合最多成长一次。合成保留最高值，售出后清空。",
-  对门同位: "上、下门分别按来源卡排序，另一门相同卡序为同位。",
+  对门同号: "另一扇门里号码相同的单位。比如 A02 对应 B02。",
   余火: "由另一张卡命中带火种的干员，引爆火种并波及附近干员。",
 };
 
 function descriptionHtml(text) {
   return String(text ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
-    .replace(/接力|同刻|成长|对门同位|余火/g, term => `<span class="desc-term" role="term" title="${termDefinitions[term]}">${term}</span>`);
+    .replace(/接力|同时进门|成长|对门同号|下一个单位|上一个单位|余火/g, term => `<span class="desc-term" role="term" title="${termDefinitions[term]}">${term}</span>`);
 }
 
 function bondEffects(names, bonds) {

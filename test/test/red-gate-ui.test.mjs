@@ -72,6 +72,22 @@ test('the running client shows two usable, ordered and collapsible gates at desk
     await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
     const list=await page.$$eval('.gate-axes__lane',lanes=>lanes.map(el=>[...el.querySelectorAll('button')].map(btn=>Number(btn.dataset.uid))));
     assert.deepEqual(list,['upper','lower'].map(g=>props.gates.rows.filter(c=>c.gate===g).map(c=>c.uid)));
+    const stack=await page.$$eval('.gate-axes__entry',els=>els.map(el=>({
+      uid:Number(el.dataset.uid),layers:el.querySelectorAll('.gate-layer').length,
+      badge:Number(el.querySelector('.gate-number')?.textContent), label:el.getAttribute('aria-label'),
+      inside:[...el.querySelectorAll('.gate-layer,.gate-number')].every(e=>{
+        const b=e.getBoundingClientRect(),p=el.getBoundingClientRect(),name=el.querySelector('.gate-when b').getBoundingClientRect();
+        return b.left>=p.left && b.top>=p.top-1 && b.right<=name.left+.5 && b.bottom<=p.bottom+1;
+      }),
+    })));
+    assert.equal(stack.length,line.length);
+    for(const item of stack) {
+      const count=sp.filter(s=>s.uid===item.uid).reduce((n,s)=>n+s.count,0);
+      assert.equal(item.badge,count);
+      assert.equal(item.layers,count);
+      assert.ok(item.inside,'stack crossed adjacent content: '+JSON.stringify({width,item}));
+      assert.ok(item.label.includes(count+'只'));
+    }
     await page.click('.gate-axes__entry[data-uid="1"]');
     await page.waitForSelector('.gate-axes__peek',{timeout:1800});
     const bounds=await page.evaluate(()=>['.gate-axes','.gate-axes__peek'].map(q=>{
@@ -86,28 +102,69 @@ test('the running client shows two usable, ordered and collapsible gates at desk
     const jump = await page.$eval('button.gate-link[data-jump]', el => ({
       uid: Number(el.dataset.jump), badge: el.querySelector('.gate-link__dest').innerText,
     }));
-    const dest = props.gates.rows.find(r => r.uid === jump.uid && r.first);
+    const dest = props.gates.rows.find(r => r.uid === jump.uid);
     assert.notEqual(dest.uid, 1);
     assert.equal(jump.badge, (dest.gate === 'upper' ? 'A' : 'B') + '#' + String(dest.rank).padStart(2,'0'));
     await page.click('button.gate-link[data-jump]');
-    await page.waitForFunction(id => document.querySelector('.gate-axes__entry.is-picked.is-first')?.dataset.uid === String(id), {}, jump.uid);
-    const inRail = await page.$eval('.gate-axes__entry.is-picked.is-first',el=>{
+    await page.waitForFunction(id => document.querySelector('.gate-axes__entry.is-picked')?.dataset.uid === String(id), {}, jump.uid);
+    const inRail = await page.$eval('.gate-axes__entry.is-picked',el=>{
       const rail=el.closest('.gate-axes__scroll').getBoundingClientRect();
       const bounds=el.getBoundingClientRect();
       return bounds.bottom<=rail.bottom+1 && bounds.top>=rail.top-1;
     });
     assert.ok(inRail);
     await page.click('button.gate-link[data-jump="1"]');
-    await page.waitForFunction(() => document.querySelector('.gate-axes__entry.is-picked.is-first')?.dataset.uid === '1');
+    await page.waitForFunction(() => document.querySelector('.gate-axes__entry.is-picked')?.dataset.uid === '1');
     await page.click('.gate-axes__peek [data-close]');
     await page.click('.gate-axes__help');
     await page.waitForSelector('.gate-axes__peek');
-    assert.match(await page.$eval('.gate-axes__peek',el=>el.innerText),/卡序/);
+    assert.match(await page.$eval('.gate-axes__peek',el=>el.innerText),/0\.2.*秒/);
     await page.keyboard.press('Escape');
     await page.waitForSelector('.gate-axes__peek',{hidden:true});
     await page.click('.gate-axes__toggle');
     await page.waitForSelector('.gate-axes__lane',{hidden:true});
     await page.click('.gate-axes__toggle');
   }
+  // The reported line-up: three apprentices, two hounds and two drones.
+  const original = ['10156_mncrer','1000_gopro_2','1407_hummbd'];
+  const example = original.map((k,i)=>{
+    const id='chess_mon_enemy_'+k;
+    return {uid:71+i,chessId:i===0?gd.chess(id).goldenId:id,r:[16,12,13][i],c:[8,7,8][i],sourcePlayerId:'one'};
+  });
+  const wave=applyInvasionOrders(m,m._baseMonsterSpawns(example));
+  assert.deepEqual(gateTimeline(wave).map(r=>[r.ms,r.count,r.rank]),[[526,2,1],[1429,2,2],[2000,3,1]]);
+  const demo={gates:{rows:gateTimeline(wave),cards:Object.fromEntries(wave.map(s=>[s.uid,{...s.invasionBonds.plan,
+    gate:s.preview.gate,stats:s.stats,trained:s.invasionBonds.trained,active:s.invasionBonds.active,enemyKey:s.enemyKey}]))},
+    board:example.map(c=>({uid:c.uid,id:c.chessId,golden:!!gd.chess(c.chessId).isGolden})),
+    records:Object.fromEntries(example.map(c=>[c.chessId,gd.chess(c.chessId)]))};
+  const mount=props=>page.evaluate(async props=>{
+    const {render,h}=await import('/vendor/preact.module.js');
+    const {RedGateAxes}=await import('/js/ui/redGateAxes.js');
+    const shell=document.querySelector('.gm__hud');
+    render(h(RedGateAxes,{...props,getChess:id=>props.records[id],onDetails:()=>{}}),shell);
+    await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+  },props);
+  await mount(demo);
+  for(const [width,height] of [[1955,1132],[1600,900],[1280,720],[844,390]]) {
+    await page.setViewport({width,height});
+    await page.waitForSelector('[data-uid="71"]');
+    const groups=await page.$$eval('.gate-axes__entry',list=>list.map(el=>[
+      el.querySelector('.gate-when b').textContent,el.querySelector('.gate-rank').textContent,
+      el.querySelectorAll('.gate-layer').length,Number(el.querySelector('.gate-number').textContent)]));
+    assert.deepEqual(groups,[['新手祭司学徒','01',3,3],['猎狗pro','01',2,2],['远眺','02',2,2]]);
+    assert.equal(await page.$eval('.gate-count',e=>e.textContent),'3组 · 7只');
+    if (process.env.GATE_SHOTS) await page.screenshot({path:join(process.env.GATE_SHOTS,'stack-'+width+'.png')});
+    await page.click('[data-uid="71"]');
+    await page.waitForSelector('.gate-axes__peek');
+    assert.match(await page.$eval('.gate-axes__peek',e=>e.textContent),/3只/);
+    assert.match(await page.$eval('.gate-axes__peek',e=>e.textContent),/对门第一个单位/);
+    if (process.env.GATE_SHOTS) await page.screenshot({path:join(process.env.GATE_SHOTS,'stack-open-'+width+'.png')});
+    await page.click('[data-close]');
+  }
+  await page.setViewport({width:1280,height:720});
+  const varying=structuredClone(demo);
+  varying.gates.rows.forEach(r=>{r.count=({71:1,72:5,73:9})[r.uid];});
+  await mount(varying);
+  assert.deepEqual(await page.$$eval('.gate-axes__entry',els=>els.map(el=>el.querySelectorAll('.gate-layer').length)),[1,5,9]);
   assert.deepEqual(errors,[]);
 });
