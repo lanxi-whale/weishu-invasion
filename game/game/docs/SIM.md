@@ -1,5 +1,7 @@
 # SIM.md — battle simulation engine reference (server/sim)
 
+4v4 侵略 v2.8.1 在 `red-gates` 出怪时按战斗实体的原型加载原生能力，先查 `server/sim/content/enemies/roster.js`，再查通用敌人能力。原生攻击与红门特质分别结算。攻击附带的元素损伤走基础攻击回调，额外伤害不再触发一次普攻。红门序列仍以整组为单位。出怪预览和普通卡、金卡逐项验证见 4v4 根目录的 `test/native-roster-audit.mjs`。
+
 In 4v4, an optional `players[].unitBalance` snapshot carries stat deltas keyed by chess record or reserve operator form.
 The simulation applies them to stats, module-free stats and lower-potential leaves before composing a loadout.
 Both server combat and browser replays read the snapshot captured at launch.
@@ -2022,4 +2024,6 @@ Browser hosts (including the worker) and server live battles enable it; previews
 
 A snapshot with `invasionBonds.ruleset === 'red-gates'` selects `battle/redGateRuntime.js` and `battle/redGateTraits.js`. Formation stats are final when the wave arrives. Trigger evidence and once-per-source usage belong to a seat and a card UID. Secondary damage cannot start another personal trigger. A summoned body retains its parent identity for attribution only. Native soul collection still feeds the laser and orb abilities. See [the local match rules](design/match.md).
 
-With the red-gates rules, the gap between members of one unit is 200 real milliseconds, or 0.4 seconds on the default 2× simulation clock. The defender stretches the gap between unit leaders only. The locked `plan.count` covers all commander fragments. A group buff reaches live and later native members of the targeted unit on the same player's lane. A first-hit event still fires once per source unit.
+With the red-gates rules, the gap between members of one unit is 200 real milliseconds, or 0.4 seconds on the default 2× simulation clock. The defender stretches the gap between unit leaders only. The locked `plan.count` covers all commander fragments. A first-hit event fires once per source unit. A group buff reaches live and later native members identified by the attacking seat, field owner, gate and UID. Only the armor signal and the salt tide send a combat bonus to the opposite gate.
+
+The local 4v4 extension installs `battle/redGateLeaders.js` for normal battles. It uses the locked `invasionBonds.plan.leader` record. Unit scope governs first hits, deaths, blocks and summons. The cold tide counts distinct blocked groups separately for each lane. The original group owns the summon reaction. The child only receives the shield. A joint battle keeps formation stats and cannot generate another copy of the normal battle's leader reactions. Legacy snapshots retain their old effect records.

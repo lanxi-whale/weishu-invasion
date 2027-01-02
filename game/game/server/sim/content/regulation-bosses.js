@@ -154,7 +154,7 @@ function kitGear(ab) {
     hitOut(c, b, e, a) {
       if (a.used || !c.dmg || !c.dmg.isAttack) return;
       a.used = true;
-      c.dmg.mul *= scale;
+      if (e.invasionBonds?.ruleset !== 'red-gates' || !e.s.flags.silence) c.dmg.mul *= scale;
     },
   }];
 }

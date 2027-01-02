@@ -2092,6 +2092,12 @@ function MatchScreen() {
 
       ${showPrep && phase === PHASE.PREP && gd.config?.monsterOnly && priv?.gates && alive && !spectator && !watchingOther
         ? html`<${RedGateAxes} gates=${priv.gates} board=${priv.board} getChess=${id => gd.chess(id)} selected=${sel?.uid}
+          strategy=${data.lookup('bands', priv.bandId)?.invasionStrategy} command=${priv.invasionCommand} editable=${editable}
+          onCommand=${async (id,target) => {
+            const ok = await actions.command(id,target);
+            if (ok) toast(t('指令已使用'), 'success');
+            return ok;
+          }}
           onDetails=${uid => setDetail({ kind: 'piece', uid, tap: ++cardTap.current })} />` : null}
 
       <div class="gm__effects"><${EffectsList} effects=${viewedEffects} bandId=${effectBandId}

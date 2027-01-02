@@ -123,6 +123,7 @@ import { REFLECTION_KITS } from './enemies/reflection.js';
 import { FLY_KITS } from './enemies/fly.js';
 import { INVASION_RUSH_KITS, SPECIAL_KITS } from './enemies/special.js';
 import { LEADER_KITS } from './enemies/leaders.js';
+import { ROSTER_KITS } from './enemies/roster.js';
 import { REGULATION_KITS } from './enemies/regulation.js';
 import { INVASION_SUMMON_KITS } from './enemies/invasionSummons.js';
 import { hypot } from '../detmath.js';
@@ -181,7 +182,9 @@ export function registerMeta() {}
 function onSpawn(b, e) {
   // Supplemental kit maps cover enemies absent from the default enemies.json.
   const key = e.def.raw?.effectRef ?? e.defId;
-  const kit = KITS[key] || NATIVE_INVASION_KITS[key];
+  const roster = e.invasionBonds?.ruleset === 'red-gates' &&
+    (key === 'enemy_1104_lfkght' ? REGULATION_KITS.enemy_1104_lfkght_3 : ROSTER_KITS[key]);
+  const kit = roster || KITS[key] || NATIVE_INVASION_KITS[key];
   if (typeof kit !== 'function') return;
   const ab = abOf(b, e);
   const list = safe(b, e, () => kit(ab, e, b)) || [];

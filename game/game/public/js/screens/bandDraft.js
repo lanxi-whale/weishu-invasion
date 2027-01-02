@@ -216,6 +216,19 @@ export function draftRecords(records, bands) {
   } catch { return NO_RECORDS; }
 }
 
+function LeaderText({ strategy:s }) {
+  return html`<section class=${cx('draft-leader',s.active && 'is-active')}>
+    <div class="draft-leader__head"><b class="draft-leader__title">${s.title}</b><span>${s.role}</span></div>
+    <div class="draft-leader__terms">
+      <b>${s.active ? t('主动') : t('被动')}</b>
+      ${s.active && html`<span>${s.unlockRound > 1 ? t('第 {n} 回合解锁', { n:s.unlockRound }) + ' · ' : ''}${t('每回合一次')}</span>
+        <strong>${s.cost ? t('{n}资金', { n:s.cost }) : t('免费')}</strong>`}
+    </div>
+    <p class="draft-leader__desc">${s.desc}</p>
+    <p class="draft-leader__tip"><b>${t('用法')}</b>${s.tip}</p>
+  </section>`;
+}
+
 /** 「【effect】 description」 of a strategy (the data's description usually opens with the 【effect】 already). */
 function BandText({ band, class: cls }) {
   const text = band.descRaw || band.desc || '';
@@ -461,17 +474,22 @@ export function BandDraftScreen({ held = null } = {}) {
             // bandType has no header
             const sec = BAND_SECTIONS[b.bandType];
             const head = sec && bands[i - 1]?.bandType !== b.bandType
-              ? [html`<div key=${`sec-${b.bandType}`} class="draft-grid__sec" role="presentation" data-testid=${`band-section-${sec.id}`}><${Icon} name=${sec.icon} /><span>${t(sec.name)}</span></div>`] : [];
+              ? [html`<div key=${`sec-${b.bandType}`} class="draft-grid__sec" role="presentation" data-testid=${`band-section-${sec.id}`}><${Icon} name=${sec.icon} /><span>${b.invasionStrategy?.unitOrder ? t('首领策略') : t(sec.name)}</span></div>`] : [];
             const isTaken = taken.has(b.bandId);
             const offNames = bandOffBonds(b, offBonds).map((id) => gd.bond(id)?.name || id); // 本局禁用 (still selectable)
             const on = view === 'detail' && !peek && sel === b.bandId;
+            const strategy = b.invasionStrategy?.unitOrder ? b.invasionStrategy : null;
             const badged = local.badges.has(b.bandId); // (the count is the detail pane's 已通过模拟 N 次)
             return [...head, html`<button key=${b.bandId} type="button" role="option" aria-selected=${on ? 'true' : 'false'} data-band=${b.bandId}
-                aria-disabled=${isTaken ? 'true' : 'false'} title=${isTaken ? t('已被选择') : offNames.length ? bandOffLine(offNames) : b.name}
+                aria-disabled=${isTaken ? 'true' : 'false'}
+                aria-label=${strategy ? [b.name, strategy.title, strategy.active ? t('主动') : t('被动'), isTaken ? t('已被选择') : ''].filter(Boolean).join(' · ') : null}
+                title=${isTaken ? t('已被选择') : offNames.length ? bandOffLine(offNames) : strategy ? null : b.name}
                 class=${cx('dband', on && 'is-sel', myPick === b.bandId && 'is-mine', isTaken && 'is-taken', offNames.length && 'is-off')} style=${`--n:${Math.min(i, 15)}`}
                 onClick=${() => pickTile(b.bandId)}>
-              <span class="dband__frame"><${BandIcon} bandId=${b.bandId} size="lg" /></span>
-              <span class="dband__name">${b.name}</span>
+              <span class="dband__frame"><${BandIcon} bandId=${b.bandId} size="lg" showName=${!strategy} /></span>
+              ${strategy ? html`<span class=${cx('dband__strategy',strategy.active && 'is-active')}>
+                <small>${strategy.active ? t('主动') : t('被动')}</small>
+              </span>` : html`<span class="dband__name">${b.name}</span>`}
               ${badged ? html`<span class="dband__badge" data-testid="band-badge" aria-hidden="true">
                 <${Sprite} k="statistics/strategyBadge" class="dband__badge-art" fallback=${html`<span class="dband__medal"><${Icon} name="rook" /></span>`} /></span>` : null}
               <${BandOffTag} names=${offNames} />
@@ -485,12 +503,14 @@ export function BandDraftScreen({ held = null } = {}) {
             <div class="draft-detail__art"><${BandIcon} bandId=${shownBand.bandId} size="xl" /></div>
             ${local.won[shownBand.bandId] ? html`<span class="draft-detail__medal">${t('已通过模拟{n}次', { n: local.won[shownBand.bandId] })}</span>` : null}
             ${pub?.duel ? null : html`<div class="draft-detail__hp">${t('初始生命值')}<b class="num">${shownBand.totalHp ?? '--'}</b></div>`}
-            <span class="draft-tag">${monster ? 'LEADER' : 'STRATEGY'}</span>
+            ${!shownBand.invasionStrategy?.unitOrder && html`<span class="draft-tag">${monster ? 'LEADER' : 'STRATEGY'}</span>`}
             <h2 class="draft-detail__name">${shownBand.name}</h2>
-            ${monster ? html`<p class="draft-detail__status">${t('对应策略：{name}', { name: shownBand.strategyName })}</p>` : null}
+            ${monster && !shownBand.invasionStrategy?.unitOrder ? html`<p class="draft-detail__status">${t('对应策略：{name}', { name: shownBand.strategyName })}</p>` : null}
             <${BandOffNote} names=${bandOffBonds(shownBand, offBonds).map((id) => gd.bond(id)?.name || id)} />
-            <span class="draft-tag">INTRO</span>
-            <div class="draft-detail__eff"><${BandText} band=${shownBand} class="draft-detail__desc" /></div>
+            ${shownBand.invasionStrategy?.unitOrder
+              ? html`<${LeaderText} strategy=${shownBand.invasionStrategy} />`
+              : html`<span class="draft-tag">INTRO</span>
+                <div class="draft-detail__eff"><${BandText} band=${shownBand} class="draft-detail__desc" /></div>`}
           </div>
           <div class="draft-detail__actions">
             ${peek ? html`<p class="draft-detail__status"><${Icon} name="search" />${myPick === peek ? t('你选择的策略') : t('{names} 选择的策略', { names: (pickers.get(peek) || []).map((x) => x.name).join('、') || t('博士') })}</p>

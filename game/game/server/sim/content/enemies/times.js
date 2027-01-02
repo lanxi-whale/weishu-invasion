@@ -103,7 +103,7 @@ function kitTeapot(ab) {
       for (const u of areaAllies(b, e, x, y, r)) {
         if (u.isFlying) continue;
         hurt(b, null, u, atk, 'arts', { tags: ['teaBoom'] });
-        if (u.alive && dur > 0 && aspd) b.addBuff(u, { key: `ab:teaBoom:${e.id}`, duration: dur, refresh: 'replace', mods: { aspd }, visible: true });
+        if (u.alive && dur > 0 && aspd) b.addBuff(u, { key: `ab:teaBoom:${e.id}`, duration: e.invasionBonds?.ruleset === 'red-gates' ? dur * (1 - b.resistOf(u)) : dur, refresh: 'replace', mods: { aspd }, visible: true });
       }
     },
   }])(ab);

@@ -34,9 +34,26 @@ const legacyIconIds = {
 const rewritten = new WeakMap();
 const defense = new WeakMap();
 
+// Some earlier season snapshots have the card text but an empty blackboard.
+// Fill only verified holes for the live invasion roster. Preserve season-specific tuning, including zeroes.
+const missingNativeData = new Set([
+  'enemy_1226_dklord', 'enemy_1226_dklord_2', 'enemy_1362_dfat', 'enemy_1362_dfat_2',
+  'enemy_1409_bdguad_2', 'enemy_10067_ftsjc',
+]);
+function restoreNativeData(record, reference) {
+  if (!reference || record === reference) return record;
+  const { bb, bbStr } = record.talents;
+  const source = reference.talents;
+  const skills = reference.skills.filter(s => s.prefabKey === 'StunAttack' && !record.skills.some(a => a.prefabKey === s.prefabKey));
+  if (!skills.length && Object.keys(source.bb).every(k => k in bb) && Object.keys(source.bbStr).every(k => k in bbStr)) return record;
+  return { ...record, talents: { ...record.talents, bb: { ...source.bb, ...bb }, bbStr: { ...source.bbStr, ...bbStr } },
+    skills: [...record.skills, ...skills] };
+}
+
 function revisedEnemies(raw) {
   const current = raw.enemies ?? {};
   const official = getVersionData('act3autochess@V3_1').enemies;
+  const latest = invasionDesign.ruleset === 'red-gates' && getVersionData('act3autochess@V3_1_1').enemies;
   const pending = [...Object.keys(invasionDesign.traits), ...invasionDesign.summonOnly];
   const seen = new Set();
   const added = {};
@@ -46,7 +63,8 @@ function revisedEnemies(raw) {
     seen.add(key);
     const record = current[key] ?? official[key];
     if (!record) continue;
-    if (!current[key]) added[key] = record;
+    const resolved = latest && missingNativeData.has(key) ? restoreNativeData(record, latest[key]) : record;
+    if (current[key] !== resolved) added[key] = resolved;
     pending.push(...(Array.isArray(record.summons) ? record.summons : []));
     for (const suffix of ['_2', '_3']) if (official[key + suffix]) pending.push(key + suffix);
     if (typeof record.effectRef === 'string') pending.push(record.effectRef);

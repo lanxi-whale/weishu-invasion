@@ -26,6 +26,7 @@ export function commandStatus(c) {
   if (c.reason === 'targets') return t('没有可用目标');
   if (c.reason === 'used') return t('本回合指令已使用');
   if (c.reason === 'phase') return t('当前阶段无法进行该操作');
+  if (c.reselect) return t('免费重选');
   if (c.cooldown) return t('指令冷却：{n} 回合', { n: c.cooldown });
   if (c.usesLeft != null) return t('指令剩余：{n} 次', { n: c.usesLeft });
   return t('可使用');
@@ -257,7 +258,8 @@ export function BandCommand({ command: c, priv, view, editable }) {
   const title = c.title || t('指令');
   const active = invasion || c.type === 'ACTIVE';
   const cost = c.currentCost ?? c.cost;
-  const hint = pair ? firstUid == null ? t('先拖到较早的批次') : t('拖到高亮的后一批。按 Esc 重选。')
+  const hint = pair && c.unitOrder ? firstUid == null ? t('先拖到领队身上') : t('拖到同门靠后的一组。按 Esc 重选。')
+    : pair ? firstUid == null ? t('先拖到较早的批次') : t('拖到高亮的后一批。按 Esc 重选。')
     : c.targetType === 'NO_TARGET' ? t('点击使用') : t('拖动指令到高亮目标');
   return html`<${Tooltip} placement="bottom" text=${html`<div class="efftip"><b>${title}</b><${RichText} as="p" text=${commandText(c)} />
     <p>${commandStatus(c)}</p>${active ? html`<p>${hint}</p>` : null}</div>`}>

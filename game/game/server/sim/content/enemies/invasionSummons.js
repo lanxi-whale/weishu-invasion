@@ -84,7 +84,14 @@ export const INVASION_SUMMON_KITS = Object.freeze({
       battle.heal(enemy, enemy, healing.amount);
     },
   }],
-  enemy_1363_spnshd_2: stationaryOnDeath,
+  enemy_1363_spnshd_2: ab => [...stationaryOnDeath(ab), {
+    taken({ source, amount }, battle, enemy) {
+      if (enemy.invasionBonds?.ruleset !== 'red-gates') return;
+      if (!(amount > 0) || source?.side !== 'ally' || !source.alive || source.kind === 'device' || source.findBuff('ab:boneGuard')) return;
+      battle.addBuff(source, { key: 'ab:boneGuard', duration: T(ab, 'Summon.duration'), source: enemy,
+        mods: { aspd: T(ab, 'Summon.attack_speed') } });
+    },
+  }],
   enemy_1436_dsdivi: splitAtLowHp,
   enemy_1436_dsdivi_2: splitAtLowHp,
   enemy_10077_mpbarr: periodicSummon,

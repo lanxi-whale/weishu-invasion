@@ -69,10 +69,10 @@ export class PlayerEconomy {
     return Number.isFinite(p) ? Math.max(0, Math.round(p)) : slot.basePrice;
   }
 
-  _rollChessSlot(tier = null) {
+  _rollChessSlot(tier = null, candidates = null) {
     // the slotted 自选 pieces join the draw once the 调度中心 reaches their slot's level (player/diy.js diyRollEntries)
     const id = this.m.pool.roll(this.m.rngShop, { maxTier: this.shop.level, tier, extra: this.diyRollEntries(),
-      filter: (id) => this.gd.shopCanRollChess(id, this.shop.level, this.m.round) });
+      filter: (id) => (!candidates || candidates.has(id)) && this.gd.shopCanRollChess(id, this.shop.level, this.m.round) });
     return id ? { kind: 'chess', id, basePrice: this.gd.chessPrice(id), frozen: false, sold: false } : null;
   }
 
@@ -105,13 +105,17 @@ export class PlayerEconomy {
     // frozen slots keep their position; sold / empty / unfrozen positions are rerolled
     const slots = [];
     const fresh = new Set();
+    const supply = directed && this.gd.band(this.bandId)?.invasionStrategy?.unitOrder;
+    const fielded = supply ? new Set([...this.board.values()]
+      .filter(p => p?.kind === 'chess' && !this.gd.isGolden(p.id)).map(p => p.id)) : null;
     for (let i = 0; i < nChess; i++) {
       const kept = keep(oldChess[i], 'chess');
       if (kept) slots.push(kept);
       else {
-        const targeted = directed && i === 0 ? this._rollChessSlot(this.shop.level) : null;
+        const duplicate = i === 0 && fielded?.size ? this._rollChessSlot(null, fielded) : null;
+        const targeted = directed && i === 0 ? duplicate ?? this._rollChessSlot(this.shop.level) : null;
         slots.push(targeted ?? this._rollChessSlot());
-        fresh.add(i);
+        if (!(supply && targeted)) fresh.add(i);
       }
     }
     for (let i = 0; i < nItem; i++) slots.push(keep(oldItems[i], 'item') ?? this._rollItemSlot());

@@ -1,3 +1,4 @@
+import { installLeaderEffects } from './redGateLeaders.js';
 import { installSoulCarriers } from './invasionDesignBloodline.js';
 import { personalEvent, periodic } from './redGateTraits.js';
 
@@ -15,15 +16,20 @@ export function installRedGateRuntime(api) {
   const crossCard = e => u => api.pieceKey(e) !== api.pieceKey(u);
   const damage = (e, t, amount, type, name) => amount > 0 ? api.extra(e, t, 0, type, name, { amount }) : 0;
   const gifts = e => info(e).plan.gifts;
-  const gateKey = (e, uid) => JSON.stringify([api.lane(e), uid]);
+  // IDs are unique inside the attacking player's board. A leader can pass
+  // a benefit to the other lane, but never to another seat or defender.
+  const gateKey = (e, uid, gate = info(e).gate) => JSON.stringify([api.seat(e), e.ownerId ?? null, gate, uid]);
   const waiting = new Map(), arrived = new Map(), sparks = new WeakMap();
 
   // A relay names a unit, never a body. Pay every live member now, then the
   // rest as they enter, even if the first member has already left the field.
-  function deliver(e, uid, fn, includeSelf = false) {
+  function deliver(e, uid, fn, { includeSelf = false, opposite = false } = {}) {
     if (uid == null || (!includeSelf && uid === info(e).sourceUid)) return;
-    const key = gateKey(e, uid);
-    const bodies = api.allies(e, { includeSelf, filter: u => info(u).sourceUid === uid });
+    const from = info(e).gate;
+    const gate = opposite ? (from === 'upper' ? 'lower' : 'upper') : from;
+    const key = gateKey(e, uid, gate);
+    const bodies = api.allies(e, { includeSelf, sameGate: !opposite,
+      filter: u => info(u).gate === gate && info(u).sourceUid === uid });
     for (const unit of bodies) fn(unit);
     if (arrived.get(key) === 0) return;
     if (!waiting.has(key)) waiting.set(key, []);
@@ -54,6 +60,8 @@ export function installRedGateRuntime(api) {
     if (g.bridge) api.buff(e, e, '引航', 4, { physTakenMul: 1 - g.bridge / 100 });
     if (power(e, 'dublinn') && plan.next != null) api.entityState(e).coverUntil = battle.time + 8;
   });
+
+  installLeaderEffects(api, deliver);
 
   api.on('move', ctx => {
     const { enemy: e, travel } = ctx;
@@ -192,7 +200,7 @@ export function installRedGateRuntime(api) {
     if (g.charge) {
       // The first hit is one shared trigger. Every member of this receiving unit
       // gets the speed, with no new trigger when its siblings hit.
-      deliver(e, info(e).sourceUid, u => api.buff(e, u, '接力急袭', 6, { aspd: g.charge }), true);
+      deliver(e, info(e).sourceUid, u => api.buff(e, u, '接力急袭', 6, { aspd: g.charge }), { includeSelf: true });
     }
     if (g.rangeShot) api.extra(e, t, Math.min(3, distance) * g.rangeShot / 100, 'phys', '接力远射');
     if (g.bounty) damage(e, t, Math.min(e.s.atk * .8, (t.s.maxHp - t.hp) * g.bounty / 100), 'arts', '接力悬赏');

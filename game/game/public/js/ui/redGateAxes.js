@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from '../../vendor/hooks.module.js'
 import { html, Icon } from './components.js';
 import { Img } from './gameComponents.js';
 import { enemyIconUrl, chessAvatarUrl } from './assetUrls.js';
+import { useGateOrder } from './redGateOrders.js';
 import { data } from '../data.js';
 import { t } from '../../../shared/i18n.js';
 
@@ -25,6 +26,9 @@ function GateFocus({ focus, byId, clear, onDetails, onJump }) {
   const { plan, rec, trait, lastTraining } = byId.get(focus.uid);
   const info = trait?.lesson;
   const stat = plan.stats;
+  const received = plan.incoming.find(link => link.leader);
+  const leader = plan.leader || (received && { title:received.name, text:
+    t('来自') + ' ' + byId.get(received.uid)?.rec?.name + ' · ' + received.text });
   const links = (list, out) => list.map((item, i) => {
     const target = byId.get(item.uid);
     const dest = item.uid !== focus.uid && target?.position;
@@ -44,6 +48,7 @@ function GateFocus({ focus, byId, clear, onDetails, onJump }) {
       <button type="button" data-close onClick=${clear} aria-label=${t('关闭')}>×</button></header>
     <div class="gate-peek__scroll">
       ${focus.count>1 && html`<div class="gate-peek__pace">${t('每隔 0.2 秒出一只')}</div>`}
+      ${leader && html`<div class="gate-peek__leader"><b><${Icon} name="crown" />${leader.title}</b> ${leader.text}</div>`}
       <div class="gate-peek__role"><b>${trait?.role}</b> ${trait?.name}</div>
       <p class="gate-peek__action">${trait?.action}</p>
       <p class="gate-peek__relay"><strong>${t('接力')}</strong> ${trait?.relay}</p>
@@ -63,7 +68,7 @@ function GateFocus({ focus, byId, clear, onDetails, onJump }) {
   </section>`;
 }
 
-export function RedGateAxes({ gates, board, getChess, selected, onDetails }) {
+export function RedGateAxes({ gates, board, getChess, selected, onDetails, strategy, command, editable, onCommand }) {
   const [collapsed, setCollapsed] = useState(false);
   const [picked, choose] = useState(null);
   const [help, showHelp] = useState(false);
@@ -79,7 +84,9 @@ export function RedGateAxes({ gates, board, getChess, selected, onDetails }) {
   const highlight = focus?.uid ?? selected;
   const source = byId.get(highlight);
   const linked = new Set([...(source?.plan.incoming ?? []), ...(source?.plan.outgoing ?? [])].filter(item=>!item.replaced).map(item=>item.uid));
-  const clear = () => { choose(null); showHelp(false); };
+  const resetFocus = () => { choose(null); showHelp(false); };
+  const order = useGateOrder(strategy, command, editable, onCommand, byId, resetFocus);
+  const clear = () => { resetFocus(); order.close(); };
   // Follow the placed unit ID, including when two units share a name.
   // Scroll the rail alone so the board and shop stay put.
   const jump = row => {
@@ -94,7 +101,7 @@ export function RedGateAxes({ gates, board, getChess, selected, onDetails }) {
     }
   };
   useLayoutEffect(() => {
-    if (!picked && !help) return undefined;
+    if (!picked && !help && !order.open) return undefined;
     const close = ev => { if (!host.current?.contains(ev.target) || ev.key === 'Escape') clear(); };
     const key = ev => { if (ev.key === 'Escape') close(ev); };
     document.addEventListener('pointerdown', close, true);
@@ -103,7 +110,7 @@ export function RedGateAxes({ gates, board, getChess, selected, onDetails }) {
       document.removeEventListener('pointerdown', close, true);
       document.removeEventListener('keydown', key, true);
     };
-  }, [picked,help]);
+  }, [picked,help,order.open]);
   const m = data.get('assets');
   const gateName = gate => gate === 'upper' ? t('上门') : t('下门');
   return html`<aside class=${'gate-axes' + (collapsed ? ' is-folded' : '')} ref=${host} aria-label=${t('红门顺序')}
@@ -114,9 +121,10 @@ export function RedGateAxes({ gates, board, getChess, selected, onDetails }) {
         <b>${t('红门顺序')}</b><span class="gate-count">${total(rows)}</span>
         <${Icon} name=${collapsed ? 'chevronLeft' : 'chevronRight'} /></button>
       ${!collapsed && html`<button type="button" class="gate-axes__help" aria-label=${t('接力规则')}
-        aria-expanded=${help} onClick=${()=>{choose(null);showHelp(!help);}}>?</button>`}
+        aria-expanded=${help} onClick=${()=>{order.close();choose(null);showHelp(!help);}}>?</button>`}
     </div>
     ${!collapsed && html`
+      ${order.button}
       <div class="gate-axes__gates">${['upper','lower'].map((gate,i)=>html`<div key=${gate}><span>${i ? 'B' : 'A'}</span>
         ${gateName(gate)}<b>${total(lanes[gate])}</b></div>`)}</div>
       <div class="gate-axes__scroll">
@@ -126,15 +134,22 @@ export function RedGateAxes({ gates, board, getChess, selected, onDetails }) {
               const card = byId.get(row.uid);
               if (!card?.rec) return null;
               const { plan, rec, golden } = card;
+              const affected = !!plan.leader || plan.incoming.some(link => link.leader);
               const title = [label(gate), '#' + row.rank, rec.name, amount(row.count), period(row), card.trait?.role].join(' · ');
               const partner = row.sync && lanes[gate === 'upper' ? 'lower' : 'upper'].find(r => r.ms === row.ms);
               const joint = partner && partner.rank === row.rank;
               const cls = ['gate-axes__entry', card.lastTraining && 'has-trained',joint && 'is-pair',row.sync && 'is-sync',
-                highlight === row.uid ? 'is-picked' : linked.has(row.uid) && 'is-linked', golden && 'is-gold'].filter(Boolean).join(' ');
+                affected && 'has-leader', order.aiming && order.enabled(row) && 'can-target',
+                order.aiming ? order.chosen(row) && 'is-target' : highlight === row.uid ? 'is-picked' : linked.has(row.uid) && 'is-linked',
+                golden && 'is-gold'].filter(Boolean).join(' ');
               return html`<button key=${row.uid} type="button" style=${{gridRow:row.rank}} class=${cls}
-                data-uid=${row.uid} data-count=${row.count} aria-label=${title} title=${title} aria-pressed=${highlight === row.uid}
-                onClick=${()=>{showHelp(false);choose(row.uid===focus?.uid ? null : row);}}>
-                <span class="gate-rank">${padded(row.rank)}</span>
+                data-uid=${row.uid} data-count=${row.count} aria-label=${title} title=${title} aria-pressed=${order.aiming ? order.chosen(row) : highlight === row.uid}
+                disabled=${order.aiming && !order.enabled(row)}
+                onClick=${()=>{
+                  if (order.aiming) return order.pick(row);
+                  order.close();showHelp(false);choose(row.uid===focus?.uid ? null : row);
+                }}>
+                <span class="gate-rank">${affected && html`<${Icon} name="crown" />`}${padded(row.rank)}</span>
                 <span class="gate-stack" aria-hidden="true" style=${{'--layers':row.count-1}}>
                   ${Array.from({length:row.count},(_,i)=>html`<span class=${'gate-layer'+(i ? '' : ' gate-face')} key=${i}
                       style=${{'--depth':i}}>
@@ -151,6 +166,7 @@ export function RedGateAxes({ gates, board, getChess, selected, onDetails }) {
         </div>
       </div>
       <footer><span>${t('右上角是数量')}</span><span>═ ${t('同时进门')}</span></footer>
+      ${order.panel}
       ${focus && source && html`<${GateFocus} key=${focus.uid} focus=${focus} byId=${byId} clear=${clear} onDetails=${onDetails} onJump=${jump} />`}
       ${help && html`<section class="gate-axes__peek">
         <header><h3>${t('接力规则')}</h3><button type="button" data-close onClick=${clear} aria-label=${t('关闭')}>×</button></header>
@@ -158,7 +174,7 @@ export function RedGateAxes({ gates, board, getChess, selected, onDetails }) {
           <p>${t('一格怪物算一个单位，在队伍里只排一个号。右上角是怪物数量，时间是第一只进门的时间。同组每隔 0.2 秒出一只。')}</p>
           <p>${t('比如你在 A02，前一个单位是 A01，后一个是 A03，对门同号是 B02。金色时间表示两组同时进门。')}</p>
           <p>${t('主羁绊和小羁绊都亮起时，两边的成员互送加成，还能触发一个已亮起的附加羁绊。先看送出方，再看接收方。')}</p>
-          <p>${t('点头像看谁给谁加成。↑ 表示上回合有成长。每个单位每回合最多成长一次，合成取最高值，卖掉就清零。')}</p>
+          <p>${t('点头像看谁给谁加成。↑ 表示上回合有成长。每个单位每回合最多成长一次。合成通常取最高值，回收改装能把成长相加。卖掉就清零。')}</p>
         </div></section>`}
     `}
   </aside>`;

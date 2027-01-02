@@ -1,3 +1,5 @@
+import { strategyTerms, unitStrategies } from './redGateLeaders.js';
+
 // Invasion draft keeps the original ids for older seasons and carries its own strategy rules.
 export const POMPEII_BAND_ID = 'band_invasion_pompeii';
 export const DEFAULT_START_LP = 28;
@@ -61,14 +63,16 @@ export function monsterLeaderFor(bandId) {
 }
 
 /** Project an official draft row onto its invasion strategy. Old seasons retain their available aliases. */
-export function monsterLeaderBand(band, enemies = {}) {
+export function monsterLeaderBand(band, enemies = {}, ruleset = null) {
   const leader = monsterLeaderFor(band?.bandId);
   if (!leader) return null;
   const name = leader.fixedName ? leader.name : enemies[leader.enemyKey]?.name || leader.name;
   const variant = leader.enemyKey.endsWith('_2') ? ' · II' : '';
-  const invasionStrategy = leader.strategy;
+  const invasionStrategy = ruleset === 'red-gates' ? unitStrategies[leader.strategy.kind] : leader.strategy;
   const { title, desc, active } = invasionStrategy;
-  const description = `【${title}】\n${active ? '备战时每回合可使用 1 次。' : '被动效果。'}${desc}`;
+  const description = invasionStrategy.unitOrder
+    ? `【${title}】${strategyTerms(invasionStrategy)}\n${desc}`
+    : `【${title}】\n${active ? '备战时每回合可使用 1 次。' : '被动效果。'}${desc}`;
   return {
     ...band, name: name + variant, strategyName: title, leaderKey: leader.enemyKey,
     effectId: `invasion:${invasionStrategy.kind}`, effectName: title, desc: description, descRaw: description,
@@ -76,14 +80,14 @@ export function monsterLeaderBand(band, enemies = {}) {
   };
 }
 
-export function monsterLeaderBands(bands, enemies = {}, startLp) {
+export function monsterLeaderBands(bands, enemies = {}, startLp, ruleset = null) {
   const rows = { ...bands };
   rows[POMPEII_BAND_ID] = {
     bandId: POMPEII_BAND_ID, sortId: 17, bandType: 'GENERAL', modeTypeList: null, inactiveModeIds: [],
     totalHp: Number.isInteger(startLp) && startLp > 0 ? startLp : DEFAULT_START_LP,
   };
   return Object.fromEntries(Object.values(rows).flatMap((band) => {
-    const leader = monsterLeaderBand(band, enemies);
+    const leader = monsterLeaderBand(band, enemies, ruleset);
     return leader ? [[leader.bandId, leader]] : [];
   }));
 }

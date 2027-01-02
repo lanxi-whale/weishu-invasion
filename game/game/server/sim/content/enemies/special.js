@@ -1,7 +1,7 @@
 // server/sim/content/enemies/special.js — SPECIAL 特异 kits (prisoners, 穿刺手, 暴虐兵长, 镜卫, chimeras, 圣杯, the act-2 specials
 // …) and their part of KITS (split from content/enemies.js).
 
-import { ALLY_COLLIDER_RADIUS } from '../../constants.js';
+import { ALLY_COLLIDER_RADIUS, COLS, ROWS } from '../../constants.js';
 import { canTargetAlly, areaSelectable } from '../../targeting.js';
 import { periodicDamage } from '../../attack.js';
 import { invasionHighGroundMultiplier, usesInvasionHighGround } from '../../battle/invasionEffects.js';
@@ -72,6 +72,9 @@ function kitChimera(ab) {
   const activate = (b, e, a) => {
     if (a.on || !onTerrain(b, e, 'infection')) return;
     a.on = true;
+    if (e.invasionBonds?.ruleset === 'red-gates' && b._invasionDesign) {
+      (b._invasionDesign.pollutionSources ??= new Map()).set(e, CHIMERA_AURA_RADIUS);
+    }
     e.mem.ab.atkType = 'arts';
     castSlot(b, e, ab.sk.triggerAnim);   // its activation (triggerAnim): the skill slot for the client, display only
     b.fx('telegraph', { x: e.x, y: e.y, r: CHIMERA_AURA_RADIUS, kind: 'chimera', id: e.id });
@@ -102,6 +105,13 @@ function kitChimera(ab) {
 function kitNazg(ab, e) {
   const r = (e.def.raw && e.def.raw.stats && e.def.raw.stats.rawRangeRadius) || e.base.rangeRadius || 1.3;
   return [{
+    spawn(b, unit) {
+      if (unit.invasionBonds?.ruleset !== 'red-gates') return;
+      // Acquire a valid remote target even when no operator is within the normal radius.
+      unit.profile.rangeBonus = () => onTerrain(b, unit, 'infection') ? COLS + ROWS : 0;
+      unit.profile.canTarget = u => hypot(unit.x - u.x, unit.y - u.y) <= r + ALLY_COLLIDER_RADIUS ||
+        (onTerrain(b, unit, 'infection') && onTerrain(b, u, 'infection', unit));
+    },
     before(c, b, e2) {
       const l = targetsNear(b, e2, r);
       if (onTerrain(b, e2, 'infection')) for (const u of b.allies()) {
@@ -402,9 +412,13 @@ function kitFirstAoe(ab) {
 function kitDefDecay(ab) {
   const max = T(ab, 'def_reduce.max_stack_cnt') ?? 0, def = T(ab, 'def_reduce.def') ?? 0, res = T(ab, 'def_reduce.magic_resistance') ?? 0;
   return [{
-    taken(c, b, e) {
+    taken(c, b, e, a) {
       if (!(max > 0)) return;
-      b.addBuff(e, { key: 'ab:defDecay', refresh: 'stack', stacks: 1, maxStacks: max, persist: true, mods: { defFlat: def / max, resFlat: res / max } });
+      if (e.invasionBonds?.ruleset === 'red-gates') {
+        a.hits = (a.hits ?? 0) + 1;
+        if (a.hits === 1) return;
+      }
+      b.addBuff(e, { key: 'ab:defDecay', refresh: 'stack', stacks: a.hits === 2 ? 2 : 1, maxStacks: max, persist: true, mods: { defFlat: def / max, resFlat: res / max } });
     },
   }];
 }

@@ -115,11 +115,12 @@ export class MatchSettle {
   }
 
   _creditInvasionBounties(winners) {
-    if (this.round < 5 || !Array.isArray(winners)) return;
+    if (!Array.isArray(winners)) return;
     for (const playerId of new Set(winners)) {
       const player = this.players.get(playerId);
-      if (!player?.alive || player.invasionBountyRound === this.round
-        || this.gd.band(player.bandId)?.invasionStrategy?.kind !== 'bounty') continue;
+      if (!player?.alive || player.invasionBountyRound === this.round) continue;
+      const strategy = this.gd.band(player.bandId)?.invasionStrategy;
+      if (strategy?.kind !== 'bounty' || this.round < (strategy.fromRound ?? 5)) continue;
       player.pendingFunds += 2;
       player.invasionBountyRound = this.round;
     }

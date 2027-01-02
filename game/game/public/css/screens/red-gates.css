@@ -175,3 +175,40 @@
   .gm__hud .gate-axes__peek { max-height: 65vh; }
   .gm__hud:has(.band-command) .gate-axes__peek { max-height: 65vh; }
 }
+
+/* Leader orders use the same two lanes as the departure preview. */
+.gate-axes .gate-leader__open {
+  flex: none; display:flex; align-items:center; gap:.46em;
+  min-height:max(24px,.34rem); padding:.24em .65em;
+  background:linear-gradient(105deg,#503627,#291f1b);
+  border-bottom:1px solid #dca46554; color:#ffda91;
+}
+.gate-leader__open span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-left:auto; font-size:.92em; font-weight:600; color:#fff3d8; }
+.gate-leader__open .icon,.gate-peek__leader .icon { width:1.1em; height:1.1em; }
+.gate-axes .gate-leader__open:hover,.gate-axes .gate-leader__open[aria-expanded=true] { background:#6b4128; }
+.gate-axes .gate-axes__entry.can-target { border-color:#dda357; background:#65452780; }
+.gate-axes .gate-axes__entry.can-target:hover { background:#704823; }
+.gate-axes .gate-axes__entry:disabled { opacity:.36; cursor:default; }
+.gate-axes .gate-axes__entry.is-target { background:#86412a; box-shadow:inset 0 0 0 2px #ffdb85; color:white; }
+.has-leader .gate-rank { color:#ffda94; }
+.has-leader .gate-rank .icon { width:1.16em; height:1em; justify-self:center; }
+.gate-peek__leader,.gate-peek__scroll .gate-leader__tip {
+  padding:.45em .6em; background:#ffbd5720; color:#f6e4ca; border-left:2px solid #ffc26b;
+}
+.gate-peek__leader { margin:0 0 .55em; }
+.gate-peek__leader b { display:flex; align-items:center; gap:.36em; color:#ffda91; }
+.gate-peek__scroll .gate-leader__tip { margin:.65em 0 0; }
+.gate-leader__tip b,.gate-leader__target { color:#ffda91; }
+.gate-leader__actions { flex:none; padding:.55em .8em; border-top:1px solid var(--gate-stroke); background:#2a1c19; }
+.gate-leader__target { font-weight:700; text-align:center; line-height:1.32; }
+.gate-axes .gate-leader__confirm {
+  display:block; width:100%; min-height:max(28px,.4rem); margin-top:.55em;
+  background:linear-gradient(106deg,#c24639,#893328); border:1px solid #ffb89e;
+  font-weight:800; color:white;
+}
+.gate-axes .gate-leader__confirm:enabled:hover { background:#d45849; }
+.gate-axes .gate-leader__confirm:disabled { background:#3b302c; border-color:#74534b; color:#b4a19a; cursor:default; }
+@media (max-height:540px) {
+  .gate-axes .gate-leader__open { min-height:20px; }
+  .gate-leader__actions { padding:.4em .55em; }
+}

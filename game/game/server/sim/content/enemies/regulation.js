@@ -12,10 +12,12 @@ import { placeTileFx } from '../../battle/tileFx.js';
 import { tryWitchkingStun, witchkingVariation } from '../../battle/invasionBondsMain.js';
 import {
   hurt, elem, areaAllies, auraAllies, remainingRoute, spawnChildren, nthOf, canCast, BOOM_RADIUS, auraBuff, watchDeaths,
-  unbalancedNow, castSlot, targetsNear, byPriority,
+  unbalancedNow, castSlot, targetsNear, byPriority, inPollutionAura,
 } from './helpers.js';
 import { skill, stealth, ep, refraction, reborn, deathBoom } from './archetypes.js';
 import { splitOnDeath, summonAfterDeath } from './invasionSummons.js';
+import { heir, delayedBlast } from './roster.js';
+import { aggroCmp } from '../../targeting.js';
 import { kitQuickCrossbow } from './invisible.js';
 
 const num = (v, d) => {
@@ -168,6 +170,21 @@ function kitKrgrg(ab) {
       sil: true,
       death(c, b, e) {
         if (c.reason !== 'killed') return;
+        if (e.invasionBonds?.ruleset === 'red-gates') {
+          const { x, y } = e;
+          const amount = e.s.atk * scale;
+          b.after(1.2, () => {
+            const r = 1.65;
+            b.fx('explode', { x, y, r, kind: 'deathBoom', id: e.id });
+            const friends = b.enemiesInRadius(x, y, r).filter(u => u.sourcePlayerId === e.sourcePlayerId && u.ownerId === e.ownerId);
+            for (const u of [...areaAllies(b, e, x, y, r), ...friends]) {
+              if (u.isFlying) continue;
+              hurt(b, e, u, amount, 'arts');
+              if (u.alive) b.applyStatus(u, 'cold', { duration: cold, source: e });
+            }
+          }, { holdsBattle: true });
+          return;
+        }
         for (const u of areaAllies(b, e, e.x, e.y, BOOM_RADIUS)) {
           if (scale > 0) hurt(b, e, u, e.s.atk * scale, 'arts');
           if (!u.alive) continue;
@@ -414,7 +431,8 @@ function kitLrmzrd(ab) {
       const design = b._invasionDesign;
       if (design?.native(e)) design.takeSoulFragments(e, 1);
       list.push({ ang: list.length * 2.094, scale });
-    }),
+    }, { cond: (b, e) => e.invasionBonds?.ruleset !== 'red-gates' ||
+      (b._invasionDesign?.entityState(e).soulCount > 0 && (e.mem.regFrags?.length ?? 0) < maxN) }),
   ];
 }
 
@@ -442,7 +460,11 @@ function auraOf(b, e, ab) {
   const cap = tv(ab, 'aura.max_valid_stack_cnt', 6);
   if (!key || !(step > 0)) return;
   let n = 0;
-  for (const o of b.aliveEnemies()) if (o.defId === key) n++;
+  for (const o of b.aliveEnemies()) {
+    if (e.invasionBonds?.ruleset === 'red-gates'
+      ? heir(o) && e.sourcePlayerId === o.sourcePlayerId && e.ownerId === o.ownerId
+      : o.defId === key) n++;
+  }
   n = Math.min(cap, n);
   if (n > 0) b.addBuff(e, { key: 'reg:lord', duration: 0.35, refresh: 'replace', mods: { atkPct: step * n } });
   else b.removeBuff(e, 'reg:lord');
@@ -660,19 +682,17 @@ function kitDspred(ab, e, battle) {
 }
 
 /** “左手”泰特斯: reborn() plus a silenced ATK cut on the highest-ATK ally. */
-function kitLfkght(ab) {
+function kitLfkght(ab, enemy) {
   const sk = ab.sk.AtkDesWeaken;
+  const live = enemy.invasionBonds?.ruleset === 'red-gates';
+  const canWeaken = u => u.alive && (!live || (u.kind !== 'device' && !u.findBuff('reg:weaken')));
   return [
     reborn({ dur: tv(ab, 'reborn.duration', 5) }),
     timed(sk, (b) => {
-      let best = null;
-      for (const u of b.allies()) {
-        if (!u.alive) continue;
-        if (!best || u.s.atk > best.s.atk || (u.s.atk === best.s.atk && u.id < best.id)) best = u;
-      }
-      if (!best) return;
-      b.addBuff(best, { key: 'reg:weaken', duration: bb(sk, 'duration', 25), mods: { atkPct: bb(sk, 'atk', -0.5) } });
-    }, { sil: true }),
+      const [best] = b.allies().filter(canWeaken).sort((a, c) => c.s.atk - a.s.atk || (live ? aggroCmp(a, c) : a.id - c.id));
+      const delta = bb(sk, 'atk', -0.5);
+      if (best) b.addBuff(best, { key: 'reg:weaken', duration: bb(sk, 'duration', 25), mods: live ? { atkMul: 1 + delta } : { atkPct: delta } });
+    }, { sil: true, cond: b => !live || b.allies().some(canWeaken) }),
   ];
 }
 
@@ -828,6 +848,9 @@ function polluteDeathTile(battle, enemy) {
   const key = row * COLS + col;
   if (tiles.has(key)) return;
   tiles.add(key);
+  if (enemy.invasionBonds?.ruleset === 'red-gates' && battle._invasionDesign) {
+    battle._invasionDesign.pollutionAt = (_, pos) => tiles.has(pos.y * COLS + pos.x);
+  }
   const life = Math.min(battle.timeLimit, MAX_BATTLE_TIME) - battle.time;
   placeTileFx(battle, 'nativePollution:' + key, 'originiumPollution', col, row, 0, life);
   battle.fx('zone', { x: col, y: row, r: 0.5, dur: life, kind: 'originiumPollution', tileFx: true });
@@ -843,14 +866,16 @@ function polluteDeathTile(battle, enemy) {
     for (const unit of battle.alliesInRadius(col, row, 0.75)) {
       if (Math.round(unit.x) !== col || Math.round(unit.y) !== row) continue;
       auraBuff(battle, unit, 'ab:originium', POLLUTION_PULSE, { spRecoveryMul: 0.2 }, null, true);
-      if (damageDue) battle.dealDamage(null, unit, { ...periodicDamage(50), tags: ['terrain', 'pollution'] });
+      if (damageDue && !inPollutionAura(battle, unit)) battle.dealDamage(null, unit, { ...periodicDamage(50), tags: ['terrain', 'pollution'] });
     }
   });
 }
 
-function kitLrboom(ab) {
+function kitLrboom(ab, unit) {
+  const live = unit.invasionBonds?.ruleset === 'red-gates';
+  const scale = tv(ab, 'Boom.atk_scale', 0);
   return [
-    deathBoom({ scale: tv(ab, 'Boom.atk_scale', 0) }),
+    live ? delayedBlast(scale, 1.3)[0] : deathBoom({ scale }),
     { sil: true, death(c, b, e) { if (c.reason === 'killed') polluteDeathTile(b, e); } },
   ];
 }

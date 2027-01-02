@@ -20,7 +20,14 @@ const cards = [
 const ops = [['1_14',9,4],['3_27',11,4],['4_07',12,4]];
 
 function observe(b) {
-  const log = { spawns:[], damage:[], charges:[] };
+  const log = { spawns:[], damage:[], charges:[], deaths:[], transfers:[] };
+  b.on('death',({unit:e,reason})=>{
+    if (reason==='killed' && e.invasionBonds && !e.invasionBonds.offspring)
+      log.deaths.push({uid:e.invasionBonds.sourceUid,atk:e.s.atk,time:round(b.time)});
+  });
+  b.on('invasionDesignEffect',({leader,target,value,uid,at})=>{
+    if (leader==='vineRelay') log.transfers.push({from:uid,to:target,amount:value,time:round(at)});
+  });
   b.on('enemySpawn',({enemy:e})=>{
     const meta=e.invasionBonds;
     if (!meta||meta.offspring) return;
@@ -36,7 +43,7 @@ function observe(b) {
   }, {priority:-100});
   return log;
 }
-function run(learned=0) {
+function run(learned=0, withVines=false) {
   const duel = createDuel({ ops:[0,1,2,3], monster:[0,1,2,3] });
   const red = makeMatch({mode:'coop',humans:4,seed:4,data:compileInvasionData(getVersionData(V))});
   const blue = makeDefense({mode:'coop',humans:4,seed:4,clientCombat:true,clients:false,headlessSliceMs:4,data:compileInvasionDefenseData(defenseData(V))});
@@ -57,6 +64,9 @@ function run(learned=0) {
     red.toPrep(2);
     blue.toPrep(2);
     const attacker=rm.order[2],recipient=bm.order[1];
+    // Seat 2 used to roll a combat-neutral fallback here. Pin a non-combat
+    // strategy for the growth control, then repeat with the transfer enabled.
+    attacker.bandId=withVines?'band_takecare':'band_price';
     const board=cards.map(([key,r,c])=>{
       const piece=attacker.newPiece('chess','chess_mon_enemy_'+key);
       if (key==='1305_mhslim' && learned) piece.invasionTraining={atk:learned};
@@ -172,7 +182,9 @@ function run(learned=0) {
     assert.equal(unit.atk,carried.stats.atk);
     assert.equal(unit.atk,round(baseline*(1+(learned+5)/100)));
     const firstHit=log3.damage.find(d=>d.uid===unit.uid);
-    assert.equal(firstHit.actual,round(unit.atk*.63));
+    const inherited=withVines?log3.deaths.find(s=>s.uid===plan3.invasionBonds.plan.prev).atk*.2:0;
+    if (withVines) assert.equal(inherited,log3.transfers.find(s=>s.to===firstHit.id).amount);
+    assert.equal(firstHit.actual,round((unit.atk+inherited)*.63));
     for(const p of results){
       const bodies=log3.spawns.filter(s=>s.uid===p.uid);
       assert.equal(bodies.length,2);
@@ -200,4 +212,11 @@ assert.equal(base.unit.atk,75);
 assert.equal(trained.unit.atk,round(base.unit.atk*1.05));
 assert.equal(base.first.actual,47.25);
 assert.equal(trained.first.actual,round(base.first.actual*1.05));
+const vines=run(0,true),uid=vines.results[5].uid;
+const donor=vines.meta.find(s=>s.uid===uid).incoming.find(g=>g.leader && g.name==='接枝再战');
+assert.ok(donor);
+const transfer=vines.trace.deaths.find(s=>s.uid===donor.uid).atk*.2;
+const empowered=vines.trace.damage.find(d=>d.uid===uid);
+assert.equal(empowered.actual,round((base.unit.atk+transfer)*.63));
+assert.ok(empowered.actual>base.first.actual);
 process.stdout.write(JSON.stringify(trials));

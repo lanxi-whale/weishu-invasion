@@ -104,6 +104,36 @@ export function rankLineup(lineup, gates) {
     .sort((a, b) => (a.batch - b.batch) || (a.r - b.r) || (a.c - b.c));
 }
 
+function routeFor(routes, gi) {
+  const pos = [...OPERATOR_GATES[gi]];
+  let routeIndex = routes.findIndex(r => r?.motion === 'WALK' && r.start?.[0] === pos[0] && r.start?.[1] === pos[1]);
+  if (routeIndex < 0) {
+    routes.push({ motion:'WALK', start:[...pos], end:[9,2], checkpoints:[] });
+    routeIndex = routes.length - 1;
+  }
+  return { routeIndex, pos };
+}
+
+function watchWave(base, routes, spawns, invasionVersion) {
+  return { ...base, pick: null, spawns, routes, actions: [],
+    ...(invasionVersion && { invasionVersion, invasionDigest: createHash('sha256').update(JSON.stringify(spawns)).digest('hex') }),
+  };
+}
+
+// The attacker watches the same scheduled units sent across the bridge.
+// Only rebase their map coordinates. Never calculate movement or buffs twice.
+export function waveFromLockedOrders(base, lineup, payload) {
+  const routes = (base.routes || []).slice();
+  const spawns = payload.spawns.map(s => {
+    const { routeIndex, pos } = routeFor(routes,s.preview.gate === 'upper' ? 0 : 1);
+    const source = lineup.find(p => p.sourcePlayerId === s.sourcePlayerId && p.uid === s.uid);
+    return { ...s, routeIndex, pos, actionIndex:0,
+      preview:{ ...s.preview, start:[...pos] },
+      lineup:{ r:source?.r, c:source?.c, batch:s.batch, uid:s.uid } };
+  });
+  return watchWave(base, routes, spawns, payload.invasionVersion);
+}
+
 /**
  * 用玩家阵容替换波次里的 spawns。
  * @param {object} base buildNormalWave 的结果（routes / timeLimit / overrides 等继续沿用）
@@ -117,7 +147,6 @@ export function rankLineup(lineup, gates) {
 export function waveFromLineup(base, lineup, gd = null, round = null, roundFactors, bondOverrides) {
   // 分批仍按备战棋盘的红门距离；两端保持上门对应上门、下门对应下门。
   const penGates = MONSTER_GATES.map(([r, c]) => ({ r, c }));
-  const gates = OPERATOR_GATES.map(([r, c]) => ({ r, c }));
   const routes = (base.routes || []).slice();
   const ranked = sizeMonsterLineup(rankLineup(lineup, penGates), gd, bondOverrides);
 
@@ -126,19 +155,14 @@ export function waveFromLineup(base, lineup, gd = null, round = null, roundFacto
     const enemyKey = enemyKeyOfChess(p.chessId, gd);
     if (!enemyKey) continue;
     const gi = p.gateIndex;
-    const g = gates[gi];
-    let routeIndex = routes.findIndex((r) => r && r.motion === 'WALK' && r.start?.[0] === g.r && r.start?.[1] === g.c);
-    if (routeIndex < 0) {
-      routes.push({ motion: 'WALK', start: [g.r, g.c], end: [9, 2], checkpoints: [] });
-      routeIndex = routes.length - 1;
-    }
+    const { routeIndex, pos } = routeFor(routes,gi);
     const stats = round == null ? p.stats : scaleInvasionRound(p.stats ?? preparationStats(gd?.chess(p.chessId)?.stats), round, p.invasionBonds, roundFactors);
     spawns.push({
       time: gateEntryTime(p.dist, stats?.moveSpeed ?? gd?.chess(p.chessId)?.stats?.moveSpeed),
       enemyKey,
       ...(stats ? { stats: { ...stats } } : {}),
       routeIndex,
-      pos: [g.r, g.c],
+      pos,
       count: p.count,
       interval: monsterSpawnInterval,
       sourcePlayerId: p.sourcePlayerId ?? null,
@@ -146,13 +170,10 @@ export function waveFromLineup(base, lineup, gd = null, round = null, roundFacto
       mods: { hpMul: 1, atkMul: 1, speedMul: 1, slot: 'N' },
       actionIndex: 0,
       ...(p.invasionBonds.ruleset && { attackType: gd?.enemy?.(enemyKey)?.applyWay }),
-      preview: { gate: gi === 0 ? 'upper' : 'lower', start: [g.r, g.c], fly: gd?.enemy?.(enemyKey)?.stats?.motion === 'FLY', elite: false, boss: false },
+      preview: { gate: gi === 0 ? 'upper' : 'lower', start: [...pos], fly: gd?.enemy?.(enemyKey)?.stats?.motion === 'FLY', elite: false, boss: false },
       lineup: { r: p.r, c: p.c, batch: p.batch, ...(Number.isInteger(p.uid) ? { uid: p.uid } : {}) },
     });
   }
   const scheduled = allianceSpawnSchedule(planRedGates(spawns), gd?.combatTimeScale);
-  const invasionVersion = gd?.raw?.invasionDesign?.version;
-  return { ...base, pick: null, spawns: scheduled, routes, actions: [],
-    ...(invasionVersion && { invasionVersion, invasionDigest: createHash('sha256').update(JSON.stringify(scheduled)).digest('hex') }),
-  };
+  return watchWave(base, routes, scheduled, gd?.raw?.invasionDesign?.version);
 }

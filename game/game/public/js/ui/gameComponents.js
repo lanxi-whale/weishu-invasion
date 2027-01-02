@@ -292,10 +292,10 @@ export function BondGlyph({ bondId, class: cls }) {
 }
 
 /** Band (strategy) icon. */
-export function BandIcon({ bandId, class: cls, size = 'md' }) {
+export function BandIcon({ bandId, class: cls, size = 'md', showName = true }) {
   const b = data.lookup('bands', bandId);
-  return html`<span class=${cx('bandicon', `bandicon--${size}`, cls)} title=${b?.name || ''}>
-    <${Img} src=${b?.leaderKey ? enemyIconUrl(data.get('assets'), b.leaderKey) : bandIconUrl(data.get('assets'), bandId)} fallback=${html`<span class="bandicon__txt">${[...(b?.name || '?')][0]}</span>`} />
+  return html`<span class=${cx('bandicon', `bandicon--${size}`, cls)} title=${showName ? b?.name || '' : null}>
+    <${Img} src=${b?.leaderKey ? enemyIconUrl(data.get('assets'), b.leaderKey) : bandIconUrl(data.get('assets'), bandId)} fallback=${html`<span class="bandicon__txt">${showName ? [...(b?.name || '?')][0] : html`<${Icon} name="rook" />`}</span>`} />
   </span>`;
 }
 

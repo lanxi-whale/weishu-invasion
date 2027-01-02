@@ -465,10 +465,19 @@ function watchDeaths(b, e) { stOf(b).deathWatch.add(e); }
 
 const tileOf = (u) => [Math.round(u.y), Math.round(u.x)];
 
+export function inPollutionAura(b, u) {
+  const sources = b._invasionDesign?.pollutionSources;
+  if (!sources) return false;
+  for (const [e, radius] of sources) {
+    if (e.alive && !e.mem.carrier && hypot(u.x - e.x, u.y - e.y) <= radius) return true;
+  }
+  return false;
+}
+
 const onTerrain = (b, u, terrain, source = u) => {
   const [r, c] = tileOf(u);
   return b.grid.tile(r, c).terrain === terrain
-    || (terrain === 'infection' && !!b._invasionDesign?.pollutionAt?.(source, { x: c, y: r }));
+    || (terrain === 'infection' && (b._invasionDesign?.pollutionAt?.(source, { x: c, y: r }) || inPollutionAura(b, u)));
 };
 
 // used by the other enemy modules (content/enemies.js and content/enemies/*.js)

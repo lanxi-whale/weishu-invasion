@@ -1,4 +1,5 @@
 import { isGateUnit, planRedGates, queueGateUnits } from './gateFormation.js';
+import { planLeaderUnits } from './redGateStrategies.js';
 import { currentInvasionOrder } from './invasionCommands.js';
 import { MONSTER_GATES } from './monsterWave.js';
 
@@ -110,12 +111,16 @@ export function applyInvasionOrders(match, spawns) {
   const result = [];
   for (const [id, units] of groups) {
     const player = match.players.get(id);
-    const kind = player && match.gd.band(player.bandId)?.invasionStrategy?.kind;
+    const strategy = player && match.gd.band(player.bandId)?.invasionStrategy;
+    const kind = strategy?.kind;
     const order = currentInvasionOrder(player);
     const target = order?.kind === kind ? order?.target : null;
-    if (kind === 'gateSwap' && target) result.push(...units.map(s => s.uid === target.uid ? moveGate(s) : s));
+    if (strategy?.unitOrder && units.every(isGateUnit)) {
+      result.push(...planLeaderUnits(units, strategy, target, match.round, match.gd));
+    } else if (kind === 'gateSwap' && target) result.push(...units.map(s => s.uid === target.uid ? moveGate(s) : s));
     else if (kind === 'batchAdvance' && target) result.push(...advanceBatch(units, target));
     else result.push(...markCombatSpawns(queueGateUnits(units), kind, target, match.round));
   }
-  return planRedGates(result).sort((a,b) => a.time - b.time);
+  const wave = result.every(s => s.invasionBonds?.plan) ? result : planRedGates(result);
+  return wave.sort((a,b) => a.time - b.time);
 }

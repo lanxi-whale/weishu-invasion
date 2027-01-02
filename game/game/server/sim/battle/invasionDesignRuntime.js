@@ -50,7 +50,6 @@ const tileRow = unit => unit.side === 'enemy' ? Math.round(unit.y) : unit.tileR;
 const tileCol = unit => unit.side === 'enemy' ? Math.round(unit.x) : unit.tileC;
 const cell = unit => ({ x: tileCol(unit), y: tileRow(unit) });
 const point = unit => unit?.side ? cell(unit) : unit;
-const distanceSq = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 const compareArrival = (a, b) => a.deploySeq - b.deploySeq || a.id - b.id;
 const nativeHit = dmg => !dmg?.tags?.includes(EXTRA);
 
@@ -59,7 +58,8 @@ function sortedNear(list, center, radius, filter) {
   const radiusSq = radius * radius + EPSILON;
   const nearby = [];
   for (const unit of list) {
-    const distance = (tileCol(unit) - origin.x) ** 2 + (tileRow(unit) - origin.y) ** 2;
+    const dx = tileCol(unit) - origin.x, dy = tileRow(unit) - origin.y;
+    const distance = dx * dx + dy * dy;
     if (distance <= radiusSq && filter(unit)) nearby.push({ unit, distance });
   }
   nearby.sort((a, b) => a.distance - b.distance || compareArrival(a.unit, b.unit));

@@ -79,6 +79,7 @@ import {
   remainingRoute, stayRoute, stepToward, setHits, hitCount, lpLoss, blinkForward, canCast, unbalancedNow, nthOf,
   castSlot, attackTurnSkill,
 } from './enemies.js';
+import { spawnChildren } from './enemies/helpers.js';
 import { REGULATION_BOSS_KITS } from './regulation-bosses.js';
 import { hypot, powi } from '../detmath.js';
 import { damageAttackType, isHpLoss } from '../attack.js';
@@ -838,7 +839,8 @@ function kitSpring(ab, e) {
 // ---------------------------------------------------------------------------------------------------------------
 // 假想敌：管 (boss_3 / boss_10) + 假想敌：弦 + “余音”
 
-const echoesOf = (b, form) => b.enemies.filter((o) => o.alive && o.defId === ECHO_KEY && o.mem.ab && o.mem.ab.form === form);
+const echoesOf = (b, form, source) => b.enemies.filter((o) => o.alive && o.defId === ECHO_KEY && o.mem.ab && o.mem.ab.form === form &&
+  (source?.invasionBonds?.ruleset !== 'red-gates' || (o.ownerId === source.ownerId && o.sourcePlayerId === source.sourcePlayerId)));
 
 /** Switch an echo's form. */
 export function setEchoForm(b, echo, form) {
@@ -903,7 +905,11 @@ function pipeCore(ab, e, b, tpl, { form, prefix }) {
   const key = ab.tS['1.enemy_key'] ?? ECHO_KEY;
   const P = { acc: 0, atk: Infinity, heldUntil: 0 };   // first strike as soon as an echo of its form exists (engine attack rule)
   const summon = (b2, e2) => {
-    const got = branchSpawn(b2, tpl, 'summon_enemy', 0, { mods: summonMods(b2), at: { x: e2.x, y: e2.y }, fallback: () => [b2.spawnEnemy(key, { pos: [e2.y, e2.x], route: toGoal(b2, e2.x, e2.y), mods: summonMods(b2) })].filter(Boolean) });
+    // Red-gate echoes follow their summoner's route and retain its player, gate and breach attribution.
+    const got = e2.invasionBonds?.ruleset === 'red-gates'
+      ? spawnChildren(b2, e2, key, 1, { offspringKind: 'summon' })
+      : branchSpawn(b2, tpl, 'summon_enemy', 0, { mods: summonMods(b2), at: { x: e2.x, y: e2.y },
+        fallback: () => [b2.spawnEnemy(key, { pos: [e2.y, e2.x], route: toGoal(b2, e2.x, e2.y), mods: summonMods(b2) })].filter(Boolean) });
     for (const u of got) if (u.defId === ECHO_KEY && form === 'gold') setEchoForm(b2, u, 'gold');
     b2.fx('summon', { x: e2.x, y: e2.y, id: e2.id, key, n: got.length });
   };
@@ -915,7 +921,7 @@ function pipeCore(ab, e, b, tpl, { form, prefix }) {
       if (!canCast(e2, false, b2)) return;
       P.atk += dt;
       if (P.atk < e2.s.interval || b2.time < P.heldUntil) return;
-      const t = b2.rng.pick(echoesOf(b2, form));                 // 优先攻击…形态余音
+      const t = b2.rng.pick(echoesOf(b2, form, e2));                 // 优先攻击…形态余音
       if (!t) return;
       P.atk = 0;
       const cast = attackTurnSkill(b2, e2);                       // 裂管之奏 / 断弦之奏 take this attack's turn (DESIGN §35.29)
@@ -960,10 +966,10 @@ function kitString(ab, e, b, tpl) {
     pipeCore(ab, e, b, tpl, { form: 'gold', prefix: 'acdumm' }),
     { spawn(b2, e2) { b2.addBuff(e2, { key: 'boss:eternal', persist: true, flags: { invulnerable: true, untargetable: true } }); } }, // 永久无敌
     s && {
-      cd: s.cd, icd: s.icd, sk: s, ...atkSkill(e, '1'), cond: (b2) => echoesOf(b2, 'gold').length > 0,
+      cd: s.cd, icd: s.icd, sk: s, ...atkSkill(e, '1'), cond: (b2) => echoesOf(b2, 'gold', e).length > 0,
       fire(b2, e2) { // 【断弦之奏】 AoE on every gold echo, which then turns dark
         const r = s.bb.range_radius ?? 0, ep = s.bb.ep_damage_ratio ?? 0;
-        for (const echo of echoesOf(b2, 'gold')) {
+        for (const echo of echoesOf(b2, 'gold', e)) {
           b2.fx('explode', { x: echo.x, y: echo.y, r, kind: 'stringStrike' });
           for (const u of areaAllies(b2, e2, echo.x, echo.y, r)) { hurt(b2, e2, u, e2.s.atk, 'arts'); elem(b2, e2, u, 'apoptosis', e2.s.atk * ep); }
           setEchoForm(b2, echo, 'dark');

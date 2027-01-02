@@ -104,6 +104,7 @@ import { freeSlot, countFree, legalTiles, canPlace, positionClass, placeClass, b
 import { rotateOffset, normDir, mirrorDir, oppositeDir } from '../sim/dir.js';
 import { itemKey } from './gamedata.js';
 import { commandSkill, commandView, keepsFunds } from './bandCommands.js';
+import { botInvasionOrder, invasionReserve } from './invasionCommands.js';
 import { computeBonds, pieceBonds } from './bondsMeta.js';
 import { isFlyKey, bountySpawns } from './waves.js';
 import { previewPlayer } from './preview.js';
@@ -2597,6 +2598,7 @@ export function spendDown(m, ps) {
     if (ps.shop.frozen || ps.shop.slots.some((s) => s && !s.sold && s.kind === 'chess'
       && (ps.completesChessMerge(s.id) || planBuyTarget(m, ps, s.id)))) return;
     const cost = ps.shop.freeRefreshes > 0 ? 0 : gd.refreshPrice;
+    if (cost > 0 && ps.funds - cost < invasionReserve(ps)) return;
     if (ps.funds < cost || (cost === 0 && guard > 0) || !tryDo(() => ps.refresh())) return;
     takeOffers(m, ps);
   }
@@ -4741,7 +4743,10 @@ const LEGACY_PREP_ACTIONS = Object.freeze({
   equipItems: (m, ps) => { equipItems(m, ps); if (ps.command) { botUseCommand(m, ps, true); takeOffers(m, ps); } },
   applyPlanSteps, resolveTemp, freeHandSlot, rememberOwned,
   hasHandRoom: (ps) => freeSlot(ps.hand) >= 0,
-  ready: (ps) => tryDo(() => ps.setReady(true)),
+  ready: (ps) => {
+    botInvasionOrder(ps);
+    return tryDo(() => ps.setReady(true));
+  },
 });
 
 /** Reuse prep scheduling with explicit operation overrides; definitions hold no per-seat state. */

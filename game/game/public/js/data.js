@@ -348,7 +348,7 @@ export function createDataStore(opts = {}) {
     if (name === 'bands' && config?.monsterOnly) {
       const bands = localizedEntry(name)?.value ?? e.value;
       const enemies = localizedEntry('enemies')?.value ?? entries.get('enemies')?.value ?? {};
-      return buildIndex(name, monsterLeaderBands(bands, enemies, config.economy?.defaultStartLp));
+      return buildIndex(name, monsterLeaderBands(bands, enemies, config.economy?.defaultStartLp, config.invasionRuleset));
     }
     const localized = localizedEntry(name);
     const l = balancedFile(name, localized?.value ?? e.value) ?? localized;

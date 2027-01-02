@@ -238,7 +238,8 @@ export function sortAllyTargets(enemy, cands) {
   const bl = enemy.profile && enemy.profile.blockFree ? null : enemy.blockedBy;   // 索敌不受阻挡影响: no blocker first
   cands.sort((a, b) => {
     const ba = bl === a ? 0 : 1, bb = bl === b ? 0 : 1;
-    return ba - bb || aggroCmp(a, b);
+    const rank = enemy.profile?.targetPriority;
+    return ba - bb || (typeof rank === 'function' && (rank(b) - rank(a))) || aggroCmp(a, b);
   });
   return cands;
 }

@@ -47,7 +47,7 @@ test('a unit occupies one slot even when a commander targets only some of its cr
   assert.deepEqual(planRedGates(wave), wave);
 });
 
-test('200 ms real time inside a unit on BOTH clocks, with partial per-creature orders and duplicated species',()=>{
+test('200 ms inside a unit on BOTH clocks, even when the same species leads both lanes',()=>{
   const m=match();
   const raw=m._baseMonsterSpawns([lineup('1007_slime',1,8),lineup('1007_slime',2,9),lineup('1007_slime',3,8,13)]);
   for(const s of raw){s.time=2;s.count=s.uid===1?4:2;}
@@ -61,7 +61,11 @@ test('200 ms real time inside a unit on BOTH clocks, with partial per-creature o
   assert.equal(unit(planned,3).invasionBonds.plan.mirror,1);
   assert.equal(unit(planned,1).invasionBonds.plan.gifts.run,undefined);
   assert.equal(unit(planned,2).invasionBonds.plan.gifts.run,14);
-  assert.equal(planned.filter(s=>s.invasion?.kind==='saltErosion').reduce((n,s)=>n+s.count,0),2);
+  // Salt now marks the first melee UNIT on each lane. No commander fragment
+  // may occupy another number or restrict the effect to just two bodies.
+  assert.equal(planned.length,3);
+  assert.deepEqual(planned.filter(s=>s.invasionBonds.plan.leader?.kind==='saltErosion')
+    .map(s=>[s.uid,s.count]).sort(),[[1,4],[3,2]]);
   for(const scale of [1,2,3]){
     const sent=allianceSpawnSchedule(planned,scale);
     for(const uid of [1,2,3]){

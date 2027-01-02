@@ -30,6 +30,61 @@ test('private monster formation is available from the actual published default s
   assert.equal((await fetch(base+'/css/screens/red-gates.css')).status,200);
 });
 
+test('monster leader tiles only show the activation badge, with names in the detail pane', {
+  skip:!existsSync(process.env.CHROME_PATH||''), timeout:45000,
+}, async t=>{
+  const server=await startServer({port:0,host:'127.0.0.1',quiet:true,transformData:compileInvasionData});
+  t.after(()=>server.close());
+  const {default:puppeteer}=await import('../game_ops/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js');
+  const browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-first-run','--disable-gpu']});
+  t.after(()=>browser.close());
+  const page=await browser.newPage(), errors=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  await page.setRequestInterception(true);
+  page.on('request',r=>r.url().endsWith('/js/main.js') ? r.respond({contentType:'text/javascript',body:''}) : r.continue());
+  await page.goto('http://127.0.0.1:'+server.port+'/',{waitUntil:'domcontentloaded'});
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+  await page.evaluate(async prefix=>{
+    const {render,h}=await import('/vendor/preact.module.js');
+    const {BandDraftScreen}=await import('/js/screens/bandDraft.js');
+    const {data}=await import('/js/data.js');
+    const {store}=await import('/js/store.js');
+    const {data:files}=await (await fetch('/cs/'+prefix+'/index.json')).json();
+    const values=Object.fromEntries(await Promise.all(['bands','config','enemies'].map(async name=>
+      [name,await (await fetch(files[name].url)).json()])));
+    data.setContent({id:prefix,values});
+    store.patch('me',{playerId:'me'});
+    store.patch('match',{public:{modeId:'mode_single_normal',phase:'BAND_DRAFT',players:[{playerId:'me',name:'me'}]}});
+    const host=document.createElement('div');
+    document.body.append(host);
+    render(h(BandDraftScreen,{}),host);
+  },server.versions.csOf(version).slice(0,16));
+  await page.waitForSelector('.dband__strategy',{timeout:5000});
+  for(const [width,height] of [[1600,900],[844,390]]){
+    await page.setViewport({width,height});
+    const tiles=await page.$$eval('.dband[data-band]',nodes=>nodes.map(el=>({
+      label:el.getAttribute('aria-label'),id:el.dataset.band,
+      badge:el.querySelector('.dband__strategy')?.textContent.trim(),
+      hasName:!!(el.title||el.querySelector('.dband__name,.dband__strategy b,[title]:not([title=""])')),
+    })));
+    assert.equal(tiles.length,17);
+    assert.equal(tiles.filter(x=>x.badge==='主动').length,5);
+    assert.equal(tiles.filter(x=>x.badge==='被动').length,12);
+    assert.equal(new Set(tiles.map(x=>x.label)).size,17);
+    for(const tile of tiles){
+      assert.ok(!tile.hasName,tile.id);
+      const detail=await page.$eval('[data-band="'+tile.id+'"]',async el=>{
+        el.click();
+        await new Promise(ok=>requestAnimationFrame(ok));
+        return ['.draft-detail__name','.draft-leader__title','.draft-leader__tip'].map(q=>document.querySelector(q)?.textContent);
+      });
+      assert.ok(detail[0]&&tile.label.includes(detail[0])&&detail[1]&&tile.label.includes(detail[1]),tile.id);
+      assert.match(detail[2],/用法/);
+    }
+  }
+  assert.deepEqual(errors,[]);
+});
+
 test('the running client shows two usable, ordered and collapsible gates at desktop and phone sizes', {
   skip:!existsSync(process.env.CHROME_PATH||''),timeout:65000,
 },async t=>{
@@ -166,5 +221,91 @@ test('the running client shows two usable, ordered and collapsible gates at desk
   varying.gates.rows.forEach(r=>{r.count=({71:1,72:5,73:9})[r.uid];});
   await mount(varying);
   assert.deepEqual(await page.$$eval('.gate-axes__entry',els=>els.map(el=>el.querySelectorAll('.gate-layer').length)),[1,5,9]);
+  // Exercise the real server command and both control paths, not just a static description.
+  const { makeMatch }=await import('../game/test/match/harness.js');
+  const open=band=>{
+    const h=makeMatch({mode:'coop',humans:1,seed:4,data:gd.raw});
+    t.after(()=>h.m.dispose());
+    h.start().toPrep(1,{band});
+    const player=h.ps('p_0');
+    if (band==='band_dance') {h.m.round=3;player.startRound(3);}
+    player.funds=5;player.board.clear();
+    const uids=[];
+    for(const [key,r,c] of [['1007_slime',16,8],['1007_slime',16,9],['1000_gopro_2',13,8],['1407_hummbd',16,11]]){
+      const unit=player.newPiece('chess','chess_mon_enemy_'+key);
+      player.board.set(r+','+c,unit);uids.push(unit.uid);
+    }
+    player.recompute();
+    return {player,uids};
+  };
+  const renderOrders=async player=>{
+    const v=player.privateView();
+    await page.evaluate(async props=>{
+      const {render,h}=await import('/vendor/preact.module.js');
+      const {RedGateAxes}=await import('/js/ui/redGateAxes.js');
+      const shell=document.querySelector('.gm__hud');
+      render(h(RedGateAxes,{...props,getChess:id=>props.records[id],editable:true,onDetails:()=>{},
+        onCommand:async (id,target)=>window.execOrder(id,target)}),shell);
+      await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+    },{gates:v.gates,command:v.invasionCommand,strategy:player.gd.band(player.bandId).invasionStrategy,board:v.board,
+      records:Object.fromEntries(v.board.map(c=>[c.id,gd.chess(c.id)]))});
+  };
+  let active=null;
+  await page.exposeFunction('execOrder',(effectId,target)=>active.m.handle(active.playerId,{t:'g.command',effectId,target}).ok);
+  for(const [width,height] of [[1600,900],[844,390]]){
+    await page.setViewport({width,height});
+    for(const [band,expected,idx] of [['amiya',{gate:'upper'},[0]],['jenga',null,[0,3]],['survive',null,[3]],['transfer',null,[2]],['dance',null,[1]]]){
+      const {player,uids}=open('band_'+band);
+      active=player;
+      await renderOrders(player);
+      assert.equal(await page.$$eval('.gate-leader__open',e=>e.length),1);
+      await page.click('.gate-leader__open');
+      const yes='.gate-leader__confirm';
+      await page.waitForSelector(yes);
+      assert.ok(await page.$eval(yes,e=>e.disabled));
+      for(const i of idx) await page.click('.gate-axes__entry[data-uid="'+uids[i]+'"]');
+      const selection=expected??{uid:uids[idx[0]],...(idx.length>1?{otherUid:uids[idx[1]]}:{})};
+      assert.match(await page.$eval('.gate-leader__target',e=>e.textContent),/A0|B0|上门/);
+      assert.ok(!await page.$eval(yes,e=>e.disabled));
+      const fits=await page.$eval(yes,e=>{
+        const r=e.getBoundingClientRect();
+        return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight && r.top>=0;
+      });
+      assert.ok(fits,width+' '+band);
+      if (process.env.GATE_SHOTS&&band==='jenga') await page.screenshot({path:join(process.env.GATE_SHOTS,'pull-'+width+'.png')});
+      await page.click(yes);
+      await page.waitForSelector(yes,{hidden:true});
+      assert.deepEqual(player.invasionOrder.target,selection);
+      await renderOrders(player);
+      assert.match(await page.$eval('.gate-leader__open',e=>e.textContent),/已用/);
+      await page.click('.gate-axes__entry.has-leader');
+      assert.ok((await page.$eval('.gate-peek__leader',e=>e.textContent)).includes(player.gd.band(player.bandId).strategyName));
+      if (process.env.GATE_SHOTS&&band==='amiya') await page.screenshot({path:join(process.env.GATE_SHOTS,'cover-'+width+'.png')});
+      await page.click('[data-close]');
+    }
+    const shot=open('band_survive');
+    shot.player.funds=0;
+    active=shot.player;
+    await renderOrders(active);
+    await page.click('.gate-leader__open');
+    assert.equal(await page.$('.gate-leader__confirm'),null);
+    assert.match(await page.$eval('.gate-leader__target',e=>e.textContent),/资金不足/);
+    active.funds=1;
+    await renderOrders(active);
+    await page.click('.can-target');
+    assert.ok(!await page.$eval('.gate-leader__confirm',e=>e.disabled));
+    active.board.delete('16,11');
+    active.recompute();
+    await renderOrders(active);
+    assert.equal(await page.$('.gate-leader__confirm'),null);
+    await page.click('[data-close]');
+    const {player}=open('band_emperor');
+    await renderOrders(player);
+    assert.match(await page.$eval('.gate-leader__open',e=>e.textContent),/双线合击/);
+    await page.click('.gate-leader__open');
+    assert.equal(await page.$('.gate-leader__confirm'),null);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.gate-axes__peek',{hidden:true});
+  }
   assert.deepEqual(errors,[]);
 });

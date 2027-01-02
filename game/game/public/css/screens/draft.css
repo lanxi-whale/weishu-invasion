@@ -397,3 +397,43 @@
   .modal__box.minfo-dlg { width: min(max(12rem, 32px, calc(600px * var(--sp-ui, 1))), calc(100vw - .6rem - var(--sa-l, 0px) - var(--sa-r, 0px))); }
   .minfo-dlg__content.has-enemies { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Show only the activation badge on the portrait. */
+.dband__strategy {
+  position:absolute; left:.105rem; bottom:.105rem; display:flex;
+  font-size:clamp(10px,.14rem,20px); pointer-events:none; white-space:nowrap;
+}
+.dband__strategy small,.draft-leader__terms b {
+  padding:.13em .26em; border:1px solid #d4d0c653; color:#dad8d6;
+  font-size:1em; font-weight:600; line-height:1.12; background:#282422ed;
+}
+.dband__strategy.is-active small,.draft-leader.is-active .draft-leader__terms b {
+  background:#ffcf84; color:#3f210a; border-color:#ffda98; font-weight:800;
+}
+.dband__strategy ~ .dband__taken { bottom:31%; height:29%; background:#771d15e8; }
+.draft-detail__body:has(.draft-leader) .draft-detail__name { flex:none; margin:.05rem 0 .13rem; line-height:1.2; }
+.draft-leader { flex:none; font-size:max(.204rem,10px); line-height:1.5; color:#fff6ed; padding-bottom:.1rem; }
+.draft-leader__head {
+  display:flex; align-items:center; justify-content:space-between; gap:.08rem; padding:.05rem .10rem;
+  background:linear-gradient(90deg,#963e33b3,#4a211e52); border-left:.038rem solid #ff9483;
+}
+.draft-leader__title { font-size:1.16em; font-weight:800; letter-spacing:.04em; }
+.draft-leader__head span { font-size:.82em; color:#ffd5c0; letter-spacing:.06em; }
+.draft-leader__terms {
+  display:flex; gap:.4em; align-items:center; flex-wrap:wrap;
+  font-size:.83em; font-weight:600; color:#f3e7dd; margin:.1rem 0;
+}
+.draft-leader__terms strong { color:#ffda8b; margin-left:auto; }
+.draft-leader p { margin:.07rem 0 0; text-wrap:pretty; }
+.draft-leader .draft-leader__tip {
+  margin-top:.14rem; padding:.5em .58em; border-block:1px solid #ffd48330;
+  background:linear-gradient(110deg,#efd48915,#ffd68b08); color:#eadbca; font-size:.9em;
+}
+.draft-leader__tip b { color:#ffda8b; margin-right:.48em; }
+@media (max-height:540px), (max-width:1024px) {
+  .dband__strategy { font-size:9px; }
+  .draft-leader { line-height:1.34; }
+  .draft-leader .draft-leader__tip { font-size:1em; margin-top:.09rem; }
+  html[data-official-ui] .draft .draft-detail__body:has(.draft-leader) .draft-detail__art { height:1.35rem; margin:.025rem auto .1rem; }
+  html[data-official-ui] .draft .draft-detail__body:has(.draft-leader) .draft-detail__art .bandicon { --bi:1.35rem; }
+}

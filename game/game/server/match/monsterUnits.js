@@ -17,7 +17,7 @@ export function sizeMonsterLineup(lineup, gd = null, overrides = gd?.invasionBon
     const star = record?.isGolden || /_b$/.test(unit.chessId) ? 2 : 1;
     const normalCount = rules.baseCountByTier[record?.tier]?.[star] ?? rules.baseCountByStar[star];
     const slug = design ? 'mon_v2_slug' : 'mon_main_slug';
-    const pompeiiExtra = unit.strategy === 'pompeii' && record?.bonds?.includes(slug) ? 1 : 0;
+    const pompeiiExtra = design?.ruleset !== 'red-gates' && unit.strategy === 'pompeii' && record?.bonds?.includes(slug) ? 1 : 0;
     const baseCount = normalCount + pompeiiExtra;
     const baseId = record?.baseId ?? String(unit.chessId).replace(/_b$/, '');
     const species = design ? baseId.replace(/^chess_mon_/, '') : baseId;

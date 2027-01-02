@@ -106,8 +106,8 @@ export class PlayerViews {
     const planned = invasion ? applyInvasionOrders(this.m, invasionSpawns) : [];
     const redGates = invasion && this.gd.config.invasionRuleset === 'red-gates';
     const rows = redGates ? gateTimeline(planned) : null;
-    // A command can target just the first bodies. The drawer, march and rail
-    // still represent the complete stack once, in its final queue position.
+    // The drawer, march and rail all represent the entire group once, after
+    // applying the selected leader's order and the final departure times.
     const invasionWave = rows ? rows.map(row => {
       const { uid, gate, count, rank, ms } = row;
       const { enemyKey, batch, interval } = planned.find(s => s.uid === uid);

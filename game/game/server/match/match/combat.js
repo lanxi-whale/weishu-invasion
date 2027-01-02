@@ -3,7 +3,7 @@
 // (server-run streaming, client-side combat), the per-field results and the sim-error log, then 联防 or SETTLE.
 // Installed on Match.prototype by server/match/Match.js (a method container: never instantiated; `this` is the match).
 
-import { waveFromLineup, rankLineup, enemyKeyOfChess, gateEntryTime, allianceSpawnSchedule, publishWave, MONSTER_GATES, OPS_STAGE_ID, OPS_RECT } from '../monsterWave.js';
+import { waveFromLockedOrders, waveFromLineup, rankLineup, enemyKeyOfChess, gateEntryTime, allianceSpawnSchedule, publishWave, MONSTER_GATES, OPS_STAGE_ID, OPS_RECT } from '../monsterWave.js';
 import { monsterSpawnInterval, sizeMonsterLineup } from '../monsterUnits.js';
 import { boostInvasionStats, scaleInvasionRound } from '../monsterBonuses.js';
 import { MEMBER_MS } from '../gateFormation.js';
@@ -205,8 +205,10 @@ export class MatchCombat {
       lockInvasionGrowthWave(this, payload.spawns);
       this._liveInvasionDigest = payload.invasionDigest ?? null;
       publishWave(payload);
-      if (this.wave) this.wave = waveFromLineup(this.wave, lineup, this.gd, this.round,
-        this._invasionRoundScaling().curve[this.round] ?? {}, balanceForMatch(this).overrides.invasionBonds);
+      if (this.wave) this.wave = this.gd.config?.invasionRuleset === 'red-gates'
+        ? waveFromLockedOrders(this.wave, lineup, payload)
+        : waveFromLineup(this.wave, lineup, this.gd, this.round,
+          this._invasionRoundScaling().curve[this.round] ?? {}, balanceForMatch(this).overrides.invasionBonds);
       fs.appendFileSync(LOG, `[W] R${this.round} 提交 ${payload.spawns.reduce((sum, spawn) => sum + spawn.count, 0)} 只：` +
         payload.spawns.map((x) => `${x.enemyKey}@${x.preview.gate}`).join(' ') + '\n');
     } catch (e) {

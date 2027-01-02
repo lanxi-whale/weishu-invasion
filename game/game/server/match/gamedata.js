@@ -256,7 +256,7 @@ export class GameData {
   }
   _bandRecords() {
     if (!this.config.monsterOnly) return this.raw.bands;
-    return this._invasionBands ??= monsterLeaderBands(this.raw.bands, this.raw.enemies, this.defaultStartLp);
+    return this._invasionBands ??= monsterLeaderBands(this.raw.bands, this.raw.enemies, this.defaultStartLp, this.config.invasionRuleset);
   }
   garrison(id) { return own(this.raw.garrisons, id); }
   effect(id) { return own(this.raw.effects, id); }

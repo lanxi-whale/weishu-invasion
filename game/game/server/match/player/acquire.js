@@ -136,10 +136,21 @@ export class PlayerAcquire {
     copies += this.poolOf(baseId).take(baseId, Math.max(0, this.gd.goldenCopies - copies), { overdraw: true });
     const elite = this.newPiece('chess', goldenId, { poolCopies: copies });
     const trait = invasionTraitOf(this.gd, goldenId);
+    const strategy = this.gd.band(this.bandId)?.invasionStrategy;
+    if (strategy?.unitOrder && this.invasionOrder?.round === this.m.round) {
+      const target = { ...this.invasionOrder.target };
+      for (const key of ['uid','otherUid']) {
+        if (consumed.some(l => l.piece.uid === target[key])) target[key] = elite.uid;
+      }
+      this.invasionOrder = { ...this.invasionOrder, target };
+    }
     if (trait?.lesson) {
       const { stat, cap } = trait.lesson;
       const best = Math.max(...consumed.map(({ piece }) => piece.invasionTraining?.[stat] || 0));
-      if (best > 0) elite.invasionTraining = { [stat]: Math.min(best, cap) };
+      const value = strategy?.unitOrder && strategy.kind === 'upgrade'
+        ? consumed.reduce((v, {piece}) => v + (piece.invasionTraining?.[stat] || 0), trait.lesson.base)
+        : best;
+      if (value > 0) elite.invasionTraining = { [stat]: Math.min(value, cap) };
     }
     if (trait?.growth) {
       const points = Math.max(...consumed.map(({ piece }) => invasionGrowthPoints(piece, trait)));
@@ -148,7 +159,7 @@ export class PlayerAcquire {
     let extraMembers = consumed.reduce((total, { piece }) => total + (piece.invasionExtraMembers || 0), 0);
     const tier = this.gd.tierOf(baseId);
     const upgrades = this.invasionUpgrades || 0;
-    if (tier >= 1 && tier <= 4 && upgrades < 2 && this.gd.band(this.bandId)?.invasionStrategy?.kind === 'upgrade') {
+    if (!strategy?.unitOrder && tier >= 1 && tier <= 4 && upgrades < 2 && strategy?.kind === 'upgrade') {
       this.invasionUpgrades = upgrades + 1;
       extraMembers++;
     }
